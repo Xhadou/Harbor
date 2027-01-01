@@ -31,7 +31,7 @@ struct UpdateNoticeTests {
         #expect(n.newer == nil)
         await n.look(now: start)
         #expect(n.newer == "1.10.0")
-        #expect(UpdateNotice.page("1.10.0") == "https://github.com/Xhadou/Harbor/releases/tag/ios-v1.10.0")
+        #expect(UpdateNotice.page("1.10.0") == "https://github.com/Xhadou/Loaf/releases/tag/ios-v1.10.0")
     }
 
     @Test func whatIsntAFinishedReleaseForThePhoneIsPassedOver() async {

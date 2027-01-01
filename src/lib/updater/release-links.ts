@@ -1,6 +1,6 @@
 import { isWindowsDesktop } from "@/lib/platform";
 
-export const REPO_URL = "https://github.com/Xhadou/Harbor";
+export const REPO_URL = "https://github.com/Xhadou/Loaf";
 
 /**
  * Where to get Loaf by hand. The repository's list also holds the Mac's and the TV's releases,
@@ -18,4 +18,4 @@ export function releasePageUrl(version: string, windows: boolean): string {
 export const RELEASES_URL = releasesUrl(isWindowsDesktop());
 export const TERMS_URL = `${REPO_URL}/blob/HEAD/TERMS.md`;
 export const PRIVACY_URL = `${REPO_URL}/blob/HEAD/PRIVACY.md`;
-export const ISSUES_URL = "https://github.com/Xhadou/Harbor/issues/new";
+export const ISSUES_URL = "https://github.com/Xhadou/Loaf/issues/new";

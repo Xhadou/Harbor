@@ -171,5 +171,5 @@ test("the activity the client publishes carries only what is watched", () => {
 });
 
 test("bug reports open the project's issue form", () => {
-  assert.equal(ISSUES_URL, "https://github.com/Xhadou/Harbor/issues/new");
+  assert.equal(ISSUES_URL, "https://github.com/Xhadou/Loaf/issues/new");
 });

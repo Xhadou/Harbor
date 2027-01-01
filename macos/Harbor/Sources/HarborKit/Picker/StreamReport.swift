@@ -3,7 +3,7 @@ import Foundation
 /// The issue a viewer can open when nothing played (auto-exhausted-modal.tsx): the words are for whoever reads it.
 public struct StreamReport: Sendable {
     public var title: String, id: String, tried: Int
-    static let issues = "https://github.com/Xhadou/Harbor/issues/new"
+    static let issues = "https://github.com/Xhadou/Loaf/issues/new"
     public init(title: String, id: String, tried: Int) { self.title = title; self.id = id; self.tried = tried }
 
     public var url: URL? {

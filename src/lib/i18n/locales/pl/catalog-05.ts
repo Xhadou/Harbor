@@ -300,8 +300,8 @@ const catalog05: Record<string, string> = {
   Font: "Czcionka",
   "Font name can only use letters, numbers, and spaces.":
     "Nazwa czcionki może zawierać tylko litery, cyfry i spacje.",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "W polu Application URL możesz wpisać dowolny adres, na przykład https://github.com/Xhadou/Harbor. TMDB nigdy go nie odwiedza.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "W polu Application URL możesz wpisać dowolny adres, na przykład https://github.com/Xhadou/Loaf. TMDB nigdy go nie odwiedza.",
   "For Everyone": "Dla każdego",
   "For donating to a charity.": "Za przekazanie darowizny na cele charytatywne.",
   "For giving more than $100 to charity.": "Za przekazanie na cele charytatywne ponad $100.",

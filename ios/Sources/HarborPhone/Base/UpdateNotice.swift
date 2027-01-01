@@ -7,7 +7,7 @@ import Observation
 @MainActor
 @Observable
 final class UpdateNotice {
-    static let list = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=100"
+    static let list = "https://api.github.com/repos/Xhadou/Loaf/releases?per_page=100"
     private static let key = "harbor.phone.update.v1", day = 86_400_000.0
 
     /// The newest one out, when it is newer than this app.

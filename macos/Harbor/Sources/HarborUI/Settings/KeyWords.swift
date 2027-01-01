@@ -84,7 +84,7 @@ struct KeyGuide {
             Step(title: trKey("Accept the terms"), body: trKey("Confirm personal use once more and tick the box to agree to the API terms."), picture: "tmdbapi2"),
             Step(title: trKey("Fill in the details, then Subscribe"),
                  body: trKey("This is the part people get stuck on. None of it is checked and nothing is billed. Give the app any name, any URL, pick a type of use, and write a sentence for the summary. The contact fields can be anything real enough to look sensible. Tick the agreement and press Subscribe."),
-                 picture: "tmdbapi3", note: trKey("For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.")),
+                 picture: "tmdbapi3", note: trKey("For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.")),
             Step(title: trKey("That was the hard part"), body: trKey("TMDB confirms the key is created. Follow the link it gives you to see your API key details."), picture: "tmdbfinal"),
             Step(title: trKey("Copy your API Key"), body: trKey("Back on the API page, scroll to the bottom. Copy the value under API Key and paste it into Loaf. Loaf saves it on its own."),
                  picture: "tmdbdone", note: trKey("Take the short API Key at the very bottom, not the long API Read Access Token above it.")),

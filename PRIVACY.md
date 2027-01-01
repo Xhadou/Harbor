@@ -1,7 +1,7 @@
 # Privacy Policy
 
 Effective 30 December 2026. This covers **Loaf**, called Harbor until version 1.3.2, for the Mac, the
-iPhone, Android phones, Windows and Android TV, the apps published at <https://github.com/Xhadou/Harbor>.
+iPhone, Android phones, Windows and Android TV, the apps published at <https://github.com/Xhadou/Loaf>.
 
 ## The short version
 
@@ -13,7 +13,7 @@ iPhone, Android phones, Windows and Android TV, the apps published at <https://g
 ## Who we are
 
 These apps are maintained by the individual developer behind
-<https://github.com/Xhadou/Harbor> ("we"). They are an independent fork of Harbor. They are not
+<https://github.com/Xhadou/Loaf> ("we"). They are an independent fork of Harbor. They are not
 made by, or endorsed by, Stremio, Trakt, Simkl, MyAnimeList, AniList, TMDB or the original Harbor
 project.
 
@@ -199,4 +199,4 @@ repository.
 
 Anything private, including a question about your data or a request to delete it: <foreverwillin1@gmail.com>.
 
-Anything that can be public: <https://github.com/Xhadou/Harbor/issues>.
+Anything that can be public: <https://github.com/Xhadou/Loaf/issues>.

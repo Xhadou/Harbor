@@ -1153,8 +1153,8 @@ const miscA: Record<string, string> = {
   Folder: "Klasör",
   "Follow them out?": "Sen de videodan ayrılmak ister misin?",
   Font: "Yazı tipi",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "Uygulama URL'si için herhangi bir adres kullanabilirsiniz, örneğin https://github.com/Xhadou/Harbor. TMDB bu adresi hiçbir zaman ziyaret etmez.",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "Uygulama URL'si için herhangi bir adres kullanabilirsiniz, örneğin https://github.com/Xhadou/Loaf. TMDB bu adresi hiçbir zaman ziyaret etmez.",
   "For now, please open this site on a desktop, or build Loaf from source.":
     "Şimdilik lütfen bu siteyi masaüstünde açın veya Loaf'u kaynak koddan derleyin.",
   "For series and anime, keep playing the rest of the season from the release you first picked. Applies whether Play is instant or manual.":

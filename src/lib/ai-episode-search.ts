@@ -30,7 +30,7 @@ export async function aiFindEpisodes(
     "Content-Type": "application/json",
   };
   if (!isGroq) {
-    headers["HTTP-Referer"] = "https://github.com/Xhadou/Harbor";
+    headers["HTTP-Referer"] = "https://github.com/Xhadou/Loaf";
     headers["X-Title"] = "Loaf";
   }
   const resolved = migrateModelId(model.trim()) || DEFAULT_AI_MODEL;

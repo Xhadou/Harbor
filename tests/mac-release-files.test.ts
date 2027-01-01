@@ -14,7 +14,7 @@ const files = (tag: string, names: string[]) => ({
   tag_name: tag,
   assets: names.map((name, i) => ({
     name,
-    browser_download_url: `https://github.com/Xhadou/Harbor/releases/download/${tag}/${name}`,
+    browser_download_url: `https://github.com/Xhadou/Loaf/releases/download/${tag}/${name}`,
     size: i + 1,
   })),
 });
@@ -44,7 +44,7 @@ test("the React app takes a release for its next version", async () => {
     assert.equal(update?.version, "1.1.5");
     assert.equal(update?.size, size);
     // Its other way out, by hand, is the release's page: the image is not one it knows.
-    assert.equal(update?.url, "https://github.com/Xhadou/Harbor/releases/tag/v1.1.5");
+    assert.equal(update?.url, "https://github.com/Xhadou/Loaf/releases/tag/v1.1.5");
   }
 });
 

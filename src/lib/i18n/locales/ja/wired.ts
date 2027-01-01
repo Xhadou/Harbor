@@ -144,8 +144,8 @@ const wired: Record<string, string> = {
   "Finish updating Loaf": "Loafのアップデートを完了",
   Folder: "フォルダー",
   "Follow them out?": "外部サイトへ移動しますか？",
-  "For Application URL anything works, for example https://github.com/Xhadou/Harbor. TMDB never visits it.":
-    "Application URLには、https://github.com/Xhadou/Harborなど任意のURLを指定できます。TMDBがアクセスすることはありません。",
+  "For Application URL anything works, for example https://github.com/Xhadou/Loaf. TMDB never visits it.":
+    "Application URLには、https://github.com/Xhadou/Loafなど任意のURLを指定できます。TMDBがアクセスすることはありません。",
   "Frame grab failed": "フレームの取得に失敗しました",
   "Free forever for personal use. No payment, ever.":
     "個人利用は永久無料。料金は一切かかりません。",

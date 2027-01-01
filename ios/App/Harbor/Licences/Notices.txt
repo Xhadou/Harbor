@@ -6,7 +6,7 @@ This software comes with no warranty, to the extent the law allows.
 
 SOURCE CODE
 The matching source is offered for download, at no charge, on the page the app itself is on. That page is named after the version you see under Settings, About:
-https://github.com/Xhadou/Harbor/releases (ios-v and the version)
+https://github.com/Xhadou/Loaf/releases (ios-v and the version)
 The file is Loaf-iPhone-source.tar. It holds Loaf and all libraries named here.
 
 Portions of this software are copyright (C) The FreeType Project (www.freetype.org). All rights reserved.

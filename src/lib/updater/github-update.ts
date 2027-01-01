@@ -7,9 +7,10 @@ import {
 } from "./github-release-format";
 import type { UpdateChannel } from "./channel";
 
-const API = "https://api.github.com/repos/Xhadou/Harbor/releases";
-const RELEASES = "https://github.com/Xhadou/Harbor/releases";
-// Once the project is renamed, GitHub gives the new name in every answer, whichever was asked for.
+const API = "https://api.github.com/repos/Xhadou/Loaf/releases";
+const RELEASES = "https://github.com/Xhadou/Loaf/releases";
+// The project was called Harbor until 2027. GitHub gives the name it has now in every answer, so a
+// filter for one name alone finds nothing after a rename.
 const DOWNLOADS = /^https:\/\/github\.com\/Xhadou\/(?:Harbor|Loaf)\/releases\/download\//;
 
 export function compareReleaseVersions(a: string, b: string): number {

@@ -1,7 +1,7 @@
 # Terms of Use
 
 Effective 30 December 2026. These terms cover **Loaf**, called Harbor until version 1.3.2, for the Mac, the iPhone, Android
-phones, Windows and Android TV, the apps published at <https://github.com/Xhadou/Harbor>, and the Loaf account that goes with them. By creating a Loaf
+phones, Windows and Android TV, the apps published at <https://github.com/Xhadou/Loaf>, and the Loaf account that goes with them. By creating a Loaf
 account or using the apps, you agree to them. If you don't agree, don't use Loaf.
 
 "We" is the individual developer behind that page. The apps are
@@ -98,5 +98,5 @@ you accept it.
 
 Anything private, a security problem, or a notice about something you own: <foreverwillin1@gmail.com>.
 
-Anything that can be public: <https://github.com/Xhadou/Harbor/issues>. Don't put passwords or private
+Anything that can be public: <https://github.com/Xhadou/Loaf/issues>. Don't put passwords or private
 details in an issue.

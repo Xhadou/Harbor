@@ -247,7 +247,7 @@ export async function translateWithAi(
     "Content-Type": "application/json",
   };
   if (!ai.groq) {
-    headers["HTTP-Referer"] = "https://github.com/Xhadou/Harbor";
+    headers["HTTP-Referer"] = "https://github.com/Xhadou/Loaf";
     headers["X-Title"] = "Loaf";
   }
   const res = await fetch(ai.groq ? GROQ_URL : OPENROUTER_URL, {

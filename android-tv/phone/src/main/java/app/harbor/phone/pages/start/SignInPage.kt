@@ -74,7 +74,7 @@ import app.harbor.tv.GateDesk.Form
 import app.harbor.tv.GateDesk.Place
 import app.harbor.tv.Screen
 
-private const val REPO = "https://github.com/Xhadou/Harbor"
+private const val REPO = "https://github.com/Xhadou/Loaf"
 
 /** Into Loaf, one question at a time (GateDesk): sign in, make an account or reset a forgotten password; then its recovery key when it is new, and what opens its sign-ins. */
 @Composable

@@ -96,7 +96,7 @@ const keyId = (pubkey) => {
 test("updates come from the Windows feed, and never by the Mac's key", () => {
   const { updater } = config.plugins;
   assert.deepEqual(updater.endpoints, [
-    "https://github.com/Xhadou/Harbor/releases/download/win-feed/latest.json",
+    "https://github.com/Xhadou/Loaf/releases/download/win-feed/latest.json",
   ]);
   assert.equal(updater.windows.installMode, "passive");
   assert.equal(updater.dangerousInsecureTransportProtocol, undefined);

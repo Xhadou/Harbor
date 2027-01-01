@@ -8,7 +8,7 @@ import * as releaseLinks from "../src/lib/updater/release-links.ts";
 
 type Raw = githubFormat.GithubRelease;
 
-const BASE = "https://github.com/Xhadou/Harbor/releases";
+const BASE = "https://github.com/Xhadou/Loaf/releases";
 const exeUrl = (v: string) => `${BASE}/download/win-v${v}/harbor-v${v}-windows-x64.exe`;
 
 function release(tag: string, names: string[], more: Partial<Raw> = {}): Raw {

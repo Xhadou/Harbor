@@ -112,7 +112,7 @@ export async function aiSuggest(
     "Content-Type": "application/json",
   };
   if (!isGroq) {
-    headers["HTTP-Referer"] = "https://github.com/Xhadou/Harbor";
+    headers["HTTP-Referer"] = "https://github.com/Xhadou/Loaf";
     headers["X-Title"] = "Loaf";
   }
   const systemPrompt = webContext?.trim()

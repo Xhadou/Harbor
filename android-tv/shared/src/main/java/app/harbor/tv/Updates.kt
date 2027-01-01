@@ -47,7 +47,7 @@ internal fun byHand(host: AppHost) =
 
 /** After the browser was asked for: the address too, in case it didn't open or didn't download. */
 fun byHandAddress(host: AppHost, opened: Boolean) =
-    UpdateStatus.Failed("In ${host.theDevice}'s web browser, open github.com/Xhadou/Harbor/releases and install the newest ${host.appName} .apk.", byHand = opened)
+    UpdateStatus.Failed("In ${host.theDevice}'s web browser, open github.com/Xhadou/Loaf/releases and install the newest ${host.appName} .apk.", byHand = opened)
 
 /** What the card says of an install Android ended with `status`; `said` is Android's own reason. */
 fun afterInstall(host: AppHost, status: Int, allowed: Boolean, said: String?): UpdateStatus = when {
@@ -59,7 +59,7 @@ fun afterInstall(host: AppHost, status: Int, allowed: Boolean, said: String?): U
 
 /** Each app is released on the fork under tags of its own ([ReleaseChannel]), so none picks up another's. */
 object Updates {
-    internal const val API = "https://api.github.com/repos/Xhadou/Harbor/releases?per_page=100"
+    internal const val API = "https://api.github.com/repos/Xhadou/Loaf/releases?per_page=100"
     private val VERSION = Regex("^(\\d+)\\.(\\d+)\\.(\\d+)")
 
     fun currentVersion(context: Context): String =

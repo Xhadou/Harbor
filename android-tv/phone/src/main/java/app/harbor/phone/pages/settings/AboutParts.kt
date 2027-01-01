@@ -14,7 +14,7 @@ import app.harbor.tv.UpdateStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private const val REPO = "https://github.com/Xhadou/Harbor"
+private const val REPO = "https://github.com/Xhadou/Loaf"
 
 @Composable
 internal fun AboutPage() {

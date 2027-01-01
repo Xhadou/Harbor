@@ -146,7 +146,7 @@ function harness(
   };
   const githubPlatform = options.platform ?? "linux-x86_64";
   const githubAssets = (tag: string, version: string) => {
-    const base = `https://github.com/Xhadou/Harbor/releases/download/${tag}/`;
+    const base = `https://github.com/Xhadou/Loaf/releases/download/${tag}/`;
     if (githubPlatform.startsWith("linux")) {
       const name = `harbor_${version}_amd64.deb`;
       return [{ name, browser_download_url: `${base}${name}`, size: 10 }];
@@ -706,7 +706,7 @@ test("manual downloads open GitHub without guessing another platform's asset", a
   for (const platform of ["darwin-x86_64", "darwin-aarch64", "linux-x86_64"]) {
     const h = harness({ platform });
     await h.updater.openManualDownload();
-    assert.deepEqual(h.calls.manualUrls, ["https://github.com/Xhadou/Harbor/releases"]);
+    assert.deepEqual(h.calls.manualUrls, ["https://github.com/Xhadou/Loaf/releases"]);
     assert.equal(h.calls.download + h.calls.install, 0);
   }
 });
@@ -717,7 +717,7 @@ test("a Mac release without an in-app archive opens its exact disk image", async
   await h.updater.checkForUpdate();
   await h.updater.downloadUpdate();
   assert.deepEqual(h.calls.manualUrls, [
-    "https://github.com/Xhadou/Harbor/releases/download/v0.9.123/Harbor_0.9.123_aarch64.dmg",
+    "https://github.com/Xhadou/Loaf/releases/download/v0.9.123/Harbor_0.9.123_aarch64.dmg",
   ]);
 });
 
@@ -835,7 +835,7 @@ test("failed GitHub checks report an error instead of claiming up to date", asyn
 });
 
 test("GitHub discovery skips releases without usable assets", async () => {
-  const base = "https://github.com/Xhadou/Harbor/releases/download/";
+  const base = "https://github.com/Xhadou/Loaf/releases/download/";
   const asset = (tag: string, name: string) => ({
     name,
     browser_download_url: `${base}${tag}/${name}`,
@@ -884,7 +884,7 @@ test("releases count under the project's old and new name, and under no other", 
 
 test("channel-prefixed macOS artifacts keep architecture detection", () => {
   const { githubUpdate } = harness();
-  const base = "https://github.com/Xhadou/Harbor/releases/download/v1.2.3-beta/";
+  const base = "https://github.com/Xhadou/Loaf/releases/download/v1.2.3-beta/";
   const names = [
     "Harbor_1.2.3_beta_macos-apple-silicon-aarch64.dmg",
     "Harbor_1.2.3_beta_macos-intel-x64.dmg",
@@ -910,7 +910,7 @@ test("GitHub downloads match the Mac's architecture, independent of asset order"
   const raw = {
     assets: names.map((name) => ({
       name,
-      browser_download_url: `https://github.com/Xhadou/Harbor/releases/download/v1.0.2/${name}`,
+      browser_download_url: `https://github.com/Xhadou/Loaf/releases/download/v1.0.2/${name}`,
     })),
   };
   for (const assets of [raw.assets, [...raw.assets].reverse()]) {

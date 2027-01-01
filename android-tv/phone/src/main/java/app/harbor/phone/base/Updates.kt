@@ -23,7 +23,7 @@ val updateSentences = listOf(
     trKey("Android didn't install the update."),
     trKey("Android couldn't start the install. Try again."),
     trKey("This phone doesn't let Loaf update itself. Get the new version in the phone's web browser and install it from there."),
-    trKey("In the phone's web browser, open github.com/Xhadou/Harbor/releases and install the newest Loaf .apk."),
+    trKey("In the phone's web browser, open github.com/Xhadou/Loaf/releases and install the newest Loaf .apk."),
 )
 
 /** "24.3 MB", as a download's size is said. */

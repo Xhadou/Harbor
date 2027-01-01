@@ -308,12 +308,12 @@ mod tests {
 
     #[test]
     fn the_swift_feed_lies_beside_the_configured_one() {
-        let own: Url = "https://github.com/Xhadou/Harbor/releases/latest/download/latest.json"
+        let own: Url = "https://github.com/Xhadou/Loaf/releases/latest/download/latest.json"
             .parse()
             .unwrap();
         assert_eq!(
             own.join(Edition::Swift.feed()).unwrap().as_str(),
-            "https://github.com/Xhadou/Harbor/releases/latest/download/latest-swift.json"
+            "https://github.com/Xhadou/Loaf/releases/latest/download/latest-swift.json"
         );
     }
 }

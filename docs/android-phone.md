@@ -5,7 +5,7 @@ Loaf for Android phones is not in Google Play. You install it from a file, on th
 ## What you need
 
 - An Android phone with Android 9 or later (see Settings > About phone).
-- The file `harbor-android-v….apk` from the [releases page](https://github.com/Xhadou/Harbor/releases). Take the newest one whose name begins with "Loaf for Android phones" (up to version 1.2.2, "Harbor for Android phones"). Files with `tv` in their name are for televisions.
+- The file `harbor-android-v….apk` from the [releases page](https://github.com/Xhadou/Loaf/releases). Take the newest one whose name begins with "Loaf for Android phones" (up to version 1.2.2, "Harbor for Android phones"). Files with `tv` in their name are for televisions.
 
 ## Install it
 

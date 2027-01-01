@@ -13041,22 +13041,22 @@
     "tr": "Bu telefon Loaf'un kendini güncellemesine izin vermiyor. Yeni sürümü telefonun web tarayıcısından indirip oradan yükleyin.",
     "vi": "Điện thoại này không cho Loaf tự cập nhật. Hãy tải phiên bản mới bằng trình duyệt của điện thoại và cài từ đó."
   },
-  "In the phone's web browser, open github.com/Xhadou/Harbor/releases and install the newest Loaf .apk.": {
-    "ar": "في متصفح الويب بالهاتف، افتح github.com/Xhadou/Harbor/releases وثبّت أحدث ملف ‎.apk من Loaf.",
-    "zh": "在手机浏览器中打开 github.com/Xhadou/Harbor/releases，安装最新的 Loaf .apk。",
-    "fr": "Dans le navigateur du téléphone, ouvrez github.com/Xhadou/Harbor/releases et installez le dernier .apk de Loaf.",
-    "de": "Öffne im Browser des Telefons github.com/Xhadou/Harbor/releases und installiere die neueste Loaf-.apk.",
-    "hi": "फ़ोन के वेब ब्राउज़र में github.com/Xhadou/Harbor/releases खोलें और सबसे नया Loaf .apk इंस्टॉल करें।",
-    "id": "Di browser ponsel, buka github.com/Xhadou/Harbor/releases dan pasang .apk Loaf terbaru.",
-    "it": "Nel browser del telefono, apri github.com/Xhadou/Harbor/releases e installa l'.apk più recente di Loaf.",
-    "ja": "スマートフォンのブラウザで github.com/Xhadou/Harbor/releases を開き、最新の Loaf の .apk をインストールしてください。",
-    "ko": "휴대전화의 웹 브라우저에서 github.com/Xhadou/Harbor/releases를 열고 최신 Loaf .apk를 설치하세요.",
-    "pl": "W przeglądarce telefonu otwórz github.com/Xhadou/Harbor/releases i zainstaluj najnowszy plik .apk Loaf.",
-    "pt": "No navegador do celular, abra github.com/Xhadou/Harbor/releases e instale o .apk mais recente do Loaf.",
-    "ru": "В браузере телефона откройте github.com/Xhadou/Harbor/releases и установите новейший .apk Loaf.",
-    "es": "En el navegador del teléfono, abre github.com/Xhadou/Harbor/releases e instala el .apk más reciente de Loaf.",
-    "tr": "Telefonun web tarayıcısında github.com/Xhadou/Harbor/releases adresini açın ve en yeni Loaf .apk dosyasını yükleyin.",
-    "vi": "Trong trình duyệt của điện thoại, mở github.com/Xhadou/Harbor/releases và cài tệp .apk Loaf mới nhất."
+  "In the phone's web browser, open github.com/Xhadou/Loaf/releases and install the newest Loaf .apk.": {
+    "ar": "في متصفح الويب بالهاتف، افتح github.com/Xhadou/Loaf/releases وثبّت أحدث ملف ‎.apk من Loaf.",
+    "zh": "在手机浏览器中打开 github.com/Xhadou/Loaf/releases，安装最新的 Loaf .apk。",
+    "fr": "Dans le navigateur du téléphone, ouvrez github.com/Xhadou/Loaf/releases et installez le dernier .apk de Loaf.",
+    "de": "Öffne im Browser des Telefons github.com/Xhadou/Loaf/releases und installiere die neueste Loaf-.apk.",
+    "hi": "फ़ोन के वेब ब्राउज़र में github.com/Xhadou/Loaf/releases खोलें और सबसे नया Loaf .apk इंस्टॉल करें।",
+    "id": "Di browser ponsel, buka github.com/Xhadou/Loaf/releases dan pasang .apk Loaf terbaru.",
+    "it": "Nel browser del telefono, apri github.com/Xhadou/Loaf/releases e installa l'.apk più recente di Loaf.",
+    "ja": "スマートフォンのブラウザで github.com/Xhadou/Loaf/releases を開き、最新の Loaf の .apk をインストールしてください。",
+    "ko": "휴대전화의 웹 브라우저에서 github.com/Xhadou/Loaf/releases를 열고 최신 Loaf .apk를 설치하세요.",
+    "pl": "W przeglądarce telefonu otwórz github.com/Xhadou/Loaf/releases i zainstaluj najnowszy plik .apk Loaf.",
+    "pt": "No navegador do celular, abra github.com/Xhadou/Loaf/releases e instale o .apk mais recente do Loaf.",
+    "ru": "В браузере телефона откройте github.com/Xhadou/Loaf/releases и установите новейший .apk Loaf.",
+    "es": "En el navegador del teléfono, abre github.com/Xhadou/Loaf/releases e instala el .apk más reciente de Loaf.",
+    "tr": "Telefonun web tarayıcısında github.com/Xhadou/Loaf/releases adresini açın ve en yeni Loaf .apk dosyasını yükleyin.",
+    "vi": "Trong trình duyệt của điện thoại, mở github.com/Xhadou/Loaf/releases và cài tệp .apk Loaf mới nhất."
   },
   "Give it a name.": {
     "ar": "امنحها اسمًا.",

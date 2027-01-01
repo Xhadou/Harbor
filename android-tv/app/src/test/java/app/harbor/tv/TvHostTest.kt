@@ -34,6 +34,6 @@ class TvHostTest {
             UpdateStatus.Failed("This TV doesn't let Loaf update itself. Get the new version in the TV's web browser and install it from there.", byHand = true),
             afterInstall(host, PackageInstaller.STATUS_FAILURE_BLOCKED, true, null),
         )
-        assertEquals("In the TV's web browser, open github.com/Xhadou/Harbor/releases and install the newest Loaf TV .apk.", byHandAddress(host, true).message)
+        assertEquals("In the TV's web browser, open github.com/Xhadou/Loaf/releases and install the newest Loaf TV .apk.", byHandAddress(host, true).message)
     }
 }

@@ -10,7 +10,7 @@ Loaf for iPhone is not in the App Store. You put it on your iPhone yourself, wit
 - A Mac or a Windows PC, and a cable to your iPhone.
 - An Apple Account. The free one is enough.
 - [Sideloadly](https://sideloadly.io), a free program that puts apps on an iPhone.
-- The file `Loaf-iPhone-….ipa` from the [releases page](https://github.com/Xhadou/Harbor/releases). Take the newest one whose name begins with "Loaf for iPhone".
+- The file `Loaf-iPhone-….ipa` from the [releases page](https://github.com/Xhadou/Loaf/releases). Take the newest one whose name begins with "Loaf for iPhone".
 
 Sideloadly is made by other people. Loaf has no part in it and can't answer for it. It asks for your Apple Account and password, because Apple only lets an app be signed for an account. Its makers say both go to Apple only. If you would rather not use your main account, make a second one just for this, and always use that one for Loaf.
 
