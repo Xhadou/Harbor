@@ -63,7 +63,7 @@ struct TypeField: UIViewRepresentable {
         f.semanticContentAttribute = right ? .forceRightToLeft : .forceLeftToRight
         f.textAlignment = right ? .right : .left
         f.attributedPlaceholder = NSAttributedString(string: label, attributes: [.foregroundColor: UIColor(Theme.inkMuted), .font: body])
-        box.wants = typing == me
+        box.wants = typing == me && !context.environment.isCovered
         if box.wants { box.take() } else if typing == nil, f.isFirstResponder { f.resignFirstResponder() }
     }
 

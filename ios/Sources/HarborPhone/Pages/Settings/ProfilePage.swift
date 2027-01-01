@@ -15,7 +15,7 @@ struct ProfilesPage: View {
                 }
             } footer: { if !app.isMain { Foot(tr("Only the primary profile can edit other profiles.")) } }
             if app.allows(.addProfiles) {
-                Section { Button { adds = true } label: { Label(tr("Add profile"), systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) } }
+                Section { Button { adds = true } label: { Label { Text(tr("Add profile")) } icon: { NavigationMark("addProfile", size: 21, fallback: "plus") }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) } }
             }
             if app.allows(.permissions), app.profiles.count > 1 {
                 Section {
@@ -40,7 +40,7 @@ struct ProfilesPage: View {
         return HStack(spacing: 14) {
             Face(profile: p, size: 44)
             Line(p.name, about.joined(separator: " · "))
-            if app.hasAnyPin(p) { Image(systemName: "lock.fill").font(.footnote).foregroundStyle(Theme.inkMuted).accessibilityLabel(tr("PIN")) }
+            if app.hasAnyPin(p) { NavigationMark(symbol: "lock.fill", size: 15).font(.footnote).foregroundStyle(Theme.inkMuted).accessibilityLabel(tr("PIN")) }
         }
         .padding(.vertical, 2)
     }

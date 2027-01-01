@@ -65,7 +65,7 @@ struct AddonsPage: View {
             }
             .buttonStyle(.plain).help(desk.adult ? tr("Hide adult addons") : tr("Show adult addons"))
             .spot("adult", radius: 18, press: askAdult)
-            Button { desk.sheet = .install("") } label: { Label(tr("Add from URL"), systemImage: "link") }.buttonStyle(PillButton(large: true))
+            Button { desk.sheet = .install("") } label: { Label { Text(tr("Add from URL")) } icon: { NavigationMark("link", size: 16, fallback: "link") } }.buttonStyle(PillButton(large: true))
                 .spot("add", radius: 22) { desk.sheet = .install("") }
         }
     }
@@ -85,7 +85,7 @@ struct AddonsPage: View {
                               (.browse, tr("Browse"), nil, nil), (.installed, tr("Installed"), desk.installed.count, nil)], picked: desk.tab) { desk.tab = $0 }
             if desk.tab == .browse {
                 Button { withAnimation(Motion.pick(Motion.quick, reduce: model.reduceMotion)) { desk.filters.toggle() } } label: {
-                    HStack(spacing: 6) { Image(systemName: "chevron.forward").rotationEffect(.degrees(desk.filters ? 90 : 0)).imageScale(.small); Text(desk.filters ? tr("Hide") : tr("Filters")) }
+                    HStack(spacing: 6) { NavigationMark(symbol: "chevron.forward", size: 16).rotationEffect(.degrees(desk.filters ? 90 : 0)).imageScale(.small); Text(desk.filters ? tr("Hide") : tr("Filters")) }
                 }
                 .buttonStyle(PillButton(large: true)).transition(.opacity)
                 .spot("filters", radius: 22) { desk.filters.toggle() }

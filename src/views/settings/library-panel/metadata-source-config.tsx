@@ -12,7 +12,7 @@ import {
   type MetadataSourceSection,
 } from "@/lib/metadata-sources";
 import { useSettings } from "@/lib/settings";
-import { GripVertical } from "lucide-react";
+import { GripVertical } from "@/views/settings/icons";
 import { ArrowDown, ArrowUp } from "../icons";
 import { ModalButton, SettingsModal } from "../kit";
 

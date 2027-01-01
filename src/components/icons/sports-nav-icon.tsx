@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSettings } from "@/lib/settings";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import basketball from "@/assets/lottie/nav/sports/basketball.svg";
+import basketball from "@/assets/nav-icons/sports.svg";
 import "./sports-nav-icon.css";
 
 export function SportsNavIcon({

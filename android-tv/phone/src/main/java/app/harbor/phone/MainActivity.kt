@@ -3,6 +3,7 @@ package app.harbor.phone
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -22,6 +23,7 @@ import app.harbor.phone.base.ReminderTap
 import app.harbor.phone.base.Standins
 import app.harbor.phone.base.Way
 import app.harbor.phone.pages.PhoneRoot
+import app.harbor.phone.pages.start.StartOpening
 import app.harbor.phone.pages.start.takeSecretBack
 import app.harbor.tv.AppModel
 import app.harbor.tv.Device
@@ -37,7 +39,7 @@ class MainActivity : HarborActivity() {
     private val kept: Kept by viewModels { viewModelFactory { initializer { Kept(PhoneParts(model, Way(), application)) } } }
 
     /** Outlasts the activity, which Android may make anew. */
-    class Kept(val parts: PhoneParts) : ViewModel() { override fun onCleared() = parts.close() }
+    class Kept(val parts: PhoneParts) : ViewModel() { val opening = StartOpening(); override fun onCleared() = parts.close() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +52,10 @@ class MainActivity : HarborActivity() {
         whileInFront(30_000) { model.lookAgain() }
         val parts = kept.parts
         if (savedInstanceState == null) take(intent)
-        setContent(harborComposition()) { PhoneRoot(parts) }
+        // The bun is Android's as long as there is nothing else to see; the opening goes on from it.
+        if (Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { it.remove(); kept.opening.seen = true }
+        setContent(harborComposition()) { PhoneRoot(parts, kept.opening) }
+        window.setBackgroundDrawableResource(android.R.color.black)
     }
 
     private fun whileInFront(every: Long, look: () -> Unit) {
@@ -82,9 +87,10 @@ class MainActivity : HarborActivity() {
     }
 
     private fun take(intent: Intent?) {
-        if (signedIn(intent) || tv(intent)) return
+        if (signedIn(intent) || tv(intent)) return kept.opening.hurry()
         val show = intent?.getStringExtra(ReminderTap.SHOW)
         val profile = intent?.getStringExtra(ReminderTap.PROFILE)
+        if (show != null || link(intent) != null) kept.opening.hurry()
         // A tapped reminder is its profile's alone, and goes by its PIN and a child's age.
         if (show != null && profile != null) kept.parts.let { it.afterFilm.go { it.reminderDoor.tapped(show, profile, it.on) } }
         else link(intent)?.let { to -> kept.parts.afterFilm.go { model.openLink(to) } }

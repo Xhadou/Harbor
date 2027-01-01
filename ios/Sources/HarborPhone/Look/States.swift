@@ -11,7 +11,7 @@ struct Nothing: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(title, systemImage: symbol)
+            Label { Text(title) } icon: { NavigationMark(symbol: symbol, size: 42) }
         } description: { if let text { Text(text) } } actions: {
             if let action { Button(action, action: go).buttonStyle(.glass).controlSize(.large) }
         }

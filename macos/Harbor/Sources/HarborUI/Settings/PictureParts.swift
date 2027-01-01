@@ -23,9 +23,9 @@ struct BeforeAfter: View {
         VStack(alignment: .leading, spacing: 10) {
             Button { withAnimation(Motion.quick) { open.toggle() } } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "photo.on.rectangle").font(.system(size: 12, weight: .medium))
+                    NavigationMark(symbol: "photo.on.rectangle", size: 12)
                     Text(open ? tr("Hide preview") : tr("See the difference")).font(.system(size: 13, weight: .semibold)).contentTransition(.opacity)
-                    Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)).rotationEffect(.degrees(open ? 180 : 0))
+                    NavigationMark(symbol: "chevron.down", size: 10).rotationEffect(.degrees(open ? 180 : 0))
                 }
                 .foregroundStyle(open ? Theme.ink : Theme.inkMuted)
                 .frame(height: 30).contentShape(Rectangle())
@@ -349,7 +349,7 @@ struct GeneratedOptions: View {
             VStack(alignment: .leading, spacing: 10) {
                 Button { withAnimation(Motion.quick) { open.toggle() } } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)).rotationEffect(.degrees(open ? 180 : 0))
+                        NavigationMark(symbol: "chevron.down", size: 10).rotationEffect(.degrees(open ? 180 : 0))
                         Text(tr("View generated mpv options")).font(.system(size: 13, weight: .semibold))
                     }
                     .foregroundStyle(open ? Theme.ink : Theme.inkMuted).frame(height: 30).contentShape(Rectangle())
@@ -377,7 +377,7 @@ struct SmartCreditPart: View {
             Link(destination: URL(string: "https://github.com/Chinna95P/mpv-anime-build")!) {
                 HStack(spacing: 5) {
                     Text(verbatim: "Chinna95P/mpv-anime-build").underline()
-                    Image(systemName: "arrow.up.forward").font(.system(size: 10, weight: .semibold))
+                    NavigationMark(symbol: "arrow.up.forward", size: 10)
                 }
                 .font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.ink).contentShape(Rectangle())
             }

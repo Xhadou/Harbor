@@ -28,10 +28,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -160,7 +156,7 @@ internal fun StepLink(words: String, modifier: Modifier = Modifier, icon: ImageV
 
 /** Whose account it is, a press away from being another. */
 @Composable
-internal fun StepName(name: String, go: () -> Unit) = StepLink(name, Modifier.widthIn(max = StepWidth), Icons.Outlined.Edit, "Change", go)
+internal fun StepName(name: String, go: () -> Unit) = StepLink(name, Modifier.widthIn(max = StepWidth), NavigationIcons.edit, "Change", go)
 
 /** The one thing to press on a step where nothing is typed. */
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -202,7 +198,7 @@ internal fun StepTick(words: String, on: Boolean, modifier: Modifier = Modifier,
         Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {
         Box(Modifier.size(22.dp).drawBehind { drawRoundRect(ink, cornerRadius = CornerRadius(6.5.dp.toPx()), alpha = 0.16f + 0.84f * ticked.value) }, Alignment.Center) {
-            Image(Icons.Outlined.Check, null, Modifier.size(17.dp).litBy { ticked.value }, colorFilter = ColorFilter.tint(if (focused) H.light else H.onLight))
+            Image(NavigationIcons.check, null, Modifier.size(17.dp).litBy { ticked.value }, colorFilter = ColorFilter.tint(if (focused) H.light else H.onLight))
         }
         Text(words, style = H.label.copy(color = if (focused) H.onLight else H.dim, fontSize = 16.sp), maxLines = 1)
     }
@@ -330,7 +326,7 @@ internal fun StepField(
                 visualTransformation = if (secret && !shown) PasswordVisualTransformation() else if (code) remember(blocks) { KeyBlocks(blocks) } else VisualTransformation.None,
             )
         }
-        if (secret) RoundKey(if (shown) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, if (shown) "Hide password" else "Show password", StepSubtle) { shown = !shown }
+        if (secret) RoundKey(if (shown) NavigationIcons.hidden else NavigationIcons.eye, if (shown) "Hide password" else "Show password", StepSubtle) { shown = !shown }
         // Nothing to carry on with: the remote passes it by. White at rest only while someone types and the remote is on the keyboard.
         RoundKey(
             Icons.AutoMirrored.Outlined.ArrowForward, if (busy) "Checking…" else "Continue", if (!lit) StepSubtle else if (editing) H.onLight else H.text,

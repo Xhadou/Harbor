@@ -153,7 +153,7 @@ struct ChromeButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .semibold))
+            NavigationMark(symbol: symbol, size: 14)
                 .frame(width: Chrome.button, height: Chrome.button).contentShape(Circle())
         }
         .buttonStyle(.plain).foregroundStyle(Theme.ink)

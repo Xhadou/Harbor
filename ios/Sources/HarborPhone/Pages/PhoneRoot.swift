@@ -109,13 +109,17 @@ public struct PhoneRoot: View {
     public var body: some View {
         ZStack {
             Theme.canvas.ignoresSafeArea()
-            if let app = Running.shared.app, let curfew = Running.shared.curfew { stage(app, curfew.count).transition(.opacity) } else if Running.shared.refused {
+            if let app = Running.shared.app, let curfew = Running.shared.curfew { stage(app, curfew.count).environment(\.isCovered, !StartOpening.shared.isOver).transition(.opacity) } else if Running.shared.refused {
                 Nothing(symbol: "lock", title: tr("Something went wrong. Try again."), action: tr("Try again")) { Running.shared.look() }.transition(.opacity)
+            }
+            if !StartOpening.shared.isOver {
+                OpeningCover(ready: Running.shared.app != nil || Running.shared.refused, hurries: StartOpening.shared.hurries) { StartOpening.shared.end() }
+                    .ignoresSafeArea().accessibilityHidden(true).zIndex(1)
             }
         }
         .preferredColorScheme(.dark)
         .onReceive(NotificationCenter.default.publisher(for: .harborAfresh)) { _ in Running.shared.afresh() }
-        .onOpenURL { if ["loaf", "harbor"].contains($0.scheme?.lowercased()) { TvDesk.shared.open($0) } else { Running.shared.open($0) } }
+        .onOpenURL { StartOpening.shared.hurry(); if ["loaf", "harbor"].contains($0.scheme?.lowercased()) { TvDesk.shared.open($0) } else { Running.shared.open($0) } }
     }
 
     private func stage(_ app: AppModel, _ count: CurfewCount) -> some View {

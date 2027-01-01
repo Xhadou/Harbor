@@ -174,7 +174,7 @@ private struct WhoLock: View {
 
 // MARK: The profiles
 
-private struct WhoList: View {
+struct WhoList: View {
     let model: AppModel
     let places: WhoPlaces
     let flying: String?
@@ -187,7 +187,6 @@ private struct WhoList: View {
     @State private var shown = false
     @State private var more = false
     @State private var scroll = ScrollPosition()
-    @State private var height: CGFloat = 0
     /// The one whose picture flies in: it doesn't rise with the others.
     @State private var coming: String?
     @FocusState private var focused: Bool
@@ -197,6 +196,11 @@ private struct WhoList: View {
     private var going: Bool { model.entering != nil }
 
     var body: some View {
+        // The height is known before anything is laid out: a picture flies to the first place its tile names.
+        GeometryReader { g in list(g.size.height) }
+    }
+
+    private func list(_ height: CGFloat) -> some View {
         ScrollView {
             VStack(spacing: 40) {
                 VStack(spacing: 10) {
@@ -221,7 +225,6 @@ private struct WhoList: View {
         .scrollPosition($scroll)
         .scrollBounceBehavior(.basedOnSize)
         .onScrollGeometryChange(for: Bool.self) { $0.contentSize.height - $0.visibleRect.maxY > 24 } action: { _, m in withAnimation(Motion.quick) { more = m } }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .overlay(alignment: .bottom) { if more, !going { down.transition(.opacity) } }
         .contentShape(Rectangle())
         .focusable()
@@ -301,7 +304,8 @@ private struct WhoList: View {
         .accessibilityLabel(tr("Switch to {name}", ["name": p.name]))
         .onHover { if $0, !going { withAnimation(Motion.liftIn) { focus = i } } }
         .animation(lit ? Motion.liftIn : Motion.liftOut, value: lit)
-        .modifier(Rises(shown: shown || mine, delay: delay(i)))
+        // `coming` is known only once the page is there, and the place is asked for before.
+        .modifier(Rises(shown: shown || mine || flying == p.syncId, delay: delay(i)))
         .modifier(Leaves(going: going, chosen: chosen))
         .id(p.syncId)
     }

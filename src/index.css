@@ -6382,10 +6382,6 @@ button.hset-rail-me:hover,
   block-size: 20px;
 }
 
-.hset-rail-me-swap > svg path {
-  fill: currentColor;
-}
-
 .hset-rail-me-avatar:hover .hset-rail-me-swap,
 .hset-rail-me-avatar:focus-visible .hset-rail-me-swap {
   animation: hset-avatar-swap 320ms ease-in-out both;

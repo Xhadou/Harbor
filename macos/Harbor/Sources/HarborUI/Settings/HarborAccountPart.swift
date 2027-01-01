@@ -172,7 +172,7 @@ struct HarborAccountPart: View {
     private func line(_ s: SessionInfo) -> some View {
         let rename: (() -> Void)? = s.current ? { self.rename(s) } : nil
         return SettingLine(id: "session.\(s.id)", title: s.name.isEmpty ? s.app : s.name, desc: about(s), press: rename) {
-            Image(systemName: s.symbol).font(.system(size: 20, weight: .light)).foregroundStyle(Theme.inkMuted).frame(width: 30)
+            NavigationMark(symbol: s.symbol, size: 20).foregroundStyle(Theme.inkMuted).frame(width: 30)
         } control: {
             if s.current {
                 Button(tr("Rename")) { self.rename(s) }.buttonStyle(.setting)
@@ -254,7 +254,7 @@ struct HarborAccountPart: View {
 }
 
 struct Chevron: View {
-    var body: some View { Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkSubtle) }
+    var body: some View { NavigationMark(symbol: "chevron.forward", size: 12).foregroundStyle(Theme.inkSubtle) }
 }
 
 /// A page only the primary's profile, or one it lets in, may use.
@@ -265,7 +265,7 @@ struct Restricted: View {
     var body: some View {
         SettingLines {
             SettingLine(id: "restricted", title: tr("Accessible for primary profile"), desc: text, press: model.switchProfile) {
-                Image(systemName: "lock").font(.system(size: 20, weight: .light)).foregroundStyle(Theme.inkMuted).frame(width: 30)
+                NavigationMark(symbol: "lock", size: 20).foregroundStyle(Theme.inkMuted).frame(width: 30)
             } control: {
                 Button(tr("Switch profile"), action: model.switchProfile).buttonStyle(.setting)
             }

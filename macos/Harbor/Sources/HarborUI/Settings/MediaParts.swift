@@ -28,7 +28,7 @@ struct ChoicesPart: View {
 struct NotePart: View {
     let text: String
     var body: some View {
-        Label(tr(text), systemImage: "info.circle")
+        Label { Text(tr(text)) } icon: { NavigationMark("about", size: 16, fallback: "info.circle") }
             .font(.system(size: 13.5)).foregroundStyle(Theme.inkMuted)
             .padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading)
             .background(Theme.elevated, in: .rect(cornerRadius: 12))

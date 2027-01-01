@@ -112,8 +112,9 @@ out those and statistics, plugins and friends; and the TV leaves out torrents.
 Everything is on the [Releases page](https://github.com/Xhadou/Loaf/releases).
 
 **Coming from Harbor?** Loaf is the same app under a new name. Update from inside it, or install Loaf
-over it: you stay signed in, and your settings, profiles and downloads stay. The Android phone and
-Windows files are still named `harbor-…`, because that is the name the older versions look for.
+over it: you stay signed in, and your settings, profiles and downloads stay. The Android phone
+file is still named `harbor-…`, because that is the name the older versions look for. On Windows,
+download the newest version by hand once if you have 1.4.0 or older: those no longer find updates.
 
 ### Mac
 

@@ -31,7 +31,7 @@ struct KeyGuideView: View {
                     }
                     .frame(height: 230).clipShape(.rect(cornerRadius: 10))
                     if let note = step.note {
-                        Label { Text(tr(note)).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)) }
+                        Label { Text(tr(note)).fixedSize(horizontal: false, vertical: true) } icon: { NavigationMark(symbol: "checkmark", size: 11) }
                             .font(.system(size: 13)).foregroundStyle(Theme.ink)
                     }
                 }

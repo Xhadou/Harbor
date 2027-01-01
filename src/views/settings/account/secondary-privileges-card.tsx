@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Clock, Cloud, KeyRound, LogOut, UserPlus } from "lucide-react";
+import { ArrowLeftRight, Clock, Cloud, KeyRound, LogOut, UserPlus } from "@/views/settings/icons";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import { SettingGroup } from "../kit";

@@ -62,9 +62,16 @@ internal fun SetRow(row: Row) {
             val at = c.get()
             SetLine(title, under, now = c.options().firstOrNull { it.value == at }?.label, opens = true) { nav.push(Stop.Pick(row.id)) }
         }
-        is Control.Order -> SetLine(title, says, opens = true) { nav.push(Stop.Order(row.id)) }
+        is Control.Order -> SetLine(title, says, leading = "arrow.up.arrow.down", opens = true) { nav.push(Stop.Order(row.id)) }
         // Behind another page, what it stands at is said at its side.
-        is Control.Lead -> SetLine(title, now = says, opens = true) { nav.push(c.to) }
+        is Control.Lead -> {
+            val mark = when (val stop = c.to) {
+                is Stop.Page -> if (stop.id.startsWith("trackers.")) "arrow.triangle.2.circlepath" else "loaf.${stop.id}"
+                Stop.HomeLanguages -> "globe"
+                else -> null
+            }
+            SetLine(title, now = says, leading = mark, opens = true) { nav.push(c.to) }
+        }
         is Control.Action -> SetLine(title, under, danger = c.danger, go = c.go)
         Control.Key -> {
             val app = LocalApp.current?.app

@@ -49,13 +49,14 @@ sealed interface QualityMark {
             return listOfNotNull(resolution(width, height)?.let(::Picture), source?.let(::release), range?.let(::Range), source?.let(::edition), sound?.let(::Sound), channels(channels))
         }
 
+        // The nearest size: a 1080p film without its black bars can be 1916 by 796.
         private fun resolution(width: Int, height: Int): String? = when {
             width <= 0 && height <= 0 -> null
-            height >= 2160 || width >= 3840 -> "4K"
-            height >= 1440 || width >= 2560 -> "1440p"
-            height >= 1080 || width >= 1920 -> "1080p"
-            height >= 720 || width >= 1280 -> "720p"
-            height >= 480 || width >= 854 -> "480p"
+            height >= 1944 || width >= 3456 -> "4K"
+            height >= 1296 || width >= 2304 -> "1440p"
+            height >= 972 || width >= 1728 -> "1080p"
+            height >= 648 || width >= 1152 -> "720p"
+            height >= 432 || width >= 768 -> "480p"
             else -> "SD"
         }
 

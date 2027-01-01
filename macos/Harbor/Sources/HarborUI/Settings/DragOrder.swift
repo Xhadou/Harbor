@@ -21,7 +21,7 @@ struct DragGrip: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: "line.3.horizontal").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkSubtle).frame(width: 26, height: 40).contentShape(Rectangle())
+            NavigationMark(symbol: "line.3.horizontal", size: 13).foregroundStyle(Theme.inkSubtle).frame(width: 26, height: 40).contentShape(Rectangle())
                 .help(tr("Drag to reorder")).pointerStyle(held?.id == id ? .grabActive : .grabIdle)
                 .gesture(drag)
             Text(verbatim: "\((order.firstIndex(of: id) ?? 0) + 1)").font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkSubtle)

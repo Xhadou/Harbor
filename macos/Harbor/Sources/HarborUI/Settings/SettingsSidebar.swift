@@ -10,7 +10,6 @@ struct SettingsSidebar: View {
     @State private var index: SettingsSearch?
 
     private var center: SettingsCenter { model.center }
-    private static let tint = Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255)
 
     var body: some View {
         @Bindable var center = model.center
@@ -46,7 +45,7 @@ struct SettingsSidebar: View {
     private var listed: String { SettingsCatalog.page(center.page)?.under == nil ? center.page : SettingsCatalog.more.id }
 
     private func row(_ p: SettingsPage) -> some View {
-        Label { Text(tr(p.label)) } icon: { Image(systemName: p.symbol).foregroundStyle(Self.tint) }.quietSelection().tag(p.id)
+        Label { Text(tr(p.label)) } icon: { p.navigationMark().foregroundStyle(listed == p.id ? Theme.ink : Theme.inkMuted) }.quietSelection().tag(p.id)
     }
 
     // MARK: Search

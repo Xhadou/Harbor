@@ -2,45 +2,58 @@ import type { ReactNode } from "react";
 import { useSportsEnabled } from "@/lib/sports/enabled";
 import { usePluginCataloguesAvailable } from "@/lib/streams/plugins/available";
 import { useInstallFeatures } from "@/lib/features/install";
-import { SportsNavIcon } from "@/components/icons/sports-nav-icon";
-import { Popcorn, Puzzle } from "lucide-react";
-import { NavGlyph } from "@/components/icons/nav-glyph";
-import { NavLottie } from "@/components/icons/nav-lottie";
+import { NavGlyph, type NavGlyphName } from "@/components/icons/nav-glyph";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useSettings } from "@/lib/settings";
 import { useUnseenReminderCount } from "@/lib/reminders";
-import { AddonsIcon } from "@/components/icons/addons-icon";
-import { CatalogsIcon } from "@/components/icons/catalogs-icon";
-import { AnimeIcon } from "@/components/icons/anime-icon";
-import { CalendarIcon } from "@/components/icons/calendar-icon";
 import { DiscoverIcon } from "@/components/icons/discover-icon";
-import { HomeIcon } from "@/components/icons/home-icon";
-import { LibraryIcon } from "@/components/icons/library-icon";
-import { LiveTvIcon } from "@/components/icons/live-tv-icon";
-import { MoviesIcon } from "@/components/icons/movies-icon";
-import { PlaylistVodIcon } from "@/components/icons/playlist-vod-icon";
-import { SettingsIcon } from "@/components/icons/settings-icon";
-import { TvIcon } from "@/components/icons/tv-icon";
+import { SportsNavIcon } from "@/components/icons/sports-nav-icon";
+import { CalendarIcon } from "@/components/icons/calendar-icon";
 import { DownloadsNavIcon } from "@/chrome/downloads-nav-icon";
 import type { LockableTab } from "@/lib/parental";
 import type { View } from "@/lib/view";
 import { customizeNavigation } from "./navigation-policy";
 
-// Each hover animation is fetched when its icon is first played. Together they are 250 kB,
-// and a window with the native sidebar never plays one.
-const animation = (load: () => Promise<{ default: object }>) => () =>
-  load().then((module) => module.default);
-const lotHome = animation(() => import("@/assets/lottie/nav/home.json"));
-const lotCatalogs = animation(() => import("@/assets/lottie/nav/catalogs.json"));
-const lotMovies = animation(() => import("@/assets/lottie/nav/movies.json"));
-const lotShows = animation(() => import("@/assets/lottie/nav/shows.json"));
-const lotAnime = animation(() => import("@/assets/lottie/nav/anime.json"));
-const lotLiveTv = animation(() => import("@/assets/lottie/nav/live-tv.json"));
-const lotPlaylists = animation(() => import("@/assets/lottie/nav/playlists.json"));
-const lotCalendar = animation(() => import("@/assets/lottie/nav/calendar.json"));
-const lotLibrary = animation(() => import("@/assets/lottie/nav/library.json"));
-const lotCollections = animation(() => import("@/assets/lottie/nav/collections.json"));
-const lotDownloads = animation(() => import("@/assets/lottie/nav/downloads.json"));
-const lotAddons = animation(() => import("@/assets/lottie/nav/addons.json"));
-const lotSettings = animation(() => import("@/assets/lottie/nav/settings.json"));
+function NavigationIcon({
+  name,
+  active,
+  hovered,
+}: {
+  name: NavGlyphName;
+  active: boolean;
+  hovered?: boolean;
+}) {
+  const { settings } = useSettings();
+  const reduced = useReducedMotion();
+  const motion = settings.navIconAnimations && !reduced;
+  if (name === "explore") return <DiscoverIcon active={motion && !!hovered} />;
+
+  return (
+    <span
+      className="inline-flex"
+      style={
+        motion
+          ? {
+              transform: hovered ? "translateY(-1px) scale(1.1)" : "none",
+              transition: "transform 160ms cubic-bezier(.2,.8,.2,1)",
+            }
+          : undefined
+      }
+    >
+      {name === "calendar" ? (
+        <CalendarNavIcon active={active} />
+      ) : name === "download" ? (
+        <DownloadsNavIcon active={active} />
+      ) : (
+        <NavGlyph name={name} className="h-[26px] w-[26px] p-[2px]" />
+      )}
+    </span>
+  );
+}
+
+function navigationIcon(name: NavGlyphName): NavItem["render"] {
+  return (active, hovered) => <NavigationIcon name={name} active={active} hovered={hovered} />;
+}
 
 function CalendarNavIcon({ active }: { active: boolean }) {
   const unseen = useUnseenReminderCount();
@@ -95,81 +108,60 @@ const NAV_ITEMS_ALL: NavItem[] = [
   {
     id: "home",
     label: "nav.home",
-    render: (active, hovered) => (
-      <NavLottie data={lotHome} hovered={hovered} fallback={<HomeIcon active={active} />} />
-    ),
+    render: navigationIcon("home"),
     view: "home",
   },
   {
     id: "discover",
     label: "nav.discover",
-    render: (active) => <DiscoverIcon active={active} />,
+    render: navigationIcon("explore"),
     view: "discover",
     parentalKey: "discover",
   },
   {
     id: "catalogs",
     label: "nav.catalogs",
-    render: (active, hovered) => (
-      <NavLottie data={lotCatalogs} hovered={hovered} fallback={<CatalogsIcon active={active} />} />
-    ),
+    render: navigationIcon("catalogs"),
     view: "catalogs",
     parentalKey: "discover",
   },
   {
     id: "plugins",
     label: "nav.plugins",
-    render: (active) => (
-      <Puzzle size={26} strokeWidth={2.2} className={active ? "" : "opacity-70"} />
-    ),
+    render: navigationIcon("plugins"),
     view: "plugins",
   },
   {
     id: "movies",
     label: "nav.movies",
-    render: (active, hovered) => (
-      <NavLottie data={lotMovies} hovered={hovered} fallback={<MoviesIcon active={active} />} />
-    ),
+    render: navigationIcon("movies"),
     view: "movies",
     parentalKey: "movies",
   },
   {
     id: "shows",
     label: "nav.shows",
-    render: (active, hovered) => (
-      <NavLottie data={lotShows} hovered={hovered} loop fallback={<TvIcon active={active} />} />
-    ),
+    render: navigationIcon("tv"),
     view: "shows",
     parentalKey: "shows",
   },
   {
     id: "kids",
     label: "nav.kids",
-    render: (active) => (
-      <Popcorn size={26} strokeWidth={2.2} className={active ? "" : "opacity-70"} />
-    ),
+    render: navigationIcon("kids"),
     view: "kids",
   },
   {
     id: "anime",
     label: "nav.anime",
-    render: (active, hovered) => (
-      <NavLottie data={lotAnime} hovered={hovered} fallback={<AnimeIcon active={active} />} />
-    ),
+    render: navigationIcon("anime"),
     view: "anime",
     parentalKey: "anime",
   },
   {
     id: "live",
     label: "nav.live",
-    render: (active, hovered) => (
-      <NavLottie
-        data={lotLiveTv}
-        hovered={hovered}
-        loop
-        fallback={<LiveTvIcon active={active} />}
-      />
-    ),
+    render: navigationIcon("livetv"),
     view: "live",
     parentalKey: "liveTv",
   },
@@ -184,76 +176,46 @@ const NAV_ITEMS_ALL: NavItem[] = [
   {
     id: "vod",
     label: "nav.playlists",
-    render: (active, hovered) => (
-      <NavLottie
-        data={lotPlaylists}
-        hovered={hovered}
-        fallback={<PlaylistVodIcon active={active} />}
-      />
-    ),
+    render: navigationIcon("playlist"),
     view: "vod",
   },
   {
     id: "calendar",
     label: "nav.calendar",
-    render: (active, hovered) => (
-      <NavLottie
-        data={lotCalendar}
-        hovered={hovered}
-        fallback={<CalendarNavIcon active={active} />}
-      />
-    ),
+    render: navigationIcon("calendar"),
     view: "calendar",
     parentalKey: "calendar",
   },
   {
     id: "library",
     label: "nav.library",
-    render: (active, hovered) => (
-      <NavLottie data={lotLibrary} hovered={hovered} fallback={<LibraryIcon active={active} />} />
-    ),
+    render: navigationIcon("library"),
     view: "library",
     parentalKey: "library",
   },
   {
     id: "collections",
     label: "Collections",
-    render: (_active, hovered) => (
-      <NavLottie
-        data={lotCollections}
-        hovered={hovered}
-        fallback={<NavGlyph name="collections" className="h-[26px] w-[26px] p-[2px]" />}
-      />
-    ),
+    render: navigationIcon("collections"),
     view: "collections-hub",
   },
   {
     id: "downloads",
     label: "nav.downloads",
-    render: (active, hovered) => (
-      <NavLottie
-        data={lotDownloads}
-        hovered={hovered}
-        fallback={<DownloadsNavIcon active={active} />}
-      />
-    ),
+    render: navigationIcon("download"),
     view: "downloads",
   },
   {
     id: "addons",
     label: "nav.addons",
-    render: (active, hovered) => (
-      <NavLottie data={lotAddons} hovered={hovered} fallback={<AddonsIcon active={active} />} />
-    ),
+    render: navigationIcon("addons"),
     view: "addons",
     parentalKey: "addons",
   },
   {
     id: "settings",
     label: "nav.settings",
-    render: (active, hovered) => (
-      <NavLottie data={lotSettings} hovered={hovered} fallback={<SettingsIcon active={active} />} />
-    ),
+    render: navigationIcon("settings"),
     view: "settings",
     pinGated: true,
   },

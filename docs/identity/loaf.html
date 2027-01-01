@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loaf · Motion studies</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0 4vw;
+      background: #101011;
+      color: #fbf7ef;
+      font:
+        14px -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+      --gold: #ffbd7c;
+      --curve: cubic-bezier(0.35, 0, 0.2, 1);
+    }
+    header,
+    footer,
+    nav,
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header,
+    footer {
+      height: 12vh;
+      min-height: 72px;
+      justify-content: space-between;
+    }
+    a {
+      color: #bfbcb9;
+      text-decoration: none;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      color: #c8c5c1;
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+    }
+    button:hover,
+    a:hover {
+      color: #fff;
+    }
+    button[aria-pressed="true"] {
+      color: #fff;
+      background: #ffffff16;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--gold);
+    }
+    nav {
+      padding: 4px;
+      background: #ffffff08;
+      border-radius: 14px;
+      gap: 2px;
+    }
+    header strong {
+      font:
+        750 27px ui-rounded,
+        system-ui;
+      letter-spacing: -1px;
+    }
+    header strong span {
+      color: var(--gold);
+    }
+    main {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 76vh;
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid #ffffff12;
+      background: #191716;
+    }
+    article {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at center, #39271e 0, transparent 73%);
+      --bread: #ffc283;
+      --ink: #382115;
+      --crust: #c16834;
+      --soft: #ffe0ad;
+    }
+    article:nth-child(2) {
+      background: radial-gradient(ellipse at center, #31303e, transparent 73%);
+      --ink: #312234;
+      --crust: #b0684d;
+      --bread: #ffb87b;
+      --soft: #ffe2b5;
+    }
+    article:nth-child(3) {
+      background: radial-gradient(ellipse at center, #253330, transparent 73%);
+      --ink: #222820;
+      --bread: #f8c079;
+      --crust: #b6693a;
+      --soft: #ffe6b3;
+    }
+    article + article {
+      border-left: 1px solid #ffffff0d;
+    }
+    article > button {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      padding: 24px;
+      color: #bdb9b5;
+      font-weight: 500;
+    }
+    article > button:hover {
+      background: #ffffff03;
+    }
+    article > button:focus-visible {
+      outline-offset: -4px;
+    }
+    .scene {
+      width: 80%;
+      max-width: 360px;
+      overflow: visible;
+      fill: var(--bread);
+      pointer-events: none;
+    }
+    .word {
+      font:
+        780 52px/1 ui-rounded,
+        system-ui;
+      letter-spacing: -0.065em;
+      margin: 16px 0 0;
+    }
+    .status {
+      margin: 20px 0 0;
+      font-size: 16px;
+      color: #efdfcf;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+    .detail {
+      font-size: 13px;
+      color: #c6bab2;
+      margin: 12px 0 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    main.single {
+      grid-template-columns: 1fr;
+    }
+    main.single .scene {
+      max-width: 410px;
+    }
+    body[data-state="player"] main {
+      background:
+        linear-gradient(#100f0eb8, #100f0ec9),
+        url(eclipse.png) center/cover;
+    }
+    body[data-state="player"] article {
+      background: #0d0c0d66;
+      backdrop-filter: blur(9px);
+    }
+    body[data-state="player"] .scene {
+      max-width: 265px;
+    }
+    body[data-state="library"] .word,
+    body[data-state="player"] .word {
+      display: none;
+    }
+    body[data-state="launch"] .detail {
+      display: none;
+    }
+    body[data-state="library"] main {
+      background: #141414;
+    }
+    body[data-state="library"] article {
+      background: linear-gradient(#14141433, #141414 28% 74%, #14141433);
+    }
+    body[data-state="library"] main:before {
+      content: "";
+      position: absolute;
+      inset: 30px;
+      background: repeating-linear-gradient(90deg, #ffffff10 0 106px, transparent 106px 120px);
+      mask: linear-gradient(black, transparent 25% 75%, black);
+    }
+    footer span {
+      color: #aaa6a2;
+    }
+    footer button {
+      background: #ffffff0c;
+    }
+    .ink {
+      fill: var(--ink);
+    }
+    .cream {
+      fill: var(--soft);
+    }
+    .crust {
+      fill: var(--crust);
+    }
+    .line {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .scene * {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation-duration: 6s;
+      animation-timing-function: var(--curve);
+      animation-iteration-count: infinite;
+    }
+    .slice {
+      animation-name: cut;
+      transform-origin: center bottom;
+      animation-delay: var(--delay);
+    }
+    @keyframes cut {
+      0%,
+      12%,
+      83%,
+      100% {
+        transform: none;
+      }
+      20% {
+        transform: translateY(2px) scaleY(0.95);
+      }
+      29% {
+        transform: translate(var(--x), -12px) rotate(var(--tilt));
+      }
+      37%,
+      64% {
+        transform: translateX(var(--x)) rotate(var(--tilt));
+      }
+      72% {
+        transform: translate(var(--x), -4px) rotate(var(--tilt));
+      }
+      80% {
+        transform: translateY(1px) scaleY(0.98);
+      }
+    }
+    .cat {
+      animation-name: peek;
+      transform-origin: center bottom;
+    }
+    @keyframes peek {
+      0%,
+      10%,
+      90%,
+      100% {
+        transform: none;
+      }
+      18% {
+        transform: translateY(4px) scaleY(0.93);
+      }
+      28% {
+        transform: translateY(-14px) rotate(-4deg);
+      }
+      40%,
+      54% {
+        transform: translateY(-9px) rotate(3deg);
+      }
+      66% {
+        transform: translateY(-8px) rotate(-3deg);
+      }
+      80% {
+        transform: translateY(3px) scaleY(0.95);
+      }
+    }
+    .ear {
+      animation-name: twitch;
+      transform-origin: center bottom;
+    }
+    @keyframes twitch {
+      0%,
+      9%,
+      18%,
+      49%,
+      56%,
+      100% {
+        transform: none;
+      }
+      12%,
+      52% {
+        transform: rotate(19deg);
+      }
+    }
+    .eyes {
+      animation-name: blink;
+    }
+    @keyframes blink {
+      0%,
+      15%,
+      19%,
+      58%,
+      62%,
+      100% {
+        transform: none;
+      }
+      17%,
+      60% {
+        transform: scaleY(0.08);
+      }
+    }
+    .gaze {
+      animation-name: look;
+    }
+    @keyframes look {
+      0%,
+      17%,
+      87%,
+      100% {
+        transform: none;
+      }
+      27%,
+      43% {
+        transform: translateX(-4px);
+      }
+      52%,
+      73% {
+        transform: translateX(4px);
+      }
+    }
+    .paw {
+      animation-name: pat;
+      animation-delay: var(--delay);
+    }
+    @keyframes pat {
+      0%,
+      12%,
+      33%,
+      63%,
+      82%,
+      100% {
+        transform: none;
+      }
+      22%,
+      71% {
+        transform: translateY(-10px) rotate(12deg);
+      }
+      26%,
+      76% {
+        transform: translateY(3px) scaleY(0.9);
+      }
+    }
+    .whole {
+      animation-name: join;
+    }
+    @keyframes join {
+      0%,
+      16%,
+      92%,
+      100% {
+        opacity: 1;
+      }
+      18%,
+      88% {
+        opacity: 0;
+      }
+    }
+    .score {
+      animation-name: score;
+      transform-origin: top right;
+      opacity: 0;
+    }
+    @keyframes score {
+      0%,
+      3% {
+        transform: scale(0.1);
+        opacity: 0;
+      }
+      4% {
+        opacity: 1;
+      }
+      9%,
+      21% {
+        transform: none;
+        opacity: 1;
+      }
+      23%,
+      100% {
+        opacity: 0;
+      }
+    }
+    .badges {
+      display: none;
+    }
+    .badges svg {
+      background: var(--ink);
+      --ink: #261c19;
+      fill: #ffc283;
+      border-radius: 24%;
+      box-shadow:
+        inset 0 1px #ffffff22,
+        0 5px 15px #0003;
+    }
+    .badges div {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 26px;
+    }
+    body[data-state="icons"] .badges {
+      display: block;
+    }
+    body[data-state="icons"] :is(.scene, .detail, .status) {
+      display: none;
+    }
+    body[data-state="icons"] .word {
+      font-size: 36px;
+      margin-top: 32px;
+    }
+    body[data-state="icons"] .controls {
+      visibility: hidden;
+    }
+    main article > button[aria-pressed="true"] {
+      background: none;
+    }
+    .crumb {
+      opacity: 0;
+      animation-name: hop;
+      animation-delay: var(--delay);
+    }
+    @keyframes hop {
+      0%,
+      21%,
+      39%,
+      100% {
+        opacity: 0;
+        transform: none;
+      }
+      23% {
+        opacity: 1;
+      }
+      30% {
+        transform: translate(var(--x), -23px) rotate(70deg);
+        opacity: 1;
+      }
+      39% {
+        transform: translate(var(--end), 6px) rotate(135deg);
+      }
+    }
+    .stack {
+      animation-name: fan;
+      transform-origin: 50% 94%;
+      animation-delay: var(--delay);
+    }
+    @keyframes fan {
+      0%,
+      10%,
+      85%,
+      100% {
+        transform: none;
+      }
+      19% {
+        transform: translateY(4px) scaleY(0.94);
+      }
+      32% {
+        transform: translate(var(--x), -9px) rotate(var(--tilt));
+      }
+      44%,
+      65% {
+        transform: translate(var(--x), 3px) rotate(var(--tilt));
+      }
+      78% {
+        transform: translateY(-3px);
+      }
+    }
+    .tail {
+      animation-name: curl;
+      transform-origin: left bottom;
+    }
+    @keyframes curl {
+      0%,
+      16%,
+      78%,
+      100% {
+        transform: none;
+      }
+      28%,
+      57% {
+        transform: rotate(-20deg);
+      }
+      42%,
+      68% {
+        transform: rotate(7deg);
+      }
+    }
+    .paused .scene * {
+      animation-play-state: paused;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scene * {
+        animation: none !important;
+      }
+      .whole,
+      .crumb {
+        opacity: 0;
+      }
+      .slice {
+        transform: translateX(var(--x));
+      }
+      .stack {
+        transform: translateX(var(--x)) rotate(var(--tilt));
+      }
+      .controls {
+        display: none;
+      }
+    }
+    @media (max-width: 800px) {
+      header,
+      footer {
+        height: auto;
+        padding: 16px 0;
+        flex-wrap: wrap;
+      }
+      nav button {
+        padding: 8px 6px;
+        font-size: 13px;
+      }
+      nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+      }
+      button {
+        padding: 8px 11px;
+      }
+      main {
+        height: auto;
+        grid-template-columns: 1fr;
+      }
+      article {
+        min-height: 410px;
+      }
+      .scene {
+        max-width: 295px;
+      }
+      .word {
+        font-size: 40px;
+        margin-top: 4px;
+      }
+      article + article {
+        border: 0;
+        border-top: 1px solid #ffffff0d;
+      }
+      main.single article {
+        min-height: 62vh;
+      }
+      footer span {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <body data-state="launch">
+    <header>
+      <strong>Loaf<span>.</span></strong>
+      <nav aria-label="Loading context">
+        <button data-state="icons" aria-pressed="false">App icons</button
+        ><button data-state="launch" aria-pressed="true">Launch</button
+        ><button data-state="library" aria-pressed="false">Library</button
+        ><button data-state="player" aria-pressed="false">Playback</button>
+      </nav>
+      <div class="controls">
+        <button id="pause">Pause</button><button id="restart">Replay</button>
+      </div>
+    </header>
+    <main></main>
+    <footer>
+      <a href="index.html">← Identity studies</a><span>Choose a scene to enlarge it</span
+      ><button id="all">Show all</button>
+    </footer>
+    <script src="loaf.js"></script>
+  </body>
+</html>

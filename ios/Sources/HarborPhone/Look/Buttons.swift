@@ -27,7 +27,7 @@ struct MainButton: View {
     var body: some View {
         Button(action: go) {
             HStack(spacing: 8) {
-                if let symbol { Image(systemName: symbol) }
+                if let symbol { NavigationMark(symbol: symbol, size: 20) }
                 Text(words).lineLimit(type.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.7).contentTransition(.opacity)
             }
             .opacity(busy ? 0 : 1).overlay { if busy { ProgressView().tint(.black) } }
@@ -48,7 +48,7 @@ struct RoundButton: View {
 
     var body: some View {
         Button(action: go) {
-            Image(systemName: symbol).font(.headline).foregroundStyle(Theme.ink).contentTransition(.symbolEffect(.replace)).frame(width: 50, height: 50).contentShape(.circle)
+            NavigationMark(symbol: symbol, size: 20).font(.headline).foregroundStyle(Theme.ink).contentTransition(.symbolEffect(.replace)).frame(width: 50, height: 50).contentShape(.circle)
         }
         .buttonStyle(.plain).glassEffect(.regular.interactive(), in: .circle).accessibilityLabel(label)
     }

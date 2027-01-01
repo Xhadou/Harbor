@@ -23,7 +23,7 @@ struct AddonsInstalled: View {
                     Spacer()
                     layoutButton("columns", tr("Two columns"), "rectangle.split.2x1")
                     layoutButton("list", tr("One list"), "rectangle.grid.1x2")
-                    Button { model.open(.addonOrder) } label: { Label(tr("Reorder"), systemImage: "arrow.up.arrow.down") }.buttonStyle(PillButton(large: true))
+                    Button { model.open(.addonOrder) } label: { Label { Text(tr("Reorder")) } icon: { NavigationMark("sort", size: 16, fallback: "arrow.up.arrow.down") } }.buttonStyle(PillButton(large: true))
                         .help(tr("Change the order addons are tried in"))
                         .spot("reorder", radius: 22) { model.open(.addonOrder) }
                 }
@@ -36,7 +36,7 @@ struct AddonsInstalled: View {
 
     private func layoutButton(_ id: String, _ label: String, _ symbol: String) -> some View {
         Button { layout = id } label: {
-            Image(systemName: symbol).font(.system(size: 13, weight: .medium)).foregroundStyle(layout == id ? Theme.ink : Theme.inkSubtle)
+            NavigationMark(symbol: symbol, size: 13).foregroundStyle(layout == id ? Theme.ink : Theme.inkSubtle)
                 .frame(width: 32, height: 32).background(layout == id ? Theme.fill : .clear, in: .rect(cornerRadius: 9)).contentShape(Rectangle())
         }
         .buttonStyle(.plain).help(label).accessibilityLabel(label).accessibilityAddTraits(layout == id ? .isSelected : [])

@@ -13,10 +13,10 @@ struct MainTabs: View {
     var body: some View {
         let places = Set(app.places)
         TabView(selection: Binding { way.tab } set: { way.press($0, shrunk: BarDesk.shared.shrunk); BarDesk.shared.opens() }) {
-            Tab(tr("nav.home"), systemImage: "house.fill", value: PhoneTab.home) { TabPage(tab: .home) { HomePage() } }
-            if places.contains(.discover) { Tab(tr("nav.discover"), systemImage: "safari.fill", value: PhoneTab.discover) { TabPage(tab: .discover) { DiscoverPage() } } }
-            if places.contains(.library) { Tab(tr("Library"), systemImage: "square.stack.fill", value: PhoneTab.library) { TabPage(tab: .library) { LibraryPage() } } }
-            Tab(tr("Search"), systemImage: "magnifyingglass", value: PhoneTab.search, role: .search) { TabPage(tab: .search) { SearchPage() } }
+            Tab(value: PhoneTab.home) { TabPage(tab: .home) { HomePage() } } label: { Label { Text(tr("nav.home")) } icon: { TabMarks.home } }
+            if places.contains(.discover) { Tab(value: PhoneTab.discover) { TabPage(tab: .discover) { DiscoverPage() } } label: { Label { Text(tr("nav.discover")) } icon: { TabMarks.discover } } }
+            if places.contains(.library) { Tab(value: PhoneTab.library) { TabPage(tab: .library) { LibraryPage() } } label: { Label { Text(tr("Library")) } icon: { TabMarks.library } } }
+            Tab(value: PhoneTab.search, role: .search) { TabPage(tab: .search) { SearchPage() } } label: { Label { Text(tr("Search")) } icon: { TabMarks.search } }
         }
         .tabBarMinimizeBehavior(BarDesk.shared.holds ? .never : .onScrollDown)
         .onChange(of: way.tab) { BarDesk.shared.opens() }
@@ -152,5 +152,28 @@ struct MeButton: View {
                 Button { Way.shared.settings = .init() } label: { Face(profile: p, size: 34).padding(.trailing, out) }.accessibilityLabel("\(tr("nav.settings")): \(p.name)")
             }
         }
+    }
+}
+
+// UITabBar needs template images. Render each vector once at the tab bar's point size.
+@MainActor
+private enum TabMarks {
+    static let home = image("home", fallback: "house.fill")
+    static let discover = image("discover", fallback: "safari.fill")
+    static let library = image("library", fallback: "square.stack.fill")
+    static let search = image("search", fallback: "magnifyingglass")
+
+    private static func image(_ name: String, fallback: String) -> Image {
+        guard let path = navigationPaths[name] else { return Image(systemName: fallback) }
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 26, height: 26)).image { renderer in
+            let context = renderer.cgContext
+            context.scaleBy(x: 26.0 / 24, y: 26.0 / 24)
+            context.setLineWidth(1.7)
+            context.setLineCap(.round)
+            context.setLineJoin(.round)
+            context.addPath(path.cgPath)
+            context.strokePath()
+        }
+        return Image(uiImage: image.withRenderingMode(.alwaysTemplate))
     }
 }

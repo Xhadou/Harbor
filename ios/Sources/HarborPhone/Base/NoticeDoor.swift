@@ -18,6 +18,6 @@ public final class NoticeDoor: NSObject, UNUserNotificationCenterDelegate, Senda
 
     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         guard let p = Self.pressed(response.notification.request.content.userInfo) else { return }
-        await MainActor.run { Running.shared.open(p.link, of: p.of) }
+        await MainActor.run { StartOpening.shared.hurry(); Running.shared.open(p.link, of: p.of) }
     }
 }

@@ -99,7 +99,7 @@ struct CountRow: View {
                 if size.isAccessibilitySize { VStack(alignment: .leading, spacing: 0) { name; number }.padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading) }
                 else {
                     HStack(spacing: 14) {
-                        Image(systemName: symbol).font(.title3).foregroundStyle(Theme.ink).frame(width: mark)
+                        NavigationMark(["bookmark": "watchlist", "arrow.down.circle": "downloads", "rectangle.stack": "collections", "clock": "history"][symbol] ?? symbol, size: mark * 0.9, fallback: symbol).foregroundStyle(Theme.ink).frame(width: mark)
                         name
                         Spacer(minLength: 10)
                         number

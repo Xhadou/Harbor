@@ -50,6 +50,22 @@ struct TypeFieldTests {
         var body: some View { StepField(label: "Name", text: $held.text, kind: .username, me: .checking, typing: .constant(.checking), lit: true) {} }
     }
 
+    private struct CoveredPage: View {
+        @Bindable var held: Held
+        var body: some View { NamePage(held: held).environment(\.isCovered, held.text.isEmpty) }
+    }
+
+    /// A page may go on by itself while the opening covers it, and the keyboard stands over everything.
+    @Test func noKeyboardComesUpUnderTheOpening() async throws {
+        let held = Held(), (window, field) = stand(CoveredPage(held: held)), f = try #require(field)
+        try await Task.sleep(for: .milliseconds(80))
+        #expect(!f.isFirstResponder)
+        held.text = "gone"
+        for _ in 0..<100 where !f.isFirstResponder { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(f.isFirstResponder)
+        window.isHidden = true
+    }
+
     @Test func aKeyTypedQuicklyLosesNoLetter() async throws {
         for round in 0..<20 {
             let held = Held(), (window, field) = stand(KeyPage(held: held)), f = try #require(field)

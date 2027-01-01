@@ -10,7 +10,7 @@ struct AppLanguagePart: View {
             ForEach(Words.languages) { l in
                 let on = model.language == l.code
                 SettingLine(id: "language.\(l.code)", title: l.nativeLabel, desc: l.code == "ar" ? "\(tr("Arabic")) · \(tr("Right to left"))" : tr(l.label), press: { model.change("uiLanguage", .string(l.code)) }) {
-                    Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink).opacity(on ? 1 : 0)
+                    NavigationMark(symbol: "checkmark", size: 13).foregroundStyle(Theme.ink).opacity(on ? 1 : 0)
                 }
                 .accessibilityAddTraits(on ? .isSelected : [])
             }

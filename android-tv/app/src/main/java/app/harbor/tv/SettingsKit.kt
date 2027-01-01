@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +22,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
@@ -70,7 +73,7 @@ fun Modifier.settingsSpot(key: String): Modifier {
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun SettingRow(title: String, detail: String = "", value: String? = null, key: String = title, onClick: (() -> Unit)?) {
+fun SettingRow(title: String, detail: String = "", value: String? = null, key: String = title, mark: ImageVector? = null, onClick: (() -> Unit)?) {
     val inert = LocalSettingsInert.current
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
@@ -91,6 +94,10 @@ fun SettingRow(title: String, detail: String = "", value: String? = null, key: S
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val ink = if (focused) H.onLight else H.text
+        if (mark != null) {
+            androidx.compose.foundation.Image(mark, null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink))
+            Spacer(Modifier.width(14.dp))
+        }
         Column(Modifier.weight(1f)) {
             if (title.isNotEmpty()) Text(title, style = H.label.copy(color = ink, fontSize = 17.sp_()))
             if (detail.isNotEmpty()) Text(detail, style = H.body.copy(color = if (focused) H.onLight.copy(alpha = 0.66f) else H.dim))
@@ -98,6 +105,10 @@ fun SettingRow(title: String, detail: String = "", value: String? = null, key: S
         if (value != null) {
             Spacer(Modifier.width(24.dp))
             Text(value, style = H.label.copy(color = if (focused) H.onLight else H.dim, fontSize = 16.sp_()), maxLines = 1)
+        }
+        if (mark != null) {
+            Spacer(Modifier.width(10.dp))
+            androidx.compose.foundation.Image(NavigationIcons.forward, null, Modifier.size(18.dp), colorFilter = ColorFilter.tint(ink))
         }
     }
 }
@@ -115,10 +126,42 @@ fun <T> ChoiceRow(title: String, detail: String, options: List<T>, current: T, l
         onPick(options[(i + 1).mod(options.size)])
     }
 
+private fun SettingsStep.mark(): ImageVector = when (key.substringBefore(':')) {
+    "profile" -> NavigationIcons.account
+    "profiles" -> NavigationIcons.profiles
+    "add-profile" -> NavigationIcons.addProfile
+    "permissions", "age", "ratings" -> NavigationIcons.shield
+    "limit" -> NavigationIcons.timer
+    "name" -> NavigationIcons.edit
+    "look" -> if (':' in key) NavigationIcons.photo else NavigationIcons.textStyle
+    "harbor-delete" -> NavigationIcons.trash
+    "key", "keys" -> NavigationIcons.metadata
+    "skipping" -> NavigationIcons.skip
+    "watched" -> NavigationIcons.checked
+    "watched-titles" -> NavigationIcons.movies
+    "watched-anime", "anime" -> NavigationIcons.anime
+    "sound" -> NavigationIcons.waves
+    "audio" -> NavigationIcons.audio
+    "subs" -> NavigationIcons.subtitles
+    "lang" -> NavigationIcons.languages
+    "installed", "addon" -> NavigationIcons.addons
+    "add" -> NavigationIcons.addCircle
+    "by-address" -> NavigationIcons.link
+    "sources" -> NavigationIcons.sources
+    "configure", "setup" -> NavigationIcons.general
+    "catalogue" -> NavigationIcons.catalogs
+    "signin" -> NavigationIcons.login
+    "storage" -> NavigationIcons.storage
+    "usage" -> NavigationIcons.usage
+    "usage-reset" -> NavigationIcons.reset
+    "usage-titles" -> NavigationIcons.titles
+    else -> NavigationIcons.guide
+}
+
 /** Opens a page under this one; [value] is its summary, shown before the ›. [on] is the row the page starts on, if not its first. */
 @Composable
 fun PageRow(title: String, detail: String, value: String?, nav: SettingsNav, step: SettingsStep, key: String = title, on: String? = null) =
-    SettingRow(title, detail, listOfNotNull(value, "›").joinToString("  "), key) { nav.open(step, from = key, on = on) }
+    SettingRow(title, detail, value, key, step.mark()) { nav.open(step, from = key, on = on) }
 
 /** A heading over a few rows of a page. */
 @OptIn(ExperimentalTvMaterial3Api::class)

@@ -32,8 +32,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -140,7 +138,7 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 KeyCap("Space", null, KeySize * 3 + 12.dp, spot.key("key/space", first)) { s.type(" ") }
                 KeyCap("", Icons.AutoMirrored.Outlined.Backspace, KeySize * if (canVoice) 2f else 3f, spot.key("key/delete", first)) { s.delete() }
-                if (canVoice) KeyCap("", Icons.Outlined.Mic, KeySize, spot.key("key/voice", first)) { runCatching { listen.launch(voice) } }
+                if (canVoice) KeyCap("", NavigationIcons.mic, KeySize, spot.key("key/voice", first)) { runCatching { listen.launch(voice) } }
             }
             Spacer(Modifier.height(6.dp))
             KeyCap("Clear", null, KeySize * 6 + 30.dp, spot.key("key/clear", first)) { s.set("") }
@@ -159,9 +157,9 @@ internal fun SearchPage(model: AppModel, first: FocusRequester) {
                         val found = now as Found
                         val rows = found.rows
                         if (found.failed) {
-                            EmptyNote(Icons.Outlined.Search, "Search can't be reached right now", "Check the connection, then change a letter to try again.", Modifier.padding(top = 60.dp))
+                            EmptyNote(NavigationIcons.search, "Search can't be reached right now", "Check the connection, then change a letter to try again.", Modifier.padding(top = 60.dp))
                         } else if (rows.isEmpty()) {
-                            EmptyNote(Icons.Outlined.Search, "Nothing found", "No film or series matches “${s.query.trim()}”. Try fewer letters.", Modifier.padding(top = 60.dp))
+                            EmptyNote(NavigationIcons.search, "Nothing found", "No film or series matches “${s.query.trim()}”. Try fewer letters.", Modifier.padding(top = 60.dp))
                         } else {
                             ResultGrid(model, rows, spot, first, onKeep = s::keep) { behind = it }
                         }
@@ -297,7 +295,7 @@ private fun StartPane(model: AppModel, s: SearchState, onPick: () -> Unit, onBeh
             Text("Recent searches", style = H.label.copy(fontSize = 19.sp_()))
             Spacer(Modifier.height(12.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                s.recent.forEach { q -> SearchChip(q, androidx.compose.material.icons.Icons.Outlined.History) { onPick(); s.set(q) } }
+                s.recent.forEach { q -> SearchChip(q, NavigationIcons.history) { onPick(); s.set(q) } }
             }
             Spacer(Modifier.height(30.dp))
         }

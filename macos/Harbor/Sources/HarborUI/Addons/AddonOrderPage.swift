@@ -239,7 +239,7 @@ struct AddonOrderPage: View {
         let url = AddonManager.urlOf(a) ?? "", held = dragging?.url == url
         return HStack(spacing: 14) {
             Text(verbatim: "\(i + 1)").font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(width: 22).contentTransition(.numericText())
-            Image(systemName: "line.3.horizontal").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkSubtle).frame(width: 28, height: height).contentShape(Rectangle())
+            NavigationMark(symbol: "line.3.horizontal", size: 13).foregroundStyle(Theme.inkSubtle).frame(width: 28, height: height).contentShape(Rectangle())
                 .help(tr("Drag to reorder")).pointerStyle(held ? .grabActive : .grabIdle)
                 .gesture(drag(url, p))
             AddonMark(addon: a, size: 42)

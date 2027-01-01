@@ -1,7 +1,6 @@
 package app.harbor.tv
 
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material.icons.outlined.Info
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -252,10 +251,10 @@ internal fun StreamList(model: AppModel, streams: List<Stream>?, title: String, 
             repeat(5) { Box(Modifier.fillMaxWidth().height(68.dp).shimmer()) }
         }
         streams.isEmpty() && model.nobodyToAsk -> EmptyNote(
-            androidx.compose.material.icons.Icons.Outlined.Info, "No sources",
+            NavigationIcons.about, "No sources",
             if (model.kid) "Nothing here can play this title yet." else "Loaf has no streaming source to ask yet. This profile's addons are set up from the primary one.", Modifier.padding(top = 40.dp),
         )
-        streams.isEmpty() -> EmptyNote(androidx.compose.material.icons.Icons.Outlined.Info, "No sources", "None of your addons has a stream for this title.", Modifier.padding(top = 40.dp))
+        streams.isEmpty() -> EmptyNote(NavigationIcons.about, "No sources", "None of your addons has a stream for this title.", Modifier.padding(top = 40.dp))
         // Room round the rows for the focused one's lift and shadow, inside the list's own edges.
         else -> LazyColumn(
             // A press, too, is meant for the row it went down on.

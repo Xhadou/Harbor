@@ -412,7 +412,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
 
     private val spoils = { s.hideSpoilers.value }
 
-    private val titles = CatalogPage("titles", trKey("Title pages"), "film", listOf(
+    private val titles = CatalogPage("titles", trKey("Title pages"), "loaf.titles", listOf(
         Section(listOf(lead("titles.scores", trKey("Scores")))),
         Section(listOf(
             toggle(s.hideSpoilers, trKey("Blur spoilers")),
@@ -440,7 +440,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
     private val strict = { s.addonOnlyMetadata.value }
     private val supplies = trKey("Loaf supplies titles and descriptions. Turn it off when an installed metadata addon supplies them instead.")
 
-    private val advanced = CatalogPage("advanced", trKey("Advanced"), "slider.horizontal.3", listOf(
+    private val advanced = CatalogPage("advanced", trKey("Advanced"), "loaf.advanced", listOf(
         Section(listOf(
             Row("addonTimeoutSec", trKey("Addon wait time"), Control.Menu({ s.addonTimeoutSec.options.map(::seconds) }, { json(s.addonTimeoutSec.value) }, { s.addonTimeoutSec.set((it as JsonPrimitive).content.toInt()) })),
             toggle(s.instantPlaybackPreparation, trKey("Instant playback preparation"),
@@ -527,7 +527,7 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
         listOf(
             own("profiles", trKey("Profiles"), "person.2", trKey("Add profile"), trKey("Kids profile"), trKey("Parent PIN"), trKey("Daily watch time"), trKey("Privileges for secondary profiles")),
             own("harbor", trKey("Loaf account"), "person.fill", trKey("Active sessions"), trKey("Add a device"), trKey("Recovery key"), trKey("Sign out"), trKey("Delete Loaf account")),
-            own("stremio", trKey("Import from Stremio"), "arrow.clockwise", trKey("Stremio account")),
+            own("stremio", trKey("Import from Stremio"), "loaf.import", trKey("Stremio account")),
             own("addons", trKey("Addons"), "puzzlepiece.extension", trKey("Installed addons"), trKey("Add from URL")),
             sources, metadata,
             CatalogPage("trackers", trKey("Trackers"), "arrow.triangle.2.circlepath", listOf(Section(places = trackers.map { Row("go.${it.id}", it.label, Control.Lead(Stop.Page(it.id))) }))),

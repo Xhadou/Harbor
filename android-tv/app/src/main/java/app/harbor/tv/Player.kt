@@ -38,7 +38,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
@@ -855,7 +854,7 @@ private fun Chrome(
                     Round(if (running) Icons.Filled.Pause else Icons.Filled.PlayArrow, if (running) "Pause" else "Play", primary = true, modifier = Modifier.focusRequester(playFocus), onClick = onToggle)
                     Round(Icons.Filled.Forward10, "Forward 10 seconds") { scrub.nudge(true) }
                     if (series) Round(Icons.Filled.SkipNext, "Next episode", enabled = next != null, onClick = onNext)
-                    Round(Icons.Filled.Subtitles, "Subtitles, audio and source", modifier = Modifier.focusRequester(panelFocus), onClick = onPanel)
+                    Round(NavigationIcons.subtitles, "Subtitles, audio and source", modifier = Modifier.focusRequester(panelFocus), onClick = onPanel)
                 }
             }
         }
@@ -1088,7 +1087,7 @@ private fun UpNext(
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 CardButton(if (loading) "Finding a source…" else "Play now", Icons.Filled.PlayArrow, primary = true, enabled = visible, onClick = onPlay)
-                CardButton("Keep watching", Icons.Filled.Close, primary = false, enabled = visible, modifier = Modifier.focusRequester(keepFocus), onClick = onKeep)
+                CardButton("Keep watching", NavigationIcons.close, primary = false, enabled = visible, modifier = Modifier.focusRequester(keepFocus), onClick = onKeep)
             }
         }
     }

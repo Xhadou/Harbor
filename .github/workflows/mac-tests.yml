@@ -51,4 +51,11 @@ jobs:
         # SwiftPM's own package lookup drops mpv when one of the packages mpv names can't be found.
         run: |
           mpv="$(brew --prefix mpv)"
-          swift test --package-path macos/Harbor -Xcc "-I$mpv/include" -Xlinker "-L$mpv/lib"
+          swift test --package-path macos/Harbor -Xcc "-I$mpv/include" -Xlinker "-L$mpv/lib" --skip 'HarborPlayerTests\.CountTests'
+
+      # Films played at four times the speed and counted as they go: beside other suites the player falls behind.
+      - name: Harbor, what a film costs
+        if: ${{ !cancelled() }}
+        run: |
+          mpv="$(brew --prefix mpv)"
+          swift test --package-path macos/Harbor -Xcc "-I$mpv/include" -Xlinker "-L$mpv/lib" --filter 'HarborPlayerTests\.CountTests'

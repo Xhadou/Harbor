@@ -38,12 +38,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -217,11 +214,11 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         }
                         if (!model.kid) TitleButton(
                             if (model.inLibrary) "In Watchlist" else "Add to Watchlist",
-                            if (model.inLibrary) Icons.Filled.Check else Icons.Outlined.Add,
+                            if (model.inLibrary) NavigationIcons.check else NavigationIcons.add,
                             primary = false, Modifier,
                         ) { model.toggleLibrary() }
                         if (meta.trailerStreams.isNotEmpty()) {
-                            TitleButton("Trailer", Icons.Outlined.Movie, primary = false, Modifier.focusRequester(trailerFocus)) {
+                            TitleButton("Trailer", NavigationIcons.movies, primary = false, Modifier.focusRequester(trailerFocus)) {
                                 opener = trailerFocus
                                 trailerOpen = true
                             }
@@ -401,7 +398,7 @@ private fun TitleFacts(meta: Meta?, watched: Boolean, model: AppModel) {
             }
             if (watched) {
                 Spacer(Modifier.width(16.dp))
-                Image(Icons.Filled.Check, null, Modifier.size(16.dp), colorFilter = ColorFilter.tint(H.text))
+                Image(NavigationIcons.check, null, Modifier.size(16.dp), colorFilter = ColorFilter.tint(H.text))
                 Spacer(Modifier.width(4.dp))
                 Text("Watched", style = ink.copy(color = H.text))
             }
@@ -774,7 +771,7 @@ private fun NextSeason(season: Int, episodes: Int, modifier: Modifier, onOpen: (
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Season $season", style = H.label.copy(fontSize = 17.sp_(), fontWeight = FontWeight.SemiBold, color = if (focused) H.text else H.text.copy(alpha = 0.85f)), maxLines = 1)
             Spacer(Modifier.width(4.dp))
-            Image(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(if (focused) H.text else H.dim))
+            Image(NavigationIcons.forward, null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(if (focused) H.text else H.dim))
         }
         Spacer(Modifier.height(4.dp))
         Text(if (episodes == 1) "1 episode" else "$episodes episodes", style = H.body.copy(fontSize = 13.sp_()), maxLines = 1)
@@ -842,7 +839,7 @@ private fun EpisodeTile(v: Video, watched: Boolean, progress: Float, upNext: Boo
         val aired = airDate(v.released)
         if (watched || aired != null) Row(verticalAlignment = Alignment.CenterVertically) {
             if (watched) {
-                Image(Icons.Filled.Check, null, Modifier.size(14.dp), colorFilter = ColorFilter.tint(H.dim))
+                Image(NavigationIcons.check, null, Modifier.size(14.dp), colorFilter = ColorFilter.tint(H.dim))
                 Spacer(Modifier.width(4.dp))
             }
             Text(listOfNotNull("Watched".takeIf { watched }, aired).joinToString("  ·  "), style = H.body.copy(fontSize = 13.sp_()), maxLines = 1)

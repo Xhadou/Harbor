@@ -33,7 +33,7 @@ struct SectionView: View {
         return Button { if !on { app.change(id, .string(c.value)) } } label: {
             HStack(spacing: 12) {
                 Line(tr(c.label), c.desc.map { tr($0) })
-                Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Theme.ink).opacity(on ? 1 : 0).animation(Motion.quick, value: on).accessibilityHidden(true)
+                NavigationMark(symbol: "checkmark", size: 20).font(.body.weight(.semibold)).foregroundStyle(Theme.ink).opacity(on ? 1 : 0).animation(Motion.quick, value: on).accessibilityHidden(true)
             }
         }
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -41,6 +41,15 @@ struct SectionView: View {
 }
 
 struct RowView: View {
+    private static let pageMarks = [
+        "home.rows": "rows",
+        "home.services": "catalogs",
+        "home.continue": "history",
+        "subtitles.sources": "sources",
+        "subtitles.look": "textStyle",
+        "titles.scores": "awardIcons",
+    ]
+
     let row: SettingsRow
     @Environment(AppModel.self) private var app
 
@@ -58,10 +67,15 @@ struct RowView: View {
             case .color: ColorPicker(selection: Binding { Color(css: now?.string ?? "#ffffff") } set: { put(.string($0.css)) }, supportsOpacity: false) { Line(tr(row.label), desc) }
             case .text(let hint): TextRow(title: tr(row.label), hint: tr(hint), value: now?.text ?? "") { put(.string($0)) }
             case .button(let label, let danger, let go): Button { go(app) } label: { Line(tr(label), danger: danger) }
-            case .value("order"): NavigationLink(value: Stop.order(row.id)) { Line(tr(row.label), desc) }
-            case .value("homeLanguages"): NavigationLink(value: Stop.homeLanguages) { Standing(tr(row.label), desc) }
+            case .value("order"): NavigationLink(value: Stop.order(row.id)) { Label { Line(tr(row.label), desc) } icon: { NavigationMark(symbol: "arrow.up.arrow.down", size: 22) } }
+            case .value("homeLanguages"): NavigationLink(value: Stop.homeLanguages) { Label { Standing(tr(row.label), desc) } icon: { NavigationMark(symbol: "globe", size: 22) } }
             case .value("adult"): AdultRow()
-            case .value(let page): NavigationLink(value: Stop.page(page)) { Standing(tr(row.label), row.says?(app)) }
+            case .value(let page):
+                NavigationLink(value: Stop.page(page)) {
+                    Label { Standing(tr(row.label), row.says?(app)) } icon: {
+                        NavigationMark(Self.pageMarks[page] ?? "trackers", size: 22, fallback: "square.stack")
+                    }
+                }
             case .pick(_, let all):
                 let at = now?.text ?? ""
                 NavigationLink(value: Stop.pick(row.id)) { Standing(tr(row.label), all(app).first { $0.value == at }?.label) }
@@ -216,7 +230,7 @@ struct KeyPage: View {
                     HStack(spacing: 8) {
                         Group { if shown { TextField(tr(row.placeholder), text: $draft.text) } else { SecureField(tr(row.placeholder), text: $draft.text) } }
                             .textInputAutocapitalization(.never).autocorrectionDisabled().focused($typing).submitLabel(.done).onSubmit(save).fieldSide()
-                        Button { shown.toggle(); typing = true } label: { Image(systemName: shown ? "eye.slash" : "eye").foregroundStyle(Theme.inkMuted).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 44).contentShape(.rect) }
+                        Button { shown.toggle(); typing = true } label: { NavigationMark(symbol: shown ? "eye.slash" : "eye", size: 20).foregroundStyle(Theme.inkMuted).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 44).contentShape(.rect) }
                             .buttonStyle(.plain).padding(.vertical, -8).accessibilityLabel(shown ? tr("Hide") : tr("Reveal"))
                     }
                 } footer: {
@@ -330,7 +344,7 @@ struct OrderPage: View {
                 ForEach(list, id: \.self) { l in Text(SettingsCatalog.languageName(l, app)) }
                     .onMove { from, to in var l = list; l.move(fromOffsets: from, toOffset: to); put(l) }
                     .onDelete { at in var l = list; l.remove(atOffsets: at); put(l) }
-                Button { adding = true } label: { Label(tr("Add language"), systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
+                Button { adding = true } label: { Label { Text(tr("Add language")) } icon: { NavigationMark("addCircle", size: 21, fallback: "plus") }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
             } footer: { if list.count > 1 { Foot(tr("The first one that is there is used.")) } }
         }
         .environment(\.editMode, .constant(.active)).settingsList().navigationTitle(tr(row.label))
@@ -363,7 +377,7 @@ struct PickList: View {
                 HStack(spacing: 12) {
                     if let m = o.mark { Text(m).accessibilityHidden(true) }
                     Line(o.label, o.note)
-                    if o.value == picked { Image(systemName: "checkmark").font(.body.weight(.semibold)).accessibilityHidden(true) }
+                    if o.value == picked { NavigationMark(symbol: "checkmark", size: 20).font(.body.weight(.semibold)).accessibilityHidden(true) }
                 }
             }
             .accessibilityAddTraits(o.value == picked ? .isSelected : [])

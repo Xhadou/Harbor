@@ -17,7 +17,7 @@ struct AgeCheck: View {
             VStack(alignment: .leading, spacing: 22) {
                 if passed {
                     VStack(spacing: 14) {
-                        Image(systemName: "checkmark").font(.system(size: 26, weight: .semibold)).frame(width: 64, height: 64).background(Theme.fill, in: .circle)
+                        NavigationMark(symbol: "checkmark", size: 26).frame(width: 64, height: 64).background(Theme.fill, in: .circle)
                         Text(tr("You're verified")).font(.system(size: 18, weight: .bold))
                     }
                     .foregroundStyle(Theme.ink).frame(maxWidth: .infinity).padding(.vertical, 40).transition(.opacity)

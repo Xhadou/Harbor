@@ -11,6 +11,9 @@ final class CountingServer: Sendable {
         var body = Data()
         /// Hangs up after this many bytes of the body.
         var cut: Int?
+        /// Sends this much of the body and then nothing, the connection open: what was sent has all arrived once the
+        /// other side has this much.
+        var stall: Int?
     }
 
     private let listener: NWListener
@@ -68,7 +71,7 @@ final class CountingServer: Sendable {
             let a = answer(path, headers)
             var head = "HTTP/1.1 \(a.status) Said\r\nContent-Length: \(a.body.count)\r\n"
             for (k, v) in a.headers { head += "\(k): \(v)\r\n" }
-            send(c, Data((head + "\r\n").utf8), then: a.cut.map { a.body.prefix($0) } ?? a.body) { a.cut == nil ? self.read(c, Data(), answer) : c.cancel() }
+            send(c, Data((head + "\r\n").utf8), then: (a.cut ?? a.stall).map { a.body.prefix($0) } ?? a.body) { a.cut == nil ? self.read(c, Data(), answer) : c.cancel() }
         }
     }
 

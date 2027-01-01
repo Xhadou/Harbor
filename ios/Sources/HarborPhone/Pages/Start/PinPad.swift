@@ -111,6 +111,7 @@ struct PinPad: View {
     @State private var door = FaceDoor.shared
     @State private var forgot = false
     @State private var looking = false
+    @Environment(\.isCovered) private var isCovered
 
     var body: some View {
         PadPage {
@@ -133,7 +134,7 @@ struct PinPad: View {
                 .transition(.opacity)
             }
         }
-        .task { if face != nil { look() } }
+        .task(id: isCovered) { if !isCovered, face != nil { look() } }
     }
 
     private var face: (name: String, symbol: String)? { faces && door.isOn(app, profile) ? FaceDoor.kind : nil }

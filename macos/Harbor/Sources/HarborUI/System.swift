@@ -8,20 +8,22 @@ typealias SystemPicture = NSImage
 /// the same names (ios/Sources/HarborPhone/System.swift).
 @MainActor
 enum System {
+    /// Not `NSApp`, which is nil until something has asked for the application: a test can be first to.
+    private static var app: NSApplication { .shared }
     static var reducesMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
     /// Loaf is the app in front.
-    static var isActive: Bool { NSApp.isActive }
+    static var isActive: Bool { app.isActive }
     /// The main window can be seen, in front.
-    static var inView: Bool { NSApp.isActive && NSApp.windows.contains { $0.identifier?.rawValue == "main" && $0.isVisible && !$0.isMiniaturized } }
+    static var inView: Bool { app.isActive && app.windows.contains { $0.identifier?.rawValue == "main" && $0.isVisible && !$0.isMiniaturized } }
     /// The app is out of sight, where it is stopped as soon as nothing sounds: never on the Mac.
     static let sleepsUnseen = false
     static func staysAwake(while on: @escaping @MainActor () -> Bool) {}
     /// A film's picture can be asked for.
     static let showsFilm = true
     static let becameActive = NSApplication.didBecomeActiveNotification
-    static var signInWindow: ASPresentationAnchor { NSApp.windows.first { $0.identifier?.rawValue == "main" } ?? ASPresentationAnchor() }
+    static var signInWindow: ASPresentationAnchor { app.windows.first { $0.identifier?.rawValue == "main" } ?? ASPresentationAnchor() }
 
-    static func keepOnTop(_ on: Bool) { for w in NSApp.windows where w.identifier?.rawValue == "main" { w.level = on ? .floating : .normal } }
+    static func keepOnTop(_ on: Bool) { for w in app.windows where w.identifier?.rawValue == "main" { w.level = on ? .floating : .normal } }
 
     static func whenWoken(_ work: @escaping @MainActor () -> Void) {
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in MainActor.assumeIsolated { work() } }
@@ -56,11 +58,11 @@ enum System {
 
     /// Said by VoiceOver.
     static func announce(_ text: String) {
-        NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+        NSAccessibility.post(element: app as Any, notification: .announcementRequested, userInfo: [.announcement: text, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
     }
 
     /// Takes the keyboard from whatever field has it.
-    static func endTyping() { for w in NSApp.windows { w.makeFirstResponder(nil) } }
+    static func endTyping() { for w in app.windows { w.makeFirstResponder(nil) } }
 
     private static var sound: NSSound?
     /// A short sound, in the place of one that still plays.

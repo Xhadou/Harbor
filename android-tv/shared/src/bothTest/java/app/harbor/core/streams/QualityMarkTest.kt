@@ -51,4 +51,11 @@ class QualityMarkTest {
             assertFalse(name, "Chinese" in parsed(name).audioLanguages)
         assertTrue("Chinese" in parsed("Hero 2002 1080p BluRay MANDARIN x264").audioLanguages)
     }
+
+    @Test
+    fun aPictureIsNamedAfterTheNearestSize() {
+        for ((size, name) in listOf((3840 to 1600) to "4K", (3832 to 1596) to "4K", (2880 to 2160) to "4K", (2560 to 1440) to "1440p", (2048 to 858) to "1080p", (1920 to 1080) to "1080p", (1920 to 800) to "1080p", (1916 to 796) to "1080p", (1800 to 1080) to "1080p", (1440 to 1080) to "1080p", (1280 to 720) to "720p", (1276 to 532) to "720p", (960 to 720) to "720p", (854 to 480) to "480p", (720 to 576) to "480p", (640 to 360) to "SD")) {
+            assertEquals("$size", listOf(Picture(name)), QualityMark.playing(size.first, size.second, null, null, 0, null))
+        }
+    }
 }

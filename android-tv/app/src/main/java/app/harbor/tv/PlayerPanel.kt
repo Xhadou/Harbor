@@ -25,8 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -397,7 +395,7 @@ private fun ChoiceRow(c: Choice, marks: Boolean, modifier: Modifier, onFocus: ()
     ) {
         if (marks) {
             Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
-                if (c.selected) Image(Icons.Filled.Check, "In use", Modifier.size(20.dp), colorFilter = ColorFilter.tint(if (focused) H.onLight else H.light))
+                if (c.selected) Image(NavigationIcons.check, "In use", Modifier.size(20.dp), colorFilter = ColorFilter.tint(if (focused) H.onLight else H.light))
                 else if (c.holds) Box(Modifier.size(7.dp).background(if (focused) H.onLight else H.light, CircleShape))
             }
             Spacer(Modifier.width(10.dp))

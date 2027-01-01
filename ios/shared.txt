@@ -72,6 +72,8 @@ HomeServers/HomeServers.swift
 ImageCache.swift
 LogoTone.swift
 Models.swift
+NavigationMark.swift
+NavigationPaths.swift
 Panels/ZoomedPicture.swift
 Picker/PickerState.swift
 Picker/RightSource.swift

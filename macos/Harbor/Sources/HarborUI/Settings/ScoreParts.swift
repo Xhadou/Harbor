@@ -37,7 +37,7 @@ struct ScoresPart: View {
 
     private func head(_ title: String, _ symbol: String, _ help: String) -> some View {
         VStack(spacing: 5) {
-            Image(systemName: symbol).font(.system(size: 14)).frame(height: 16)
+            NavigationMark(symbol: symbol, size: 14).frame(height: 16)
             Text(title).font(.system(size: 11, weight: .bold)).textCase(.uppercase).lineLimit(1).minimumScaleFactor(0.7)
         }
         .foregroundStyle(Theme.inkSubtle).frame(width: Self.column).help(help)

@@ -297,7 +297,7 @@ struct LetterboxdRows: View {
             Section {
                 ForEach(c.lists) { l in Text(l.name).swipeActions { Button(tr("common.remove"), role: .destructive) { desk.change { $0.remove(l) } } } }
                     .onDelete { at in desk.change { c in for l in at.map({ c.lists[$0] }) { c.remove(l) } } }
-                Button(action: add) { Label(tr("Add a list"), systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
+                Button(action: add) { Label { Text(tr("Add a list")) } icon: { NavigationMark("addCircle", size: 21, fallback: "plus") }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
             } header: { Text(tr("Custom lists")) }
         }
     }

@@ -1,4 +1,4 @@
-import { Monitor } from "lucide-react";
+import { NavGlyph } from "@/components/icons/nav-glyph";
 import { enterBigPicture } from "@/lib/big-picture";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
@@ -34,7 +34,7 @@ export function SidebarBigPictureEntry({ collapsed }: { collapsed: boolean }) {
       }`}
     >
       <span data-harbor-sidebar-icon className="inline-flex shrink-0">
-        <Monitor size={17} strokeWidth={1.8} className="shrink-0" />
+        <NavGlyph name="bigPicture" className="size-[17px]" />
       </span>
       {!collapsed && (
         <span

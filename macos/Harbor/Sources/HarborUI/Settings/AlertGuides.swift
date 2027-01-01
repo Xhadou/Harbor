@@ -14,7 +14,7 @@ struct AlertGuide: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(Motion.open) { open.toggle() } } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).rotationEffect(.degrees(open ? 90 : 0)).flipsForRightToLeftLayoutDirection(true)
+                    NavigationMark(symbol: "chevron.right", size: 10).rotationEffect(.degrees(open ? 90 : 0)).flipsForRightToLeftLayoutDirection(true)
                     Text(label).font(.system(size: 13, weight: .medium))
                 }
                 .foregroundStyle(Theme.inkMuted).frame(height: 36).contentShape(Rectangle())
@@ -72,6 +72,6 @@ struct AlertGuide: View {
     }
 
     private func page(_ label: String, _ address: String) -> some View {
-        Button { if let u = URL(string: address) { NSWorkspace.shared.open(u) } } label: { Label(label, systemImage: "arrow.up.right") }.buttonStyle(.setting)
+        Button { if let u = URL(string: address) { NSWorkspace.shared.open(u) } } label: { Label { Text(label) } icon: { NavigationMark("external", size: 16, fallback: "arrow.up.right") } }.buttonStyle(.setting)
     }
 }

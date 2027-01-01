@@ -45,7 +45,7 @@ private struct RootPage: View {
                 NavigationLink(value: Stop.profile(p.syncId)) {
                     HStack(spacing: 14) { Face(profile: p, size: 58); Line(p.name, app.username.map { "@" + $0.lowercased() }) }.padding(.vertical, 4)
                 }
-                Button { app.switchProfile() } label: { Label(tr("Switch profile"), systemImage: "arrow.left.arrow.right").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
+                Button { app.switchProfile() } label: { Label { Text(tr("Switch profile")) } icon: { NavigationMark("switchProfile", size: 22, fallback: "arrow.left.arrow.right") }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
                 page("profiles")
             }
         }
@@ -59,7 +59,7 @@ private struct RootPage: View {
 
     @ViewBuilder private func page(_ id: String) -> some View {
         if let p = SettingsCatalog.page(id) {
-            NavigationLink(value: Stop.page(id)) { Label { Standing(tr(p.label), p.says?(app)) } icon: { Image(systemName: p.symbol) } }
+            NavigationLink(value: Stop.page(id)) { Label { Standing(tr(p.label), p.says?(app)) } icon: { p.navigationMark(size: 22) } }
         }
     }
 }

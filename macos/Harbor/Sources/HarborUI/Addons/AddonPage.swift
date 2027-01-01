@@ -103,7 +103,7 @@ struct AddonPage: View {
             if let own {
                 if options { main(tr("Reconfigure"), "slider.horizontal.3", "main", go: setup) }
                 if !AddonManager.isProtected(own) { side(busy ? tr("Removing") : tr("Remove"), "trash", "remove") { desk.remove(own) }.disabled(busy) }
-                else { Label(tr("Installed"), systemImage: "checkmark").font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted).frame(height: 36).padding(.trailing, 8) }
+                else { Label { Text(tr("Installed")) } icon: { NavigationMark("check", size: 16, fallback: "checkmark") }.font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.inkMuted).frame(height: 36).padding(.trailing, 8) }
             } else if options {
                 main(tr("Configure & install"), "slider.horizontal.3", "main", go: setup)
                 if !AddonManager.needsSetup(descriptor) { side(busy ? tr("Installing") : tr("Install default"), "plus", "default") { desk.installAsIs(addon) }.disabled(busy) }
@@ -118,7 +118,7 @@ struct AddonPage: View {
                     HStack(spacing: 7) {
                         RemoteImage(Bundle.main.url(forResource: "elfhosted", withExtension: "svg", subdirectory: "addon-logos")?.absoluteString, width: 16, height: 16, contentMode: .fit).frame(width: 16, height: 16)
                         Text(tr("Hosted elsewhere"))
-                        Image(systemName: "arrow.up.right").imageScale(.small).foregroundStyle(Theme.inkMuted)
+                        NavigationMark(symbol: "arrow.up.right", size: 16).imageScale(.small).foregroundStyle(Theme.inkMuted)
                     }
                 }
                 .buttonStyle(PillButton(large: true)).help(store.host() ?? "").spot("hosted", radius: 22, press: go)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Lock, Pencil, Plus, RefreshCw, Tv } from "lucide-react";
+import { Check, Lock, Pencil, Plus, RefreshCw, Tv } from "@/views/settings/icons";
 import { useT } from "@/lib/i18n";
 import { loadNuvioState, isNuvioSignedIn } from "@/lib/nuvio/nuvio-client";
 import {

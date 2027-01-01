@@ -16,7 +16,7 @@ struct Signature: View {
             Button { withAnimation(Motion.open) { open.toggle() } } label: {
                 HStack(spacing: 6) {
                     Text(tr("Know more"))
-                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).rotationEffect(.degrees(open ? 180 : 0))
+                    NavigationMark(symbol: "chevron.down", size: 9).rotationEffect(.degrees(open ? 180 : 0))
                 }
                 .font(.system(size: 13)).foregroundStyle(Theme.inkSubtle).frame(height: 36).contentShape(Rectangle())
             }

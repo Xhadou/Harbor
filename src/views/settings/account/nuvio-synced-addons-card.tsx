@@ -13,7 +13,7 @@ import { pullAddonsFromNuvio } from "@/lib/nuvio/nuvio-sync";
 import { recordAddonOrigins } from "@/lib/nuvio/nuvio-addon-registry";
 import { useAuth, resolveEffectiveStremioAuthKey } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";
-import { Layers, Network } from "lucide-react";
+import { Layers, Network } from "@/views/settings/icons";
 import { userAddons } from "@/lib/addons";
 
 const CAPTION = "text-[13px] font-bold uppercase leading-[17px] tracking-[0.72px] text-ink-subtle";

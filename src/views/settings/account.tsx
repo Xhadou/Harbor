@@ -29,7 +29,7 @@ import { loadNuvioState } from "@/lib/nuvio/nuvio-client";
 
 import { SecondaryPrivilegesCard } from "./account/secondary-privileges-card";
 import { SettingsModal, ModalButton } from "./kit";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "@/views/settings/icons";
 import { getSecondaryPrivileges } from "@/lib/profiles/privileges";
 import { isStremioActivePrimary, activeProfileIsPrimary } from "@/lib/active-profile-id";
 
