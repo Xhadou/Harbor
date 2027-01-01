@@ -45,9 +45,9 @@ import {
   WandSparkles,
   type LucideIcon,
 } from "lucide-react";
-import animeMark from "@/assets/service-logos/anime-flaticon.png";
+import animeMark from "@/assets/nav-icons/anime.svg";
 
-/** The mark the Mac's sidebar draws for Anime too; it is an artwork, not one of the set. */
+/** Shared sidebar identifier for the Loaf anime mark. */
 export const ANIME_SYMBOL = "harbor.anime";
 
 /**
