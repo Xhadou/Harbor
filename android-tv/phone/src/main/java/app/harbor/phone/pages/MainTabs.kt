@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -58,7 +59,7 @@ import app.harbor.phone.pages.library.CollectionEditor
 import app.harbor.phone.pages.library.LibraryPage
 import app.harbor.phone.pages.player.PlayerPage
 import app.harbor.phone.pages.search.SearchPage
-import app.harbor.phone.pages.settings.SettingsSheet
+import app.harbor.phone.pages.settings.SettingsCover
 import app.harbor.phone.pages.sources.SeasonSheet
 import app.harbor.phone.pages.sources.SourcesSheet
 import app.harbor.phone.pages.trailers.TrailerPlayerLayer
@@ -108,7 +109,8 @@ fun MainTabs(modifier: Modifier = Modifier, held: (String) -> Boolean = { false 
     BackHandler(way.canGoBack) { way.back() }
 
     val foot = BarSize.foot()
-    Behind(modifier.fillMaxSize(), {
+    // Settings lies over all of it, and a screen reader is to find only that.
+    Behind(modifier.fillMaxSize().then(if (way.settings != null) Modifier.clearAndSetSemantics { } else Modifier), {
         val spec = Motion.quick.here<Float>()
         AnimatedContent(way.tab, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "tabs") { tab ->
             CompositionLocalProvider(LocalBarRoom provides foot + BarSize.high) { TabPage(tab, way, stores, kept, inFront = tab == way.tab && !way.covered) }
@@ -131,7 +133,7 @@ fun MainTabs(modifier: Modifier = Modifier, held: (String) -> Boolean = { false 
     val sources = way.sources.takeIf { !up && page.rests }
     HarborSheet(sources?.takeIf { it.season.isEmpty() }, { way.sources = null }) { SourcesSheet(it) }
     HarborSheet(sources?.takeIf { it.season.isNotEmpty() }, { way.sources = null }, Detents.Fits) { SeasonSheet(it) }
-    HarborSheet(way.settings, { way.settings = null }, Detents.Large) { SettingsSheet(it) }
+    SettingsCover(way.settings)
     HarborSheet(way.editing, { way.editing = null }, Detents.Large) { CollectionEditor(it) }
     way.film?.let { film -> PlayerPage(film) { if (way.film?.id == film.id) way.film = null } }
     TrailerPlayerLayer()

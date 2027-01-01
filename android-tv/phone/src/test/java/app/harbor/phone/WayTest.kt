@@ -121,4 +121,16 @@ class WayTest {
         way.leave { it is Page.Collection }
         assertNull(way.front)
     }
+
+    @Test fun backAndStartingOverCloseOnlySettings() {
+        val way = Way()
+        way.turn(PhoneTab.Library)
+        way.settings = SettingsOpening()
+        way.back()
+        assertNull(way.settings)
+        assertEquals(PhoneTab.Library, way.tab)
+        way.settings = SettingsOpening()
+        way.startOver()
+        assertNull(way.settings)
+    }
 }

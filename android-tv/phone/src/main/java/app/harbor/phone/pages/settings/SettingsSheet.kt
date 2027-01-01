@@ -9,6 +9,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -62,20 +64,20 @@ private fun refused(app: AppModel): Set<String> = if (seesStremio(app)) emptySet
 /** A profile with a Stremio login of its own does; one on the primary's only where the primary lets it. */
 private fun seesStremio(app: AppModel): Boolean = app.accountEdits.topicShown(SettingsTopic.Addons)
 
-/** What stands in the sheet; the sheet itself is `MainTabs`'. */
+/** What stands on the page; the page itself is [SettingsCover]. */
 @Composable
 fun SettingsSheet(opening: SettingsOpening) {
     val way = LocalWay.current
     val parts = LocalApp.current
     val me = parts?.app?.active
     // The gallery has no app; a child's profile has no Settings, whatever asked for them.
-    if (parts == null || me == null) return SheetHead(tr("nav.settings"), { way.settings = null })
+    if (parts == null || me == null) return SheetHead(tr("nav.settings"), { way.settings = null }, Modifier.statusBarsPadding())
     if (me.kid) return LaunchedEffect(Unit) { way.settings = null }
     val app = parts.app
     // The profile's locked tabs hold Settings too, till its PIN is typed.
     if (app.settingsLocked) {
         val ask = remember(me.syncId) { Screen.Pin(me, PinAsk.Own { app.unlockSettings() }) }
-        return Box(Modifier.fillMaxSize()) { PinPad(app, ask) { way.settings = null } }
+        return Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) { PinPad(app, ask) { way.settings = null } }
     }
 
     val nav = remember(me.syncId) { SettingsNav() }
@@ -101,7 +103,9 @@ fun SettingsSheet(opening: SettingsOpening) {
         ) { (depth, stop) ->
             kept.SaveableStateProvider("$depth ${stop?.key}") {
                 CompositionLocalProvider(LocalStop provides stop) {
-                    Box(Modifier.fillMaxSize()) { if (stop == null) RootPage(catalog, app) else StopPage(catalog, app, stop) }
+                    // The first page draws up to the screen's edge itself. Every other one stays clear of the bars, framed by SetPage or not.
+                    val clear = if (stop == null) Modifier else Modifier.statusBarsPadding().navigationBarsPadding()
+                    Box(Modifier.fillMaxSize().then(clear)) { if (stop == null) RootPage(catalog, app) else StopPage(catalog, app, stop) }
                 }
             }
         }
@@ -115,7 +119,10 @@ private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
     if (!searching) return HubPage(catalog, app, seesStremio(app) || app.active?.shareWith != null) { searching = true }
     BackHandler { searching = false; query = "" }
     SetPage(tr("nav.settings"), out = { searching = false; query = "" }) {
-        SetSearch(query, tr("Search settings")) { query = it }
+        // Opened by the search button, so the keyboard is wanted at once; not again on the way back from a result.
+        val field = remember { FocusRequester() }
+        LaunchedEffect(Unit) { if (query.isEmpty()) field.requestFocus() }
+        SetSearch(query, tr("Search settings"), Modifier.focusRequester(field)) { query = it }
         if (query.isNotEmpty()) Found(catalog, app, query)
     }
 }

@@ -13,9 +13,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -35,14 +37,16 @@ internal fun HubPage(catalog: SettingsCatalog, app: AppModel, stremio: Boolean, 
     val way = LocalWay.current
     val columns = SettingsHub.columns(LocalConfiguration.current.screenWidthDp, bigText)
     val colour = cssColor(me.color)
-    // The profile's colour, from the screen's top edge.
-    Box(Modifier.fillMaxSize().drawBehind {
-        drawRect(Brush.radialGradient(listOf(colour.copy(alpha = 0.55f), Color.Transparent), center = Offset(size.width / 2, 0f), radius = 330.dp.toPx()))
-    }) {
+    val scroll = rememberScrollState()
+    Box(Modifier.fillMaxSize()) {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(top = 8.dp, bottom = LocalBarRoom.current + 32.dp),
+            Modifier.fillMaxSize().verticalScroll(scroll).navigationBarsPadding().padding(bottom = LocalBarRoom.current + 32.dp),
         ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // The profile's colour, from the screen's top edge, scrolling away with what it is behind.
+            val glow = Modifier.drawBehind {
+                drawRect(Brush.radialGradient(listOf(colour.copy(alpha = 0.55f), Color.Transparent), center = Offset(size.width / 2, 0f), radius = 330.dp.toPx()))
+            }
+            Column(Modifier.fillMaxWidth().then(glow).statusBarsPadding().padding(top = 8.dp).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.padding(top = 28.dp).press(to = 0.98f) { nav.push(Stop.Profile(me.syncId)) }, horizontalAlignment = Alignment.CenterHorizontally) {
                     Face(me, size = 92.dp)
                     Text(me.name, Modifier.padding(top = 10.dp), style = Type.title2.bold, textAlign = TextAlign.Center)
@@ -66,6 +70,12 @@ internal fun HubPage(catalog: SettingsCatalog, app: AppModel, stremio: Boolean, 
                 }
             }
         }
+        // Once scrolled, the page fades out under the buttons and the status bar.
+        Box(
+            Modifier.fillMaxWidth().graphicsLayer { alpha = (scroll.value / 48.dp.toPx()).coerceIn(0f, 1f) }
+                .background(Brush.verticalGradient(0f to Color.Black, 0.6f to Color.Black.copy(alpha = 0.85f), 1f to Color.Transparent))
+                .statusBarsPadding().height(72.dp),
+        )
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.SpaceBetween) {
             RoundButton("chevron.backward", tr("Back"), size = 44.dp) { way.settings = null }
             RoundButton("magnifyingglass", tr("Search settings"), size = 44.dp, go = search)
@@ -82,7 +92,7 @@ private fun Shortcut(catalog: SettingsCatalog, id: String, modifier: Modifier) {
         Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally,
     ) {
         Symbol(page.symbol, size = 26.dp)
-        Text(tr(page.label), style = Type.footnote.medium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(tr(page.label), style = Type.footnote.medium.copy(hyphens = Hyphens.Auto), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -92,7 +102,7 @@ private fun Tile(catalog: SettingsCatalog, id: String, now: String?, modifier: M
     val nav = LocalSettingsNav.current
     Column(modifier.press(to = 0.98f) { nav.push(Stop.Page(id)) }.clip(corner).background(Theme.surface).padding(14.dp), Arrangement.spacedBy(3.dp)) {
         Symbol(page.symbol, Modifier.padding(bottom = 10.dp), size = 26.dp)
-        Text(tr(page.label), style = Type.subheadline.semibold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(tr(page.label), style = Type.subheadline.semibold.copy(hyphens = Hyphens.Auto), maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (now != null) Text(now, color = Theme.inkMuted, style = Type.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

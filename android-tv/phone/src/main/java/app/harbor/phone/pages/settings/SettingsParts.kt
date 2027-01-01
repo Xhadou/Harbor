@@ -205,13 +205,13 @@ internal fun SetUnfound(query: String) = Nothing("magnifyingglass", tr("Nothing 
 
 /** The field a list is looked through by. */
 @Composable
-internal fun SetSearch(query: String, hint: String, change: (String) -> Unit) {
+internal fun SetSearch(query: String, hint: String, modifier: Modifier = Modifier, change: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCorners).background(Theme.surface).padding(start = 14.dp, end = 4.dp),
         Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
     ) {
         Symbol("magnifyingglass", size = 18.dp, tint = Theme.inkMuted)
-        SetField(query, hint, Modifier.weight(1f), change = change)
+        SetField(query, hint, modifier.weight(1f), change = change)
         if (query.isNotEmpty()) Box(Modifier.size(48.dp).clickable(role = Role.Button) { change("") }.semantics { contentDescription = tr("Clear") }, Alignment.Center) {
             Symbol("xmark.circle.fill", size = 18.dp, tint = Theme.inkSubtle)
         }
