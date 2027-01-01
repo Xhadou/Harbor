@@ -30,6 +30,13 @@ struct SettingsHubTests {
         #expect(SettingsHub.columns(width: 820, bigText: true) == 1)
     }
 
+    @Test func rowsPairUp() {
+        #expect(SettingsHub.rows(["playback", "subtitles", "languages", "home", "titles"], columns: 2) == [["playback"], ["subtitles", "languages"], ["home", "titles"]])
+        #expect(SettingsHub.rows(["advanced", "about"], columns: 2) == [["advanced", "about"]])
+        #expect(SettingsHub.rows(["playback", "subtitles", "languages", "home", "titles"], columns: 4) == [["playback"], ["subtitles", "languages", "home", "titles"]])
+        #expect(SettingsHub.rows(["harbor", "sources"], columns: 1) == [["harbor"], ["sources"]])
+    }
+
     @Test func aTileSaysWhatIsChosen() async {
         app.takeProfiles([me])
         app.enter(me)

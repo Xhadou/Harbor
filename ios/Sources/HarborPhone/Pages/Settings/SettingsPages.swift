@@ -20,15 +20,25 @@ struct SettingsPages: View {
 private struct RootPage: View {
     @Environment(AppModel.self) private var app
     @State private var query = ""
+    @State private var searching = false
     @State private var update: UpdateNotice?
 
     var body: some View {
-        List {
-            if query.isEmpty { groups } else { Found(query: query) }
+        Group {
+            if searching {
+                List { if !query.isEmpty { Found(query: query) } }
+                    .settingsList()
+                    .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search settings"))
+            } else { HubPage(update: update) }
         }
-        .settingsList().navigationTitle(tr("nav.settings"))
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search settings"))
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { app.closeSettings() } } }
+        .navigationTitle(tr("nav.settings")).navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) { Text(searching ? tr("nav.settings") : "").font(.headline) }
+            ToolbarItem(placement: .topBarLeading) { Button { app.closeSettings() } label: { Image(systemName: "chevron.backward") }.accessibilityLabel(tr("Back")) }
+            if !searching { ToolbarItem(placement: .topBarTrailing) { Button { searching = true } label: { Image(systemName: "magnifyingglass") }.accessibilityLabel(tr("Search settings")) } }
+        }
+        .onChange(of: searching) { _, on in if !on { query = "" } }
+        .animation(Motion.quick, value: searching)
         .animation(Motion.quick, value: update?.newer)
         .task {
             guard update == nil else { return }
@@ -36,32 +46,6 @@ private struct RootPage: View {
             update = u
             // On its own: Settings closed again soon must not cost the day's answer.
             Task { await u.look() }
-        }
-    }
-
-    @ViewBuilder private var groups: some View {
-        if let p = app.active {
-            Section {
-                NavigationLink(value: Stop.profile(p.syncId)) {
-                    HStack(spacing: 14) { Face(profile: p, size: 58); Line(p.name, app.username.map { "@" + $0.lowercased() }) }.padding(.vertical, 4)
-                }
-                Button { app.switchProfile() } label: { Label { Text(tr("Switch profile")) } icon: { NavigationMark("switchProfile", size: 22, fallback: "arrow.left.arrow.right") }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
-                page("profiles")
-            }
-        }
-        if let v = update?.newer { Section { WebRow(title: tr("update.available"), text: tr("update.harborVersion", ["version": v]), page: UpdateNotice.page(v)) } }
-        Section { page("harbor"); if app.seesStremio || app.active?.shareWith != nil { page("stremio") } }
-        Section { page("addons"); page("sources"); page("metadata"); page("trackers") }
-        Section { page("playback"); page("subtitles"); page("languages"); page("home"); page("titles") }
-        if app.extras.usage.mayBeSeen { Section { page("storage"); page("usage") } }
-        // A tablet has the system's own bar, which this doesn't reach.
-        if UIDevice.current.userInterfaceIdiom == .phone { Section { BarGlassPicker() } header: { Text(tr("Bottom bar")) } footer: { Text(tr("Clear shows more of what is behind the bar. Tinted makes it easier to read.")) } }
-        Section { page("advanced"); page("about") }
-    }
-
-    @ViewBuilder private func page(_ id: String) -> some View {
-        if let p = SettingsCatalog.page(id) {
-            NavigationLink(value: Stop.page(id)) { Label { Standing(tr(p.label), p.says?(app)) } icon: { p.navigationMark(size: 22) } }
         }
     }
 }

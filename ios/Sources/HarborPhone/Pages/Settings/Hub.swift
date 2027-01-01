@@ -20,6 +20,13 @@ struct SettingsHub {
 
     static func columns(width: CGFloat, bigText: Bool) -> Int { bigText ? 1 : width >= 700 ? 4 : 2 }
 
+    /// The tiles row by row.
+    static func rows(_ ids: [String], columns: Int) -> [[String]] {
+        if columns < 2 { return ids.map { [$0] } }
+        let first = wide(ids), rest = Array(ids.dropFirst(first == nil ? 0 : 1))
+        return (first.map { [[$0]] } ?? []) + stride(from: 0, to: rest.count, by: columns).map { Array(rest[$0..<min($0 + columns, rest.count)]) }
+    }
+
     /// What a tile says under its name: only what is short and true without measuring anything.
     @MainActor static func now(_ id: String, _ app: AppModel) -> String? {
         switch id {
