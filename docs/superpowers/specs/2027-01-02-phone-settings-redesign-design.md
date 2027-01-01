@@ -21,7 +21,7 @@ Chosen: the top of Profile hub with the body of Tiles.
 3. **Watching:** Playback (wide), Subtitles, Languages, Home, Titles.
 4. **Connected:** Loaf account, Stremio, Sources, Metadata.
 5. **This phone:** Storage, Data usage, Advanced, About.
-6. **Bottom bar** (iPhone only): the Clear / Tinted choice, as today.
+6. **Bottom bar** (iPhone only): the Clear to Tinted slider and its preview window, as today, on a card like the tiles'.
 
 Rules:
 
