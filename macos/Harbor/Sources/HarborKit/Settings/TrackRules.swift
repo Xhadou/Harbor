@@ -44,13 +44,15 @@ public struct TrackRules: Sendable {
 
 /// The badges under the player's title: what the picture and sound really are (resolution-label.ts).
 public enum PictureLabel {
+    /// Named after the nearest size, not the one it reaches: without its black bars a 1080p film is 1920 by 800, and
+    /// trimmed at the sides 1916 by 796.
     public static func resolution(width: Int, height: Int) -> String? {
         if width <= 0 && height <= 0 { return nil }
-        if height >= 2160 || width >= 3840 { return "4K" }
-        if height >= 1440 || width >= 2560 { return "1440p" }
-        if height >= 1080 || width >= 1920 { return "1080p" }
-        if height >= 720 || width >= 1280 { return "720p" }
-        if height >= 480 || width >= 854 { return "480p" }
+        if height >= 1944 || width >= 3456 { return "4K" }
+        if height >= 1296 || width >= 2304 { return "1440p" }
+        if height >= 972 || width >= 1728 { return "1080p" }
+        if height >= 648 || width >= 1152 { return "720p" }
+        if height >= 432 || width >= 768 { return "480p" }
         return "SD"
     }
 

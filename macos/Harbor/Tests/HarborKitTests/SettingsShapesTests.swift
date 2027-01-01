@@ -107,6 +107,12 @@ struct SettingsShapesTests {
         #expect(TrackRules.isPicture(codec: "hdmv_pgs_subtitle") && !TrackRules.isPicture(codec: "subrip"))
     }
 
+    @Test func aPictureIsNamedAfterTheNearestSize() {
+        for (w, h, name) in [(3840, 1600, "4K"), (3832, 1596, "4K"), (2880, 2160, "4K"), (2560, 1440, "1440p"), (2048, 858, "1080p"), (1920, 1080, "1080p"), (1920, 800, "1080p"), (1916, 796, "1080p"), (1800, 1080, "1080p"), (1440, 1080, "1080p"), (1280, 720, "720p"), (1276, 532, "720p"), (960, 720, "720p"), (854, 480, "480p"), (720, 576, "480p"), (640, 360, "SD")] {
+            #expect(PictureLabel.resolution(width: w, height: h) == name, "\(w) by \(h)")
+        }
+    }
+
     @Test func pictureLabels() {
         #expect(PictureLabel.resolution(width: 3840, height: 1600) == "4K" && PictureLabel.resolution(width: 0, height: 0) == nil)
         #expect(PictureLabel.hdr(gamma: "pq", format: "DV+HDR10") == "DV" && PictureLabel.hdr(gamma: "bt.1886", format: "DV") == nil)
