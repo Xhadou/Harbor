@@ -10,7 +10,7 @@ struct SearchWell<Field: View>: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.inkMuted)
+            NavigationMark("search", size: 15, fallback: "magnifyingglass").foregroundStyle(Theme.inkMuted)
             field
             if filled {
                 Button(action: clear) { Image(systemName: "xmark.circle.fill").font(.system(size: 12)).foregroundStyle(Theme.inkSubtle).contentShape(Rectangle()) }

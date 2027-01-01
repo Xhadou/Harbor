@@ -32,7 +32,7 @@ private struct ConnectDone: View {
     let text: String
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.success)
+            NavigationMark(symbol: "checkmark", size: 14).foregroundStyle(Theme.success)
             Text(text).font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.ink)
         }
         .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
@@ -107,7 +107,7 @@ struct DeviceCodeDialog: View {
                 WellButton(action: { open(c) }) {
                     Text(c.url).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1).truncationMode(.middle)
                     Spacer()
-                    Image(systemName: "arrow.up.forward").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkMuted)
+                    NavigationMark(symbol: "arrow.up.forward", size: 12).foregroundStyle(Theme.inkMuted)
                 }
             }
             ConnectStep(label: tr("Step 2 · Enter this code")) {

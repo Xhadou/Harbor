@@ -94,7 +94,7 @@ struct BadgeFace: View {
 
     var body: some View {
         if desk.badges.hides(kind) {
-            Image(systemName: "eye.slash").font(.system(size: height * 0.8)).foregroundStyle(Theme.inkSubtle)
+            NavigationMark(symbol: "eye.slash", size: 16).font(.system(size: height * 0.8)).foregroundStyle(Theme.inkSubtle)
         } else if let from = desk.badges.art(kind) {
             BadgePicture(pictures: desk.pictures, from: from, label: tr(StreamBadges.label(kind)), height: height)
         } else {
@@ -324,7 +324,7 @@ private struct BadgePacksPart: View {
     var body: some View {
         SettingLines {
             SettingLine(id: "badges.packs", title: tr("Curated packs and link import"), desc: tr("A short hand-picked list, plus a box for pasting any badges.json link you were sent."), press: flip) {
-                Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkMuted).rotationEffect(.degrees(open ? 180 : 0))
+                NavigationMark(symbol: "chevron.down", size: 12).foregroundStyle(Theme.inkMuted).rotationEffect(.degrees(open ? 180 : 0))
             }
             if open {
                 ForEach(StreamBadges.packs) { p in

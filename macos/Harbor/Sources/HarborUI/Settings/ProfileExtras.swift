@@ -21,7 +21,7 @@ struct ProfilesGrid: View {
                         .scaleEffect(over ? 1.04 : 1)
                         .overlay(alignment: .bottomTrailing) {
                             if model.hasAnyPin(p) {
-                                Image(systemName: "lock.fill").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.ink)
+                                NavigationMark(symbol: "lock.fill", size: 10).foregroundStyle(Theme.ink)
                                     .frame(width: 24, height: 24).background(Theme.canvas, in: .circle).offset(x: 5, y: 5).accessibilityLabel(tr("PIN"))
                             }
                         }
@@ -31,7 +31,7 @@ struct ProfilesGrid: View {
             }
             if model.allows(.addProfiles) {
                 Cell(id: "add", all: all, on: false, label: tr("Add profile"), edit: nil, name: tr("Add")) { model.newProfile(from: plus) } face: { over in
-                    Image(systemName: "plus").font(.system(size: 24, weight: .medium)).foregroundStyle(over ? Theme.ink : Theme.inkSubtle)
+                    NavigationMark(symbol: "plus", size: 24).foregroundStyle(over ? Theme.ink : Theme.inkSubtle)
                         .frame(width: 78, height: 78).background(Theme.elevated, in: .circle)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .pages) } action: { plus = $0 }
                         .padding(-3)
@@ -192,7 +192,7 @@ struct TransferPanel: View {
                                 Avatar(profile: p, size: 32).background { Circle().fill(Color(css: p.color)).padding(-2) }
                                 Text(p.name).font(.system(size: 14.5, weight: .medium)).foregroundStyle(Theme.ink).lineLimit(1)
                                 Spacer(minLength: 0)
-                                Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ink).opacity(picked == p.syncId ? 1 : 0)
+                                NavigationMark(symbol: "checkmark", size: 13).foregroundStyle(Theme.ink).opacity(picked == p.syncId ? 1 : 0)
                             }
                         }
                     }

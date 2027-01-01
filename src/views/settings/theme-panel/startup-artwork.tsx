@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LoaderCircle, RotateCcw, Upload } from "lucide-react";
+import { LoaderCircle, RotateCcw, Upload } from "@/views/settings/icons";
 import { CustomArtwork, useCustomArtwork } from "@/components/custom-artwork";
 import { HarborLoader } from "@/components/harbor-loader";
 import { HarborMark } from "@/components/icons/harbor-mark";

@@ -19,15 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
@@ -88,36 +79,15 @@ private class RailPill {
     var focused by mutableStateOf<String?>(null)
 }
 
-/**
- * A torii, the shrine gate: Anime's own mark, where a stock icon said nothing about it. Drawn
- * as strokes of the outline icons' weight on their 24-unit grid, so it sits among them: the
- * top beam with its ends turned up, the tie beam under it, the strut between, two posts.
- */
-private val ToriiIcon: ImageVector by lazy {
-    val ink = androidx.compose.ui.graphics.SolidColor(Color.White)
-    fun ImageVector.Builder.line(d: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit) = addPath(
-        androidx.compose.ui.graphics.vector.PathBuilder().apply(d).nodes, stroke = ink, strokeLineWidth = 2f,
-        strokeLineCap = androidx.compose.ui.graphics.StrokeCap.Round, strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
-    )
-    ImageVector.Builder("Torii", 24.dp, 24.dp, 24f, 24f).apply {
-        line { moveTo(2.2f, 4.2f); quadTo(12f, 7.6f, 21.8f, 4.2f) }
-        line { moveTo(4.6f, 10f); lineTo(19.4f, 10f) }
-        line { moveTo(12f, 6.4f); lineTo(12f, 10f) }
-        // The posts lean in a little toward the top, as a torii's do.
-        line { moveTo(7.4f, 6f); lineTo(6.8f, 20.5f) }
-        line { moveTo(16.6f, 6f); lineTo(17.2f, 20.5f) }
-    }.build()
-}
-
 private fun iconFor(p: Place): ImageVector = when (p) {
-    Place.Search -> Icons.Outlined.Search
-    Place.Home -> Icons.Outlined.Home
-    Place.Movies -> Icons.Outlined.Movie
-    Place.Shows -> Icons.Outlined.Tv
-    Place.Discover -> Icons.Outlined.Explore
-    Place.Anime -> ToriiIcon
-    Place.Library -> Icons.Outlined.Bookmarks
-    Place.Settings -> Icons.Outlined.Settings
+    Place.Search -> NavigationIcons.search
+    Place.Home -> NavigationIcons.home
+    Place.Movies -> NavigationIcons.movies
+    Place.Shows -> NavigationIcons.shows
+    Place.Discover -> NavigationIcons.discover
+    Place.Anime -> NavigationIcons.anime
+    Place.Library -> NavigationIcons.library
+    Place.Settings -> NavigationIcons.general
 }
 
 /**

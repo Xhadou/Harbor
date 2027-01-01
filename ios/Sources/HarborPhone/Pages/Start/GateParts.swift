@@ -10,7 +10,7 @@ struct GateHead: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if let symbol { Image(systemName: symbol).font(.largeTitle).foregroundStyle(Theme.inkMuted).padding(.bottom, 4).accessibilityHidden(true) } else { HarborMark().padding(.bottom, 8) }
+            if let symbol { NavigationMark(symbol: symbol, size: 36).font(.largeTitle).foregroundStyle(Theme.inkMuted).padding(.bottom, 4).accessibilityHidden(true) } else { HarborMark().padding(.bottom, 8) }
             Text(title).font(.title.bold()).accessibilityAddTraits(.isHeader).contentTransition(.opacity)
             if let text { Text(text).font(.subheadline).foregroundStyle(Theme.inkMuted).contentTransition(.opacity) }
         }

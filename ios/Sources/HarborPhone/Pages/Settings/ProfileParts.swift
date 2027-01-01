@@ -20,10 +20,10 @@ struct PicturePage: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 28) {
                 VStack(spacing: 0) {
-                    PhotosPicker(selection: $photo, matching: .images) { Label(tr("Upload photo"), systemImage: "photo").frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).contentShape(.rect) }
+                    PhotosPicker(selection: $photo, matching: .images) { Label { Text(tr("Upload photo")) } icon: { NavigationMark("photo", size: 21, fallback: "photo") }.frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).contentShape(.rect) }
                     if taken || worn != nil {
                         Divider()
-                        Button { choose(nil) } label: { Label(tr("common.remove"), systemImage: "xmark").frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).contentShape(.rect) }
+                        Button { choose(nil) } label: { Label { Text(tr("common.remove")) } icon: { NavigationMark("close", size: 21, fallback: "xmark") }.frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).contentShape(.rect) }
                     }
                 }
                 .padding(.horizontal, 18).background(Theme.elevated, in: .rect(cornerRadius: 24))

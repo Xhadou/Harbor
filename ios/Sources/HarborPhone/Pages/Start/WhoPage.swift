@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// Who stands large in front.
+/// Which profile comes first.
 enum WhoOrder {
     /// The one on last; without one, whoever the account belongs to.
     static func front(_ all: [Profile], last: Profile?) -> Profile? { last.flatMap { l in all.first { $0.syncId == l.syncId } } ?? all.first(where: \.isPrimary) ?? all.first }
@@ -9,7 +9,7 @@ enum WhoOrder {
     @MainActor static func front(_ app: AppModel) -> Profile? { front(app.profiles, last: WhoPrompt(app.store).last(app.profiles)) }
 }
 
-/// Who is watching: at every start, except with one profile without a PIN. The one on last stands in front, in the
+/// Who is watching: at every start, except with one profile without a PIN. The one on last comes first, in the
 /// colours of its own picture; Home grows out of the face that is pressed, and goes back into it. A PIN is asked for
 /// on the same page: its face goes to the top, and the keys come up under it.
 struct WhoPage: View {
@@ -24,9 +24,9 @@ struct WhoPage: View {
     @State private var picked: String?
     @State private var pad: Pad?
     @State private var adds = false
-    /// One just made, till its face stands in the row.
+    /// One just made, till its face is visible in the list.
     @State private var made: Profile?
-    @State private var rowAt = ScrollPosition(idType: String.self)
+    @State private var listAt = ScrollPosition(idType: String.self)
     @State private var spots = Spots()
 
     /// Whose PIN is asked for; `next`: a parent's, before that one may be opened.
@@ -34,10 +34,10 @@ struct WhoPage: View {
         let face: Profile
         var next: Profile?
     }
-    /// Where each face is on the screen, and the row that scrolls.
+    /// Where each face is on the screen, and the scrolling viewport.
     private final class Spots {
-        var at: [String: CGRect] = [:], row = CGRect.zero
-        func showsWhole(_ id: String) -> Bool { at[id].map { $0.minX >= row.minX && $0.maxX <= row.maxX } ?? false }
+        var at: [String: CGRect] = [:], viewport = CGRect.zero
+        func showsWhole(_ id: String) -> Bool { at[id].map { $0.minY >= viewport.minY && $0.maxY <= viewport.maxY } ?? false }
     }
 
     init(front: Profile?, pin: Profile?) {
@@ -54,7 +54,11 @@ struct WhoPage: View {
         let open = reduceMotion ? 0 : passing
         let shown = pad?.face ?? app.profiles.first { $0.syncId == picked } ?? first
         ZStack {
-            if let shown { FaceWash(profile: shown) }
+            if let shown {
+                FaceWash(profile: shown)
+                Color.black.opacity(pad == nil ? 0.8 : 0).ignoresSafeArea()
+                    .allowsHitTesting(false).animation(Motion.quick, value: pad == nil)
+            }
             if app.profiles.isEmpty { Roster().transition(.opacity) } else {
                 all.opacity(pad == nil ? 1 : 0).animation(Motion.quick, value: pad == nil).allowsHitTesting(!going && passing == 0).accessibilityHidden(pad != nil)
                 // One that goes would fall behind the colours without its own place.
@@ -83,9 +87,9 @@ struct WhoPage: View {
         .sheet(isPresented: $adds) { NewProfileSheet { p in picked = p.syncId; made = p }.environment(app) }
         .task(id: made?.syncId) {
             guard let p = made else { return }
-            // Home opens out of where it stands, and the row can only go there once it has it.
-            for turn in 0..<24 where !type.isAccessibilitySize && !spots.showsWhole(p.syncId) {
-                if spots.at[p.syncId] != nil { if turn % 2 == 0 { rowAt.scrollTo(id: p.syncId, anchor: .center) } else { rowAt.scrollTo(edge: .trailing) } }
+            // Home opens out of where it stands, and the list can only go there once it has it.
+            for turn in 0..<24 where !spots.showsWhole(p.syncId) {
+                if spots.at[p.syncId] != nil { if turn % 2 == 0 { listAt.scrollTo(id: p.syncId, anchor: .center) } else { listAt.scrollTo(edge: .bottom) } }
                 guard (try? await Task.sleep(for: .milliseconds(40))) != nil else { return }
             }
             made = nil
@@ -102,104 +106,70 @@ struct WhoPage: View {
     // MARK: The faces
 
     private var all: some View {
-        ZStack {
-            if type.isAccessibilitySize { list.multilineTextAlignment(.leading) } else {
-                GeometryReader { g in if g.size.width > g.size.height { across } else { down(g.size.height < 620) } }.multilineTextAlignment(.center)
-            }
-        }
-    }
-
-    private func down(_ low: Bool) -> some View {
-        VStack(spacing: 0) {
-            heading.padding(.top, low ? 16 : 28)
-            Spacer(minLength: 16)
-            if let first { large(first) }
-            if app.profiles.count > 1 { row.padding(.top, low ? 32 : 56) }
-            Spacer(minLength: 16)
-            add.padding(.bottom, 8)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private var across: some View {
-        VStack(spacing: 0) {
-            heading.padding(.top, 16)
-            Spacer(minLength: 8)
-            HStack(spacing: 8) {
-                if let first { large(first).frame(maxWidth: .infinity) }
-                if app.profiles.count > 1 { row.frame(maxWidth: .infinity) }
-            }
-            Spacer(minLength: 8)
-            add
-        }
-    }
-
-    /// The largest words go beside the faces, one under the other.
-    private var list: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                heading.padding(.vertical, 12)
-                ForEach([first].compactMap(\.self) + others, id: \.syncId) { p in
-                    face(p, 76) { picture in HStack(spacing: 18) { picture; name(p, .title3.weight(.semibold), lines: 3) }.frame(maxWidth: .infinity, alignment: .leading) }
+        GeometryReader { space in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(tr("Who's watching?"))
+                        .font(.title.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.bottom, 30).opacity(going ? 0 : 1)
+                    VStack(spacing: 0) {
+                        ForEach([first].compactMap(\.self) + app.profiles.filter { $0.syncId != first?.syncId }, id: \.syncId) { p in
+                            profileRow(p).id(p.syncId)
+                        }
+                        if app.canAddHere { add }
+                    }
+                    .scrollTargetLayout()
                 }
-                add.padding(.leading, -12)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: 440, alignment: .leading)
+                .padding(.horizontal, min(35, space.size.width * 0.09)).padding(.vertical, 28)
+                .frame(maxWidth: .infinity, minHeight: space.size.height)
+                .animation(Motion.quick, value: going)
             }
-            .padding(.horizontal, 28).padding(.vertical, 24)
+            .scrollPosition($listAt).scrollBounceBehavior(.basedOnSize)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [spots] in spots.viewport = $0 }
         }
-        .scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
     }
 
-    private var others: [Profile] { app.profiles.filter { $0.syncId != first?.syncId } }
-    private var heading: some View {
-        Text(tr("Who's watching?")).font(.headline).foregroundStyle(Theme.inkMuted).accessibilityAddTraits(.isHeader).accessibilityHidden(pad != nil).opacity(going ? 0 : 1).animation(Motion.quick, value: going)
+    private var separator: some View {
+        Rectangle().fill(Theme.ink.opacity(0.09)).frame(height: 1 / scale).padding(.leading, 82)
     }
 
-    private func large(_ p: Profile) -> some View {
-        face(p, 150) { picture in VStack(spacing: 16) { picture; name(p, .title.bold(), lines: 2).padding(.horizontal, 28) } }
-    }
-
-    /// Centred while they fit, scrolled sideways once they don't.
-    private var row: some View {
-        ScrollView(.horizontal) {
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(others, id: \.syncId) { p in face(p, 84) { picture in VStack(spacing: 10) { picture; name(p, .subheadline.weight(.medium), lines: 1) }.frame(width: 104) } }
-            }
-            .scrollTargetLayout().padding(.horizontal, Theme.inset)
-        }
-        .scrollPosition($rowAt).defaultScrollAnchor(.center, for: .alignment).scrollBounceBehavior(.basedOnSize, axes: .horizontal).scrollIndicators(.hidden).scrollClipDisabled()
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [spots] in spots.row = $0 }
-    }
-
-    private func face(_ p: Profile, _ size: CGFloat, @ViewBuilder _ cell: (AnyView) -> some View) -> some View {
+    private func profileRow(_ p: Profile) -> some View {
         let id = p.syncId, away = pad?.face.syncId == id && !reduceMotion
+        let locked = app.hasPin(p)
         return Button { press(p) } label: {
-            cell(AnyView(Face(profile: p, size: size).shadow(color: .black.opacity(0.3), radius: size / 8, y: size / 20)
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [spots] in spots.at[id] = $0 }
-                .anchorPreference(key: FaceSpots.self, value: .bounds) { [id: $0] }
-                // The one over the keys is this one, on its way: here it is back when that has landed.
-                .opacity(away ? 0 : 1).animation(away ? nil : .linear(duration: 0.01).delay(0.5), value: away)))
-                .contentShape(.rect)
-        }
-        .buttonStyle(Sinks(to: 1.05)).accessibilityLabel(p.name).accessibilityValue(app.hasPin(p) ? tr("PIN") : "").accessibilityHidden(pad != nil)
-        .opacity(going && picked != id && !(picked == nil && id == first?.syncId) ? 0 : 1).animation(Motion.quick, value: going)
-    }
-
-    private func name(_ p: Profile, _ font: Font, lines: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(p.name).font(font).lineLimit(lines).minimumScaleFactor(lines > 1 ? 0.7 : 1)
-            if app.hasPin(p) { Image(systemName: "lock.fill").font(lines > 1 ? .subheadline : .caption2).foregroundStyle(Theme.inkMuted) }
-        }
-        .opacity(going ? 0 : 1).animation(Motion.quick, value: going)
-    }
-
-    /// Its room is there without it too: the faces don't stand elsewhere for that.
-    private var add: some View {
-        ZStack {
-            Color.clear.frame(width: 0, height: 44)
-            if app.canAddHere {
-                Button { if !going, passing == 0 { adds = true } } label: { Label(tr("Add profile"), systemImage: "plus").labelIconToTitleSpacing(8) }.buttonStyle(QuietWords()).accessibilityHidden(pad != nil).opacity(going ? 0 : 1).animation(Motion.quick, value: going)
+            HStack(spacing: 0) {
+                Face(profile: p, size: 62)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [spots] in spots.at[id] = $0 }
+                    .anchorPreference(key: FaceSpots.self, value: .bounds) { [id: $0] }
+                    .opacity(away ? 0 : 1).animation(away ? nil : .linear(duration: 0.01).delay(0.5), value: away)
+                Text(p.name).font(.title3.weight(.medium)).lineLimit(type.isAccessibilitySize ? 3 : 2)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 20).padding(.trailing, 10)
+                    .opacity(going ? 0 : 1)
+                NavigationMark(symbol: locked ? "lock" : "chevron.forward", size: 20)
+                    .opacity(going ? 0 : locked ? 0.52 : 0.38)
             }
+            .foregroundStyle(Theme.ink).padding(.vertical, 14).contentShape(.rect)
         }
+        .buttonStyle(Sinks(to: 1.02)).accessibilityLabel(p.name).accessibilityValue(locked ? tr("PIN") : "")
+        .overlay(alignment: .top) { if id != first?.syncId && !going { separator } }
+        .opacity(going && picked != id && !(picked == nil && id == first?.syncId) ? 0 : 1)
+    }
+
+    private var add: some View {
+        Button { if !going, passing == 0 { adds = true } } label: {
+            HStack(spacing: 20) {
+                Image(systemName: "plus").font(.system(size: 20))
+                    .frame(width: 42, height: 42).overlay(Circle().stroke(Theme.ink.opacity(0.18)))
+                    .frame(width: 62)
+                Text(tr("Add profile")).font(.body)
+            }
+            .foregroundStyle(Theme.ink.opacity(0.7)).frame(maxWidth: .infinity, minHeight: 90, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(Sinks(to: 1.02)).overlay(alignment: .top) { separator }.opacity(going ? 0 : 1)
     }
 
     // MARK: In and back

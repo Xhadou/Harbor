@@ -61,7 +61,7 @@ struct SubtitleFontsPart: View {
                     let broken = usable.map { !$0.contains(f.id) } ?? false
                     SettingLine(id: "subtitles.font.\(f.id)", title: f.name, desc: broken ? tr("This font did not load. Remove it and upload it again.") : nil, danger: broken,
                                 press: { if !broken { model.change("subFontFamily", .string(f.value)) } }) {
-                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.ink).frame(width: 18).opacity(f.value == now ? 1 : 0)
+                        NavigationMark(symbol: "checkmark", size: 13).foregroundStyle(Theme.ink).frame(width: 18).opacity(f.value == now ? 1 : 0)
                     } control: {
                         HStack(spacing: 16) {
                             if !broken {

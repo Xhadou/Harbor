@@ -58,7 +58,7 @@ private struct PageTile: View {
         let lit = keys?.lit == id
         Button(action: press) {
             HStack(spacing: 14) {
-                Image(systemName: page.symbol).font(.system(size: 18)).foregroundStyle(lit || hovered ? Theme.ink : Theme.inkMuted).frame(width: 28)
+                page.navigationMark(size: 21).foregroundStyle(lit || hovered ? Theme.ink : Theme.inkMuted).frame(width: 28)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tr(page.label)).font(.system(size: 14, weight: .medium)).foregroundStyle(Theme.ink)
                     if let about = page.about {

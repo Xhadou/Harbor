@@ -47,12 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material.icons.outlined.Tv
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
@@ -756,11 +751,11 @@ private fun LibraryPage(model: AppModel, first: FocusRequester) {
             if (model.saved.isEmpty()) when (model.libraryState) {
                 AppModel.LibraryState.Reading -> ShimmerRow(width)
                 AppModel.LibraryState.Unread -> EmptyNote(
-                    androidx.compose.material.icons.Icons.Outlined.Bookmarks, "Couldn't load your library",
+                    NavigationIcons.watchlist, "Couldn't load your library",
                     "Check that this TV is online. Loaf keeps trying.", Modifier.padding(top = 40.dp),
                 )
                 AppModel.LibraryState.Read -> EmptyNote(
-                    androidx.compose.material.icons.Icons.Outlined.Bookmarks, "Nothing saved yet",
+                    NavigationIcons.watchlist, "Nothing saved yet",
                     "Titles you add to your library on any device show up here.", Modifier.padding(top = 40.dp),
                 )
             } else Row(Modifier.gridFade().padding(start = PageEdge, top = 18.dp, bottom = 14.dp), verticalAlignment = Alignment.Bottom) {

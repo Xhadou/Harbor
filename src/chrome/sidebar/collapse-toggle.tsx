@@ -1,4 +1,4 @@
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { NavGlyph } from "@/components/icons/nav-glyph";
 import { useT } from "@/lib/i18n";
 import { useSettings } from "@/lib/settings";
 
@@ -19,11 +19,21 @@ export function CollapseToggle({ collapsed }: { collapsed: boolean }) {
       }`}
     >
       <span data-harbor-sidebar-icon className="inline-flex shrink-0">
-        {collapsed ? (
-          <PanelLeftOpen size={17} strokeWidth={1.8} className="dir-icon" />
-        ) : (
-          <PanelLeftClose size={17} strokeWidth={1.8} className="dir-icon" />
-        )}
+        <span className="dir-icon relative inline-flex">
+          <NavGlyph name="sidebar" className="size-[18px]" />
+          <svg
+            aria-hidden
+            className="absolute inset-0 size-[18px]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d={collapsed ? "M14 9.5L16.5 12L14 14.5" : "M16.5 9.5L14 12L16.5 14.5"} />
+          </svg>
+        </span>
       </span>
       {!collapsed && (
         <span

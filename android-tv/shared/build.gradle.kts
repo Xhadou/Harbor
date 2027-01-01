@@ -44,6 +44,7 @@ dependencies {
     // Only for state that a screen can watch: nothing is drawn here.
     api(platform("androidx.compose:compose-bom:2024.12.01"))
     api("androidx.compose.runtime:runtime")
+    api("androidx.compose.ui:ui")
     api("androidx.lifecycle:lifecycle-viewmodel:2.8.7")
     api("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-datasource-okhttp:1.5.1")

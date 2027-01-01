@@ -1,5 +1,5 @@
 import { HAS_ANDROID_EXTENSIONS } from "@/lib/features/edition";
-import { PackageOpen } from "lucide-react";
+import { PackageOpen } from "@/views/settings/icons";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, RefreshCw, Trash2 } from "../icons";
 import { AddonLogo } from "@/components/addon-logo";

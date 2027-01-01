@@ -132,7 +132,7 @@ private struct DiscoverRows: View {
         if app.places.contains(.catalogs) {
             Button { Way.shared.open(.catalogs) } label: {
                 HStack {
-                    Label(app.sidebar.all.first { $0.place == .catalogs }?.title ?? tr("nav.catalogs"), systemImage: "square.grid.2x2")
+                    Label { Text(app.sidebar.all.first { $0.place == .catalogs }?.title ?? tr("nav.catalogs")) } icon: { NavigationMark("catalogs", size: 22, fallback: "square.grid.2x2") }
                     Spacer()
                     Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(Theme.inkSubtle)
                 }

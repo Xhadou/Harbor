@@ -56,7 +56,7 @@ struct StoragePart: View {
             Button(action: clear) {
                 HStack(spacing: 8) {
                     ZStack {
-                        if desk.clearing { ProgressView().controlSize(.mini).transition(.opacity) } else { Image(systemName: "trash").transition(.opacity) }
+                        if desk.clearing { ProgressView().controlSize(.mini).transition(.opacity) } else { NavigationMark(symbol: "trash", size: 16).transition(.opacity) }
                     }
                     .frame(width: 16)
                     Text(tr("Clear {size}", ["size": sizeWords(chosen)])).monospacedDigit().contentTransition(reduceMotion ? .opacity : .numericText(value: Double(chosen)))
@@ -109,7 +109,7 @@ struct StoragePart: View {
                                      t.watched == 0 ? nil : t.watched == t.count ? tr("Watched") : tr("{n} watched", ["n": t.watched])]), words: 150,
                         press: show ? { turn(!unrolled) } : plays ? nil : go, step: show ? { turn($0 > 0) } : nil, lead: { SmallPoster(url: all.lazy.compactMap(\.poster).first) }) {
                 if show {
-                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkSubtle)
+                    NavigationMark(symbol: "chevron.down", size: 12).foregroundStyle(Theme.inkSubtle)
                         .rotationEffect(.degrees(unrolled ? 180 : 0)).frame(width: 30).accessibilityHidden(true)
                 }
                 SizeText(t.bytes)
@@ -153,7 +153,7 @@ struct StoragePart: View {
                 SettingLine(id: "storage.watched", title: tr("Delete what I've watched"), press: amount.count == 0 ? nil : go, lead: { EmptyView() }) {
                     Button(action: go) {
                         HStack(spacing: 8) {
-                            Image(systemName: "trash")
+                            NavigationMark(symbol: "trash", size: 16)
                             Text(sizeWords(amount.bytes)).monospacedDigit().contentTransition(reduceMotion ? .opacity : .numericText(value: Double(amount.bytes)))
                         }
                     }
@@ -255,7 +255,7 @@ private struct ShadeTick: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 7).fill(shade.opacity(on ? 1 : 0))
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(shade, lineWidth: 2))
-            .overlay { Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white).scaleEffect(on ? 1 : 0.5).opacity(on ? 1 : 0) }
+            .overlay { NavigationMark(symbol: "checkmark", size: 11).foregroundStyle(.white).scaleEffect(on ? 1 : 0.5).opacity(on ? 1 : 0) }
             .frame(width: 21, height: 21)
             .animation(Motion.quick, value: on)
             .accessibilityHidden(true)

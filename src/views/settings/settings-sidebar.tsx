@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { HarborMark } from "@/components/icons/harbor-mark";
-import uploadGlyph from "@/assets/nav-icons/download.svg?raw";
 import { resizeAvatar } from "./account/avatar-utils";
 import { pushAvatarToEcosystem } from "@/lib/account/avatar-sync";
 import { updateNuvioProfile } from "@/lib/nuvio/nuvio-profiles";
@@ -19,7 +18,7 @@ import { useNavSearch } from "./nav";
 import { settingsAnchor, type SectionId } from "./shared";
 
 function Glyph({ name, size }: { name: string; size: number }) {
-  return <SetIcon name={name} size={size} />;
+  return <SetIcon name={name} size={size} navigation />;
 }
 
 type Band = SettingsBand;
@@ -144,11 +143,9 @@ function RailAccount() {
           fallbackAvatar={isNuvio ? null : harborAvatar}
           size="lg"
         />
-        <span
-          aria-hidden
-          className="hset-rail-me-swap"
-          dangerouslySetInnerHTML={{ __html: uploadGlyph }}
-        />
+        <span aria-hidden className="hset-rail-me-swap">
+          <SetIcon name="Upload" size={16} />
+        </span>
       </button>
       <input
         ref={fileRef}

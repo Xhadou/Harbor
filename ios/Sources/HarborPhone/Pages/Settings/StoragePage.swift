@@ -37,7 +37,7 @@ struct StoragePage: View {
                 .beside(tr("Limit for all downloads"), at: Self.name(limit: desk.downloadsLimit)).found("storage", as: "Limit for all downloads")
                 Toggle(tr("Use mobile data"), isOn: Binding { downloads.usesMobileData } set: { downloads.usesMobileData = $0 }).found("storage", as: "Use mobile data")
                 Button { Way.shared.tab = .library; Way.shared.steps[.library] = [Step(what: .place(.downloads))]; Way.shared.settings = nil } label: {
-                    HStack { Line(tr("Downloads")); Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) }
+                    HStack { Line(tr("Downloads")); NavigationMark(symbol: "chevron.forward", size: 20).font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) }
                 }
             }
         }

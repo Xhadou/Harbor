@@ -102,7 +102,7 @@ struct HarborPage: View {
         let name = s.name.isEmpty ? s.app : s.name, when = s.current ? tr("online") : s.seen(now: Date(), language: app.language)
         let about = [[s.app, s.os].filter { !$0.isEmpty }.joined(separator: ", "), when].filter { !$0.isEmpty }.joined(separator: " · ")
         return HStack(spacing: 14) {
-            Image(systemName: s.os.hasPrefix("iOS") ? "iphone" : s.symbol).font(.title3).foregroundStyle(Theme.inkMuted).frame(width: 30).accessibilityHidden(true)
+            NavigationMark(symbol: s.os.hasPrefix("iOS") ? "iphone" : s.symbol, size: 20).font(.title3).foregroundStyle(Theme.inkMuted).frame(width: 30).accessibilityHidden(true)
             Line(name, about)
             if s.current {
                 Button {
@@ -242,7 +242,7 @@ struct StremioSheet: View {
         NavigationStack {
             List {
                 Section {
-                    Button(action: browse) { HStack { Line(tr("Sign in with Stremio")); if browsing != nil { ProgressView() } else { Image(systemName: "arrow.up.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle) } } }.disabled(busy)
+                    Button(action: browse) { HStack { Line(tr("Sign in with Stremio")); if browsing != nil { ProgressView() } else { NavigationMark(symbol: "arrow.up.forward", size: 20).font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle) } } }.disabled(busy)
                 } footer: { Foot(tr("Works with email, Facebook, and Apple accounts.")) }
                 Section {
                     TextField(tr("Email"), text: $email).fieldSide().textContentType(.username).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.next).focused($at, equals: .email).onSubmit { at = .password }

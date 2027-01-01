@@ -79,7 +79,7 @@ struct InstallSheet: View {
                     Text("1  \(tr("Configure on the addon's setup page"))").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink)
                     Text(tr("Click below to open {name}'s setup page in Loaf's built-in browser. Pick your options. When you click Install on their page, Loaf catches the link automatically and updates the addon.", ["name": AddonManager.nameOf(managed)]))
                         .font(Typeface.body).foregroundStyle(Theme.inkMuted).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
-                    Button { desk.sheet = .setup(DirectoryAddon(descriptor: managed), managed: AddonManager.urlOf(managed)) } label: { Label(tr("Open setup page"), systemImage: "slider.horizontal.3") }
+                    Button { desk.sheet = .setup(DirectoryAddon(descriptor: managed), managed: AddonManager.urlOf(managed)) } label: { Label { Text(tr("Open setup page")) } icon: { NavigationMark("advanced", size: 16, fallback: "slider.horizontal.3") } }
                         .buttonStyle(PillButton(on: found == nil, large: true))
                     Text("2  \(tr("Or paste the install link manually"))").font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink).padding(.top, 8)
                 }
@@ -183,7 +183,7 @@ struct InstallDone: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            Image(systemName: "checkmark").font(.system(size: 26, weight: .semibold)).foregroundStyle(Theme.ink).frame(width: 64, height: 64).background(Theme.fill, in: .circle)
+            NavigationMark(symbol: "checkmark", size: 26).foregroundStyle(Theme.ink).frame(width: 64, height: 64).background(Theme.fill, in: .circle)
             Text(update ? tr("Updated") : here ? tr("Installed locally") : tr("Installed")).font(.system(size: 18, weight: .bold)).foregroundStyle(Theme.ink)
             Text("\(name) \(update ? tr("is now using your new configuration.") : tr("is ready. Open Discover or hit Play on a title to use it."))")
                 .font(Typeface.lead).foregroundStyle(Theme.inkMuted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -217,7 +217,7 @@ struct SetupSheet: View {
                 AddonMark(addon: addon.descriptor, size: 30)
                 Text(tr("Setup · {title}", ["title": addon.name])).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
                 Spacer()
-                Button { state = .loading; turn += 1 } label: { Label(tr("Reload"), systemImage: "arrow.clockwise") }.buttonStyle(PillButton())
+                Button { state = .loading; turn += 1 } label: { Label { Text(tr("Reload")) } icon: { NavigationMark("refresh", size: 16, fallback: "arrow.clockwise") } }.buttonStyle(PillButton())
                 if let page { Button { NSWorkspace.shared.open(page) } label: { Label(tr("Open in browser"), systemImage: "arrow.up.forward.square") }.buttonStyle(PillButton()) }
                 Button(tr("Close")) { dismiss() }.buttonStyle(PillButton()).keyboardShortcut(.cancelAction).disabled(phase == .installing)
             }

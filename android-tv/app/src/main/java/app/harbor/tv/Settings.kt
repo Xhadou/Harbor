@@ -17,13 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.PlayCircle
-import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -62,12 +55,12 @@ import kotlinx.coroutines.launch
  */
 
 private fun topicIcon(t: SettingsTopic): ImageVector = when (t) {
-    SettingsTopic.Account -> Icons.Outlined.AccountCircle
-    SettingsTopic.Playback -> Icons.Outlined.PlayCircle
-    SettingsTopic.Languages -> Icons.Outlined.Translate
-    SettingsTopic.Addons -> Icons.Outlined.Extension
-    SettingsTopic.Connections -> Icons.Outlined.Link
-    SettingsTopic.ThisTv -> Icons.Outlined.Tv
+    SettingsTopic.Account -> NavigationIcons.account
+    SettingsTopic.Playback -> NavigationIcons.playback
+    SettingsTopic.Languages -> NavigationIcons.languages
+    SettingsTopic.Addons -> NavigationIcons.addons
+    SettingsTopic.Connections -> NavigationIcons.trackers
+    SettingsTopic.ThisTv -> NavigationIcons.shows
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)

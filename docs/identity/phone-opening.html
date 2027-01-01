@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Loaf · Opening and profiles</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #1b1b1d;
+      color: white;
+      font:
+        16px -apple-system,
+        BlinkMacSystemFont,
+        "Helvetica Neue",
+        sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button {
+      font: inherit;
+      background: none;
+      color: inherit;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 4px;
+    }
+    nav {
+      flex-wrap: wrap;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 0;
+    }
+    nav button {
+      font-size: 14px;
+      color: #bdbdc1;
+      padding: 9px 15px;
+      border-radius: 20px;
+    }
+    nav button[aria-pressed="true"],
+    nav button:hover {
+      background: #ffffff16;
+      color: white;
+    }
+    main {
+      display: flex;
+      justify-content: center;
+      gap: 26px;
+      padding: 8px 20px 32px;
+    }
+    figure {
+      margin: 0;
+      min-width: 0;
+      flex: 0 1 393px;
+    }
+    figcaption {
+      margin: 17px 0;
+      color: #aaaab0;
+      font-size: 13px;
+      letter-spacing: 0.01em;
+      text-align: center;
+    }
+    .screen {
+      container-type: inline-size;
+      isolation: isolate;
+      position: relative;
+      background: #08090b;
+      aspect-ratio: 393/852;
+      overflow: hidden;
+      border-radius: 13% / 6%;
+      box-shadow:
+        0 0 0 1px #ffffff26,
+        0 15px 28px #0002;
+    }
+    .screen:after {
+      z-index: 2;
+      content: "";
+      position: absolute;
+      bottom: 1.1%;
+      width: 34%;
+      height: 0.54%;
+      background: #efefef;
+      opacity: 0.87;
+      border-radius: 8px;
+      left: 33%;
+    }
+    .status {
+      position: absolute;
+      inset: 0 0 auto;
+      display: flex;
+      padding: 5.6cqw 7.7cqw 0 12cqw;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 4.15cqw;
+      line-height: 1;
+      font-weight: 590;
+      letter-spacing: -0.04em;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .status:before {
+      content: "";
+      position: absolute;
+      top: 3.25cqw;
+      left: 34.5%;
+      width: 31%;
+      height: 9.4cqw;
+      background: black;
+      border-radius: 30px;
+    }
+    .status svg {
+      width: 19.8cqw;
+    }
+    .open {
+      background: #121214;
+    }
+    .open button {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      width: 100%;
+    }
+    .open img {
+      width: 42%;
+      transform: translateY(-3%);
+    }
+    .wash:before {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      inset: -22%;
+      background:
+        linear-gradient(#06090c44, #07070988),
+        url(../../public/avatars/harbor_cat_04.webp) center/cover;
+      filter: blur(15cqw) saturate(0.6);
+      opacity: 0.62;
+    }
+    .wash:after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(180deg, #0b10146b, transparent 40%, #09090a12 57%, #060709e0);
+    }
+    h1,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 7.3cqw;
+      letter-spacing: -0.028em;
+      font-weight: 610;
+      line-height: 1.15;
+    }
+    .content {
+      position: absolute;
+      inset: 9% 0 11%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .group {
+      display: grid;
+    }
+    .person {
+      display: flex;
+      align-items: center;
+      gap: 3.5cqw;
+      flex-direction: column;
+      min-width: 0;
+      border-radius: 5cqw;
+      transition:
+        transform 0.18s cubic-bezier(0.25, 0.8, 0.3, 1),
+        opacity 0.18s linear;
+    }
+    .person:active {
+      transform: scale(0.96);
+      opacity: 0.7;
+    }
+    .face {
+      position: relative;
+      width: 25cqw;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #ffffff07;
+    }
+    .face img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+    .face:after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 0.25cqw #ffffff20;
+    }
+    .name {
+      font-size: 4.35cqw;
+      letter-spacing: -0.02em;
+      line-height: 1.24;
+      font-weight: 480;
+    }
+    .lock {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 7.2cqw;
+      height: 7.2cqw;
+      border-radius: 100%;
+      background: #222327ed;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 0 0.5cqw #212124;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+    .lock svg {
+      width: 52%;
+    }
+    .plus {
+      width: 8cqw;
+      stroke-width: 1.45;
+    }
+    .add {
+      color: #c0c0c5;
+    }
+    .arrow {
+      display: none;
+    }
+    .grid h1 {
+      margin-bottom: 12cqw;
+    }
+    .grid .group {
+      grid-template-columns: repeat(2, 30cqw);
+      gap: 10cqw 8cqw;
+    }
+    .grid .face {
+      width: 26cqw;
+    }
+    .grid .add .face {
+      background: #ffffff09;
+    }
+    .grid .add .face:after {
+      box-shadow: inset 0 0 0 0.3cqw #ffffff21;
+    }
+    .grid .add .name {
+      font-weight: 420;
+    }
+    .focus .content {
+      inset: 12% 0 12%;
+    }
+    .focus h1 {
+      font-size: 5.15cqw;
+      letter-spacing: -0.026em;
+      color: #eeeef1;
+      font-weight: 530;
+      margin-bottom: 11cqw;
+    }
+    .focus .group {
+      grid-template-columns: repeat(2, 26cqw);
+      gap: 12cqw 5cqw;
+    }
+    .focus .person:first-child {
+      grid-column: span 2;
+      gap: 4cqw;
+    }
+    .focus .person:first-child .face {
+      width: 34cqw;
+    }
+    .focus .person:first-child .name {
+      font-size: 6.1cqw;
+      font-weight: 590;
+    }
+    .focus .person:not(:first-child) .face {
+      width: 19.8cqw;
+    }
+    .focus .person:not(:first-child) .name {
+      font-size: 4.1cqw;
+    }
+    .focus .add {
+      grid-column: span 2;
+      flex-direction: row;
+      gap: 1.8cqw;
+      justify-content: center;
+      min-height: 11.5cqw;
+    }
+    .focus .add .face {
+      width: 5cqw !important;
+      background: none;
+    }
+    .focus .add .face:after {
+      display: none;
+    }
+    .focus .add .plus {
+      width: 5cqw;
+      stroke-width: 1.9;
+    }
+    .rows {
+      background: #020203;
+    }
+    .rows .wash:before {
+      opacity: 0.12;
+    }
+    .rows .wash:after {
+      background: linear-gradient(180deg, #0006, transparent 38%, #000d);
+    }
+    .rows .content {
+      align-items: stretch;
+      padding: 0 9cqw;
+    }
+    .rows .group {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rows .content {
+      overflow-y: auto;
+      justify-content: safe center;
+      scrollbar-width: none;
+    }
+    .rows .face,
+    .rows .arrow,
+    .rows .lock {
+      flex-shrink: 0;
+    }
+    .rows h1 {
+      margin: 0 0 8cqw;
+      font-size: 7.8cqw;
+    }
+    .rows .person {
+      flex-direction: row;
+      gap: 5cqw;
+      min-height: 23cqw;
+      position: relative;
+    }
+    .rows .person + .person:before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 21cqw;
+      right: 0;
+      height: 1px;
+      background: #ffffff16;
+    }
+    .rows .face {
+      width: 16cqw;
+    }
+    .rows .name {
+      text-align: start;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-size: 4.9cqw;
+    }
+    .rows .arrow {
+      display: block;
+      width: 4.7cqw;
+      margin-left: auto;
+      color: #ffffff60;
+    }
+    .rows .lock {
+      margin-left: auto;
+      position: static;
+      background: none;
+      width: 5.35cqw;
+      height: auto;
+      box-shadow: none;
+      backdrop-filter: none;
+      color: #ffffff80;
+    }
+    .rows .lock svg {
+      width: 100%;
+    }
+    .rows .add .plus {
+      width: 6cqw;
+    }
+    .rows .add .face {
+      background: none;
+    }
+    .rows .add .face:after {
+      inset: 2.6cqw;
+      box-shadow: inset 0 0 0 0.3cqw #ffffff29;
+    }
+    .rows .add .name {
+      font-size: 4.45cqw;
+      font-weight: 420;
+    }
+    .peek {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 5cqw;
+      background: #0a0a0bbf;
+      backdrop-filter: blur(32px);
+      z-index: 1;
+    }
+    .peek button {
+      font-size: 4cqw;
+      min-height: 11cqw;
+      color: #ddd;
+    }
+    .peek img {
+      width: 24cqw;
+      border-radius: 50%;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal .content,
+      .reveal .open img,
+      .peek.reveal {
+        animation: appear 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+      }
+    }
+    @media (min-width: 641px) {
+      figure.reveal {
+        max-width: min(393px, calc((100vh - 136px) * 0.4613));
+      }
+    }
+    @media (max-width: 1150px) {
+      main {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 370px));
+      }
+    }
+    @media (max-width: 640px) {
+      main {
+        display: block;
+        max-width: 411px;
+        margin: auto;
+        padding: 0 12px;
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        background: #1b1b1d;
+        z-index: 4;
+        padding: 12px 0;
+      }
+      nav button {
+        padding: 8px 9px;
+        font-size: 13px;
+      }
+      figcaption {
+        padding-bottom: 16px;
+      }
+    }
+  </style>
+  <nav aria-label="Preview">
+    <button data-view="all" aria-pressed="true">Compare</button
+    ><button data-view="grid">Grid</button><button data-view="focus">Spotlight</button
+    ><button data-view="rows">List</button>
+  </nav>
+  <main></main>
+  <script src="phone-opening.js"></script>
+</html>

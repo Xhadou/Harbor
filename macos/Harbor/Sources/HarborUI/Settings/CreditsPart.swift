@@ -127,7 +127,7 @@ private struct WebLine<Lead: View>: View {
 
     var body: some View {
         SettingLine(id: "web.\(id)", title: title, desc: desc, press: { if let url = URL(string: page) { NSWorkspace.shared.open(url) } }) { lead } control: {
-            Image(systemName: "arrow.up.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.inkSubtle).flipsForRightToLeftLayoutDirection(true)
+            NavigationMark(symbol: "arrow.up.right", size: 12).foregroundStyle(Theme.inkSubtle).flipsForRightToLeftLayoutDirection(true)
         }
     }
 }

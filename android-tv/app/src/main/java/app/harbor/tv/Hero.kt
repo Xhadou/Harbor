@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -162,7 +161,7 @@ fun HeroCarousel(
             ) {
                 PillButton(if (resumes(meta)) "Resume" else "Play", Icons.Filled.PlayArrow, primary = true, playFocus.focusRequester(play).onFocusChanged { if (it.isFocused) onFocus() }) { onPlay(meta) }
                 PillButton(
-                    "More info", Icons.Outlined.Info, primary = false,
+                    "More info", NavigationIcons.about, primary = false,
                     Modifier.onFocusChanged { if (it.isFocused) onFocus() }.onPreviewKeyEvent {
                         // On the press, not the release: the release of the Right that moved focus
                         // here from Play arrives here too, and must not also turn the slide.

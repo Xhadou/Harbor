@@ -21,7 +21,7 @@ struct AddonInstallButton: View {
         let own = desk.own(addon.manifestId) != nil, busy = desk.busy.contains(addon.id)
         ZStack(alignment: .trailing) {
             if own {
-                Label(tr("Installed"), systemImage: "checkmark").font(.system(size: 12.5, weight: .medium)).foregroundStyle(Theme.inkMuted)
+                Label { Text(tr("Installed")) } icon: { NavigationMark("check", size: 16, fallback: "checkmark") }.font(.system(size: 12.5, weight: .medium)).foregroundStyle(Theme.inkMuted)
                     .padding(.horizontal, 6).frame(height: large ? 36 : 30).transition(.opacity)
             } else {
                 Button { desk.install(addon) } label: { Text(busy ? tr("Installing") : tr("Install")) }

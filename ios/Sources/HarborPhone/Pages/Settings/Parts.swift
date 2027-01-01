@@ -52,7 +52,7 @@ struct WebRow: View {
 
     var body: some View {
         Button { if let u = URL(string: page) { System.open(u) } } label: {
-            HStack { Line(title, text); Image(systemName: "arrow.up.forward").font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) }
+            HStack { Line(title, text); NavigationMark(symbol: "arrow.up.forward", size: 20).font(.footnote.weight(.semibold)).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true) }
         }
         .accessibilityAddTraits(.isLink)
     }

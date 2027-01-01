@@ -8,24 +8,24 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -43,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -63,10 +62,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
@@ -82,7 +78,6 @@ import app.harbor.phone.look.Theme
 import app.harbor.phone.look.Type
 import app.harbor.phone.look.Working
 import app.harbor.phone.look.bigText
-import app.harbor.phone.look.bold
 import app.harbor.phone.look.here
 import app.harbor.phone.look.medium
 import app.harbor.phone.look.press
@@ -94,14 +89,14 @@ import app.harbor.tv.TvProfile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/** Who stands large in front: the one on last; without one, whoever the account belongs to. */
+/** Which profile comes first: the one on last; without one, whoever the account belongs to. */
 fun inFront(all: List<TvProfile>, last: String?): TvProfile? = all.firstOrNull { it.syncId == last } ?: all.firstOrNull { it.isPrimary } ?: all.firstOrNull()
 
 /** The preference the model keeps the last profile under. */
 private const val LAST = "lastProfile"
 
 /**
- * Who is watching: at every start, except with one profile without a PIN. The one on last stands in front, in the
+ * Who is watching: at every start, except with one profile without a PIN. The one on last comes first, in the
  * colours of its own picture; Home grows out of the face that is pressed, and goes back into it. A PIN is asked for on
  * the same page: its face goes to the top, and the keys come up under it.
  *
@@ -178,7 +173,12 @@ fun WhoPage(app: AppModel, asks: Boolean, open: () -> Float) {
                 drawRoundRect(Color.Black, hole.topLeft, hole.size, CornerRadius(from.width / 2 * (1 - far)), blendMode = BlendMode.DstOut)
             },
         ) {
-            if (shown != null) FaceWash(shown)
+            if (shown != null) {
+                Box(Modifier.fillMaxSize().drawWithContent {
+                    drawContent()
+                    drawRect(Color.Black, alpha = 0.8f * (1f - there.value).coerceIn(0f, 1f))
+                }) { FaceWash(shown) }
+            }
             val spec = Motion.quick.here<Float>()
             AnimatedContent(app.profiles.isEmpty(), Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "roster") { none ->
                 if (none) Roster(app)
@@ -226,77 +226,57 @@ private fun Faces(app: AppModel, first: TvProfile?, picked: String?, on: Boolean
     val words by animateFloatAsState(if (picked == null) 1f else 0f, quick, label = "words")
     val others = app.profiles.filter { it.syncId != first?.syncId }
 
-    @Composable
-    fun question(modifier: Modifier = Modifier) = Text(tr("Who's watching?"), modifier.graphicsLayer { alpha = words }.semantics { heading() }, Theme.inkMuted, style = Type.headline)
+    val canAdd = app.accountEdits.allows(Capability.AddProfiles) && app.heldBy() == null
 
     @Composable
-    fun name(p: TvProfile, style: TextStyle, lines: Int, modifier: Modifier = Modifier) = Row(modifier.graphicsLayer { alpha = words }, Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
-        Text(p.name, Modifier.weight(1f, fill = false), style = style, maxLines = lines, overflow = TextOverflow.Ellipsis, textAlign = if (bigText) TextAlign.Start else TextAlign.Center)
-        if (app.pins.has(p.syncId)) Symbol("lock.fill", size = if (lines > 1) 16.dp else 12.dp, tint = Theme.inkMuted)
-    }
-
-    @Composable
-    fun picture(p: TvProfile, size: Dp) = Box(
-        Modifier.onGloballyPositioned { spots[p.syncId] = it.boundsInRoot() }
-            // The one over the keys is this one, on its way.
-            .graphicsLayer { alpha = if (flies == p.syncId) 0f else 1f },
-    ) { Face(p, Modifier.shadow(size / 10, CircleShape), size) }
-
-    @Composable
-    fun face(p: TvProfile, modifier: Modifier = Modifier, cell: @Composable () -> Unit) {
-        val stays = picked == null || picked == p.syncId
-        val seen by animateFloatAsState(if (stays) 1f else 0f, quick, label = "face")
-        val lock = app.pins.has(p.syncId)
-        Box(modifier.press(on, to = 1.05f) { pick(p) }.graphicsLayer { alpha = seen }.semantics(mergeDescendants = true) { contentDescription = p.name; if (lock) stateDescription = tr("PIN") }) { cell() }
-    }
-
-    @Composable
-    fun large(p: TvProfile, modifier: Modifier = Modifier) = face(p, modifier) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) { picture(p, 150.dp); name(p, Type.title.bold, 2, Modifier.padding(horizontal = 28.dp)) }
-    }
-
-    // Centred while they fit, scrolled sideways once they don't.
-    @Composable
-    fun row(modifier: Modifier = Modifier) = BoxWithConstraints(modifier.fillMaxWidth()) {
-        Row(Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth).padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            for (p in others) key(p.syncId) {
-                face(p, Modifier.width(104.dp)) { Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) { picture(p, 84.dp); name(p, Type.subheadline.medium, 1) } }
-            }
-        }
-    }
-
-    // Its room is there without it too: the faces don't stand elsewhere for that.
-    @Composable
-    fun adding(modifier: Modifier = Modifier) = Box(modifier.heightIn(min = 48.dp), Alignment.Center) {
-        if (app.accountEdits.allows(Capability.AddProfiles) && app.heldBy() == null) QuietWords(tr("Add profile"), Modifier.graphicsLayer { alpha = words }, "plus", on, add)
+    fun separator() {
+        Box(Modifier.padding(start = 82.dp).fillMaxWidth().height(with(LocalDensity.current) { 1.toDp() })
+            .graphicsLayer { alpha = words }.background(Theme.ink.copy(alpha = 0.09f)))
     }
 
     BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.ime))) {
-        val low = maxHeight < 620.dp
-        when {
-            // The largest words go beside the faces, one under the other.
-            bigText -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp), Arrangement.spacedBy(20.dp)) {
-                question(Modifier.padding(vertical = 12.dp))
+        val inset = minOf(35.dp, maxWidth * 0.09f)
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
+                .padding(horizontal = inset, vertical = 28.dp),
+            verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Column(Modifier.widthIn(max = 440.dp).fillMaxWidth()) {
+                Text(tr("Who's watching?"), Modifier.padding(bottom = 30.dp).graphicsLayer { alpha = words }.semantics { heading() },
+                    Theme.ink, style = Type.title.semibold)
                 for (p in listOfNotNull(first) + others) key(p.syncId) {
-                    face(p, Modifier.fillMaxWidth()) { Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) { picture(p, 76.dp); name(p, Type.title3.semibold, 3) } }
+                    val locked = app.pins.has(p.syncId)
+                    val seen by animateFloatAsState(if (picked == null || picked == p.syncId) 1f else 0f, quick, label = "face")
+                    if (p.syncId != first?.syncId) separator()
+                    Row(
+                        Modifier.fillMaxWidth().press(on, to = 1.02f) { pick(p) }.graphicsLayer { alpha = seen }
+                            .semantics(mergeDescendants = true) { contentDescription = p.name; if (locked) stateDescription = tr("PIN") }
+                            .padding(vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Face(p, Modifier.onGloballyPositioned { spots[p.syncId] = it.boundsInRoot() }
+                            .graphicsLayer { alpha = if (flies == p.syncId) 0f else 1f }, 62.dp)
+                        Text(p.name, Modifier.weight(1f).padding(start = 20.dp, end = 10.dp).graphicsLayer { alpha = words },
+                            Theme.ink, style = Type.title3.medium, maxLines = if (bigText) 3 else 2, overflow = TextOverflow.Ellipsis)
+                        Symbol(if (locked) "lock" else "chevron.forward", Modifier.graphicsLayer { alpha = words },
+                            size = 20.dp, tint = Theme.ink.copy(alpha = if (locked) 0.52f else 0.38f))
+                    }
                 }
-                adding()
-            }
-            maxWidth > maxHeight -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                question(Modifier.padding(top = 16.dp))
-                Row(Modifier.weight(1f).fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                    if (first != null) Box(Modifier.weight(1f), Alignment.Center) { large(first) }
-                    if (others.isNotEmpty()) row(Modifier.weight(1f))
+                if (canAdd) {
+                    separator()
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 90.dp).graphicsLayer { alpha = words }.press(on, to = 1.02f) { add() },
+                        horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val tint = Theme.ink.copy(alpha = 0.7f)
+                        Box(Modifier.size(62.dp), Alignment.Center) {
+                            Box(Modifier.size(42.dp).border(1.dp, Theme.ink.copy(alpha = 0.18f), CircleShape), Alignment.Center) {
+                                Symbol("plus", size = 24.dp, tint = tint)
+                            }
+                        }
+                        Text(tr("Add profile"), color = tint, style = Type.body)
+                    }
                 }
-                adding()
-            }
-            else -> Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                question(Modifier.padding(top = if (low) 16.dp else 28.dp))
-                Spacer(Modifier.weight(1f))
-                if (first != null) large(first)
-                if (others.isNotEmpty()) row(Modifier.padding(top = if (low) 32.dp else 56.dp))
-                Spacer(Modifier.weight(1f))
-                adding(Modifier.padding(bottom = 8.dp))
             }
         }
     }

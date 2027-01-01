@@ -403,7 +403,7 @@ struct GrowFromButton: ViewModifier, Animatable {
             .scaleEffect(max(width / max(full.width, 1), 0.01), anchor: .topLeading)
             .background(pane.fill(p < 1 ? Theme.elevated.mix(with: Theme.canvas, by: min(1, p * 1.6)) : Theme.canvas))
             .overlay(alignment: .topLeading) {
-                Image(systemName: sign).font(.system(size: 15)).foregroundStyle(Theme.ink)
+                NavigationMark(sign == "gearshape" ? "general" : "lock", fallback: sign).font(.system(size: 15)).foregroundStyle(Theme.ink)
                     .frame(width: start.width, height: start.height)
                     .offset(x: (width - start.width) / 2, y: (height - start.height) / 2)
                     .opacity(max(0, 1 - p * 5)).allowsHitTesting(false)

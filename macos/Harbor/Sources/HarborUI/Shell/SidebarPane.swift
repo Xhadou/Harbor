@@ -35,7 +35,7 @@ private struct SidebarBody: View {
                 Spacer(minLength: 0)
                 // Settings has its pages here, and keeps it.
                 Button { Chrome.shared.toggle() } label: {
-                    Image(systemName: "sidebar.leading").font(.system(size: 15, weight: .medium)).foregroundStyle(Theme.inkMuted)
+                    NavigationMark("sidebar", size: 19, fallback: "sidebar.leading").flipsForRightToLeftLayoutDirection(true).foregroundStyle(Theme.inkMuted)
                         .frame(width: 30, height: 30).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).help(tr("Toggle sidebar")).accessibilityLabel(tr("Toggle sidebar"))
@@ -87,7 +87,7 @@ struct Sidebar: View {
                             // Said here: left to the list, a place once chosen stays bold.
                             Text(e.title).fontWeight(model.place == e.place ? .semibold : .regular)
                         } icon: {
-                            PlaceIcon(place: e.place).foregroundStyle(Color(.sRGB, red: 86 / 255, green: 107 / 255, blue: 118 / 255))
+                            PlaceIcon(place: e.place).foregroundStyle(model.place == e.place ? Theme.ink : Theme.inkMuted)
                         }
                         .badge(e.place == .downloads ? model.extras.downloads.activeCount : e.place == .calendar ? model.extras.reminders.unseen.count : 0)
                         .quietSelection()
@@ -115,7 +115,7 @@ private struct SidebarFoot: View {
             if model.active?.kid != true {
                 NoticeBell(desk: model.extras.notices)
                 Button(action: model.toggleSettings) {
-                    Image(systemName: model.settingsSign).contentTransition(.symbolEffect(.replace)).font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
+                    NavigationMark(model.settingsSign == "gearshape" ? "general" : "lock", size: 18, fallback: model.settingsSign).font(.system(size: 15)).foregroundStyle(Theme.inkMuted)
                         .frame(width: 28, height: 28).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

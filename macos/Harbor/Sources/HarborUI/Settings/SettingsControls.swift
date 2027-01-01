@@ -341,7 +341,7 @@ struct SettingIcon: View {
     var body: some View {
         let hovered = over || lit
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 13, weight: .medium))
+            NavigationMark(symbol: symbol, size: 16)
                 .foregroundStyle(danger && hovered ? Theme.danger : hovered ? Theme.ink : Theme.inkMuted)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(Theme.raised.opacity(hovered ? 1 : 0)))

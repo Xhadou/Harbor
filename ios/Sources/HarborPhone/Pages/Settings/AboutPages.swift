@@ -55,7 +55,7 @@ struct LicencePage: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
                 if let u = URL(string: part.page) {
-                    Button { System.open(u) } label: { Label(name == Self.all ? tr("Source code for this version") : tr("Source code"), systemImage: "arrow.up.forward").font(.body.weight(.medium)).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityAddTraits(.isLink)
+                    Button { System.open(u) } label: { Label { Text(name == Self.all ? tr("Source code for this version") : tr("Source code")) } icon: { NavigationMark("external", size: 21, fallback: "arrow.up.forward") }.font(.body.weight(.medium)).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityAddTraits(.isLink)
                 }
                 ForEach(Array(words.enumerated()), id: \.offset) { Text(verbatim: $1).font(.footnote).foregroundStyle(Theme.inkMuted).frame(maxWidth: .infinity, alignment: .leading) }
                     .environment(\.layoutDirection, .leftToRight)
@@ -101,7 +101,7 @@ struct AdultPage: View {
             ForEach(Array(questions.enumerated()), id: \.element.words) { i, q in
                 Section {
                     ForEach(Array(q.options.enumerated()), id: \.offset) { n, o in
-                        Button { picks[i] = n; wrong = false } label: { HStack { Line(tr(o)); Image(systemName: "checkmark").font(.body.weight(.semibold)).opacity(picks[i] == n ? 1 : 0).accessibilityHidden(true) } }.accessibilityAddTraits(picks[i] == n ? .isSelected : [])
+                        Button { picks[i] = n; wrong = false } label: { HStack { Line(tr(o)); NavigationMark(symbol: "checkmark", size: 20).font(.body.weight(.semibold)).opacity(picks[i] == n ? 1 : 0).accessibilityHidden(true) } }.accessibilityAddTraits(picks[i] == n ? .isSelected : [])
                     }
                 } header: { Text(tr(q.words)) }
             }

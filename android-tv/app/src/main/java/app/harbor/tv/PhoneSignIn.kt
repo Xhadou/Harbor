@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,7 +81,7 @@ internal fun CodeTile(state: CodeState, modifier: Modifier = Modifier, size: Dp 
     when (s) {
         is CodeState.Shown -> QrCode(s.url, Modifier.size(size), 24.dp)
         CodeState.Asking -> Box(blank, contentAlignment = Alignment.Center) { Wheel(true, H.dim, 30.dp) }
-        is CodeState.Working -> Box(blank, contentAlignment = Alignment.Center) { Image(Icons.Outlined.Check, null, Modifier.size(size * 0.3f), colorFilter = ColorFilter.tint(H.text)) }
+        is CodeState.Working -> Box(blank, contentAlignment = Alignment.Center) { Image(NavigationIcons.check, null, Modifier.size(size * 0.3f), colorFilter = ColorFilter.tint(H.text)) }
     }
 }
 

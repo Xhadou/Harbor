@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, LogIn } from "lucide-react";
+import { Check, LogIn } from "@/views/settings/icons";
 import { useT } from "@/lib/i18n";
 import { useAuth, readPrimaryStremioSession } from "@/lib/auth";
 import { useSettings } from "@/lib/settings";

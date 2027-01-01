@@ -1,4 +1,6 @@
 import type { CSSProperties } from "react";
+import bigPicture from "@/assets/nav-icons/bigPicture.svg?raw";
+import sidebar from "@/assets/nav-icons/sidebar.svg?raw";
 import addons from "@/assets/nav-icons/addons.svg?raw";
 import anime from "@/assets/nav-icons/anime.svg?raw";
 import calendar from "@/assets/nav-icons/calendar.svg?raw";
@@ -8,6 +10,8 @@ import download from "@/assets/nav-icons/download.svg?raw";
 import explore from "@/assets/nav-icons/explore.svg?raw";
 import guide from "@/assets/nav-icons/guide.svg?raw";
 import home from "@/assets/nav-icons/home.svg?raw";
+import kids from "@/assets/nav-icons/kids.svg?raw";
+import plugins from "@/assets/nav-icons/plugins.svg?raw";
 import library from "@/assets/nav-icons/library.svg?raw";
 import livetv from "@/assets/nav-icons/livetv.svg?raw";
 import movies from "@/assets/nav-icons/movies.svg?raw";
@@ -17,38 +21,28 @@ import settings from "@/assets/nav-icons/settings.svg?raw";
 import sports from "@/assets/nav-icons/sports.svg?raw";
 import tv from "@/assets/nav-icons/tv.svg?raw";
 
-// Same treatment as the player UI icons in ui-icon.tsx: these ship as solid #fff
-// glyphs at 512 on a transparent canvas, so strip the prolog and swap the
-// hardcoded white for currentColor to tint like the icons they replace (accent,
-// muted, hover). The id="a" every export carries is stripped too, so twelve of
-// them inlined on one page do not collide. Size comes from the wrapper span; the
-// svg's own 512 width/height are overridden by [&>svg]:h-full/w-full.
-function prep(raw: string): string {
-  return raw
-    .replace(/<\?xml[^>]*\?>/i, "")
-    .replace(/<!DOCTYPE[^>]*>/i, "")
-    .replace(/\sid="[^"]*"/i, "")
-    .replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, '$1="currentColor"');
-}
-
 const GLYPHS = {
-  addons: prep(addons),
-  anime: prep(anime),
-  calendar: prep(calendar),
-  catalogs: prep(catalogs),
-  collections: prep(collections),
-  download: prep(download),
-  explore: prep(explore),
-  guide: prep(guide),
-  home: prep(home),
-  library: prep(library),
-  livetv: prep(livetv),
-  movies: prep(movies),
-  playlist: prep(playlist),
-  search: prep(search),
-  settings: prep(settings),
-  sports: prep(sports),
-  tv: prep(tv),
+  bigPicture,
+  sidebar,
+  addons,
+  anime,
+  calendar,
+  catalogs,
+  collections,
+  download,
+  explore,
+  guide,
+  home,
+  kids,
+  plugins,
+  library,
+  livetv,
+  movies,
+  playlist,
+  search,
+  settings,
+  sports,
+  tv,
 } as const;
 
 export type NavGlyphName = keyof typeof GLYPHS;

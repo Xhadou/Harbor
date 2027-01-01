@@ -43,9 +43,9 @@ struct AddonsPage: View {
                 } header: { Text(tr("Installed addons")) } footer: { if let p = app.active, let id = p.shareWith, let main = app.profiles.first(where: { $0.syncId == id }) { Foot(tr("Using {name}'s addons.", ["name": main.name])) } }
             }
             Section {
-                Button { desk.sheet = .install("") } label: { Label(tr("Add from URL"), systemImage: "plus").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
-                NavigationLink(value: Stop.directory) { Label(tr("Browse addons"), systemImage: "square.grid.2x2") }
-                if (app.center.shelf?.count ?? 0) > 1 { NavigationLink(value: Stop.addonOrder) { Label(tr("Reorder"), systemImage: "arrow.up.arrow.down") } }
+                Button { desk.sheet = .install("") } label: { Label { Text(tr("Add from URL")) } icon: { NavigationMark("link", size: 21, fallback: "plus") }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
+                NavigationLink(value: Stop.directory) { Label { Text(tr("Browse addons")) } icon: { NavigationMark("catalogs", size: 22, fallback: "square.grid.2x2") } }
+                if (app.center.shelf?.count ?? 0) > 1 { NavigationLink(value: Stop.addonOrder) { Label { Text(tr("Reorder")) } icon: { NavigationMark("sort", size: 21, fallback: "arrow.up.arrow.down") } } }
             } footer: { if app.center.shelf != nil, all.isEmpty, !unread { Foot(tr("No addons installed yet")) } }
         }
         .settingsList().navigationTitle(tr("Addons")).animation(Motion.quick, value: all)
@@ -210,7 +210,7 @@ struct DirectoryPage: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Picker(tr("Category"), selection: $desk.category) { Text(tr("All")).tag(String?.none); ForEach(desk.categories, id: \.slug) { Text(tr($0.name)).tag(String?.some($0.slug)) } }.pickerStyle(.inline)
-                } label: { Image(systemName: "line.3.horizontal.decrease") }.accessibilityLabel(tr("Category"))
+                } label: { NavigationMark(symbol: "line.3.horizontal.decrease", size: 20) }.accessibilityLabel(tr("Category"))
             }
         }
         .onChange(of: desk.category) { desk.restart() }
@@ -339,7 +339,7 @@ struct SetupSheet: View {
             .navigationTitle(addon.name).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() }.disabled(busy) }
-                if let page { ToolbarItem(placement: .topBarTrailing) { Button { System.open(page) } label: { Image(systemName: "safari") }.accessibilityLabel(tr("Open in browser")) } }
+                if let page { ToolbarItem(placement: .topBarTrailing) { Button { System.open(page) } label: { NavigationMark(symbol: "safari", size: 20) }.accessibilityLabel(tr("Open in browser")) } }
             }
         }
         .interactiveDismissDisabled(busy)
