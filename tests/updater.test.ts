@@ -863,6 +863,25 @@ test("GitHub discovery skips releases without usable assets", async () => {
   assert.equal(await github.discoverGithubUpdate("1.0.0", "darwin-aarch64", "stable"), null);
 });
 
+test("releases count under the project's old and new name, and under no other", () => {
+  const { releaseIsComplete } = harness().githubUpdate;
+  const from = (address: string, name: string) =>
+    releaseIsComplete({ assets: [{ name, browser_download_url: `${address}/v1.0.2/${name}` }] });
+  // After the rename GitHub answers the old address too, but names only the new one in its answer.
+  for (const project of ["Harbor", "Loaf"]) {
+    const downloads = `https://github.com/Xhadou/${project}/releases/download`;
+    assert.ok(from(downloads, "harbor-v1.0.2-windows-x64.exe"), project);
+    assert.ok(from(downloads, "loaf-v1.0.2-windows-x64.exe"), project);
+    assert.ok(!from(downloads, "other-v1.0.2-windows-x64.exe"), project);
+  }
+  for (const elsewhere of [
+    "https://github.com/Xhadou/Loafer/releases/download",
+    "https://github.com/someone/Loaf/releases/download",
+    "https://example.test/https://github.com/Xhadou/Loaf/releases/download",
+  ])
+    assert.ok(!from(elsewhere, "loaf-v1.0.2-windows-x64.exe"), elsewhere);
+});
+
 test("channel-prefixed macOS artifacts keep architecture detection", () => {
   const { githubUpdate } = harness();
   const base = "https://github.com/Xhadou/Harbor/releases/download/v1.2.3-beta/";

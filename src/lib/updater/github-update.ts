@@ -9,6 +9,8 @@ import type { UpdateChannel } from "./channel";
 
 const API = "https://api.github.com/repos/Xhadou/Harbor/releases";
 const RELEASES = "https://github.com/Xhadou/Harbor/releases";
+// Once the project is renamed, GitHub gives the new name in every answer, whichever was asked for.
+const DOWNLOADS = /^https:\/\/github\.com\/Xhadou\/(?:Harbor|Loaf)\/releases\/download\//;
 
 export function compareReleaseVersions(a: string, b: string): number {
   const left = a
@@ -58,8 +60,8 @@ function usableAssets(raw: GithubRelease): Asset[] {
     (asset) =>
       typeof asset.name === "string" &&
       typeof asset.browser_download_url === "string" &&
-      asset.browser_download_url.startsWith(`${RELEASES}/download/`) &&
-      /^harbor[-_]/i.test(asset.name) &&
+      DOWNLOADS.test(asset.browser_download_url) &&
+      /^(?:harbor|loaf)[-_]/i.test(asset.name) &&
       !/legacy|uninstall/i.test(asset.name),
   );
 }
