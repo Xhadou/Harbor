@@ -210,8 +210,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     val stack = mutableStateListOf<Screen>(if (harbor.signedIn && !harbor.ended) Screen.Who else Screen.HarborLogin)
     val screen: Screen get() = stack.last()
 
-    /** Posters for the opening's wall, from the last Home that loaded, so it never waits on the network. */
-    val introPosters: List<String> = prefs.getString("introPosters", null)?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
     var introShowing by mutableStateOf(host.hasIntro)
     var introSkipped by mutableStateOf(false)
     var introArrived by mutableStateOf(false)
@@ -705,7 +703,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     }
 
     init {
-        poolForAnyone()
         if (screen == Screen.HarborLogin) host.publishContinue(emptyList())
         if (harbor.signedIn) refreshRoster()
         checkForUpdate()
@@ -725,12 +722,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
                 }
             }
         }
-    }
-
-    /** Cinemeta's top lists need no sign-in, so the opening has posters for next launch either way. */
-    private fun poolForAnyone() = viewModelScope.launch {
-        runCatching { withContext(Dispatchers.Default) { Stremio.titles("movie", "top") } }
-            .onSuccess(::saveIntroPool)
     }
 
     /** The TV's own home screen shows nothing of an account that isn't signed in. */
@@ -928,7 +919,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         authKey = null
         activeKey = null
         clearPlayNext()
-        poolForAnyone()
         profiles = emptyList()
         active = null
         error = null
@@ -1445,11 +1435,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         if (listening) runCatching { getApplication<Application>().unregisterReceiver(installStatus) }
     }
 
-    private fun saveIntroPool(metas: List<Meta>) {
-        val pool = metas.mapNotNull { it.poster }.distinct().take(35)
-        if (pool.size >= 14) prefs.edit().putString("introPosters", pool.joinToString("\n")).apply()
-    }
-
     /** Something Home shows couldn't be read, and is asked for again at the next look ([lookAgain]). */
     var homeShort by mutableStateOf(false)
         private set
@@ -1539,7 +1524,6 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             // Two loads can overlap (right after a sign-in): one such row, never two of a name.
             val because = becauseYouWatched(shelfFor(active), rows.firstOrNull { it.title.startsWith(BECAUSE) })
             if (libraryOwner() == of) rows = listOfNotNull(because) + rows.filterNot { it.title.startsWith(BECAUSE) }
-            saveIntroPool(popular.first.orEmpty() + popular.second.orEmpty())
         }
     }
 

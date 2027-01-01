@@ -620,7 +620,7 @@ fun PlayerScreen(model: AppModel, p: Screen.Play) {
         val art = remember(current?.id) { listOfNotNull(current?.thumbnail, model.metaFor(p.id)?.background, backdropOf(p.id), Stage.image?.takeUnless { it.startsWith(AMBIENT) }).distinct() }
         var opening by remember { mutableStateOf(!clock.started) }
         FilmCover(
-            waits = !clock.started, art = art, load = { farPicture(context, it) }, moves = CoverMoves(rate = if (fx.introWall) 60 else 30),
+            waits = !clock.started, art = art, load = { farPicture(context, it) }, moves = CoverMoves(rate = fx.coverFrameRate),
             stuck = clock.failed, widest = 460.dp,
             // The controls stay their full time from when they are seen.
             there = { opening = it; if (!it) lastKey[0] = System.currentTimeMillis() },

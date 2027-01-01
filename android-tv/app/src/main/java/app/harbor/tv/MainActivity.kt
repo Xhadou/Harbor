@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
                 }
                 MorphFlight()
                 CardMenuPanel(model)
-                if (model.introShowing) Intro(model.introPosters, model.introSkipped, onArrived = { model.introArrived = true }) { model.introShowing = false }
+                if (model.introShowing) Intro(model.introSkipped, onArrived = { model.introArrived = true }) { model.introShowing = false }
             }
         }
     }

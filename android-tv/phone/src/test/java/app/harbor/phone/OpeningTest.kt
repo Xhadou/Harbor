@@ -1,7 +1,7 @@
 package app.harbor.phone
 
-import app.harbor.phone.look.LoafWord
-import app.harbor.phone.pages.start.StartOpening
+import app.loaf.cat.LoafWord
+import app.loaf.cat.OpeningFade
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonArray
@@ -35,9 +35,11 @@ class OpeningTest {
         assertEquals(2, LoafWord.pose(LoafWord.STANDS).grown.size)
     }
 
-    @Test fun `the word is nearly gone before the page shows`() {
-        assertEquals(1f, StartOpening.word(0f)); assertEquals(1f, StartOpening.cover(0f))
-        assertTrue(StartOpening.word(0.2f) < 0.1f); assertEquals(1f, StartOpening.cover(0.2f))
-        assertEquals(0f, StartOpening.cover(StartOpening.GONE))
+    @Test fun `the page emerges while the word recedes`() {
+        assertEquals(1f, OpeningFade.word(0f)); assertEquals(1f, OpeningFade.cover(0f))
+        assertTrue(OpeningFade.word(0.2f) in 0.2f..0.4f)
+        assertTrue(OpeningFade.cover(0.2f) in 0.8f..0.95f)
+        assertEquals(0f, OpeningFade.word(0.32f))
+        assertEquals(0f, OpeningFade.cover(OpeningFade.GONE))
     }
 }

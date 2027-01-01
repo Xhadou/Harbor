@@ -21,8 +21,8 @@ write(
   `// ${note}\n\nextension LoafWord {\n    static let written = """\n${lines.map((l) => `    ${l}`).join("\n")}\n    """\n}\n`,
 );
 write(
-  "android-tv/phone/src/main/java/app/harbor/phone/look/LoafWordShapes.kt",
-  `package app.harbor.phone.look\n\n// ${note}\n\ninternal const val LOAF_WORD = """\n${lines.join("\n")}\n"""\n`,
+  "android-tv/loaf/src/main/java/app/loaf/cat/LoafWordShapes.kt",
+  `package app.loaf.cat\n\n// ${note}\n\ninternal const val LOAF_WORD = """\n${lines.join("\n")}\n"""\n`,
 );
 
 const round = (v) => Number(v.toFixed(2));

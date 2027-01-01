@@ -176,7 +176,7 @@ fun WhoPage(app: AppModel, asks: Boolean, open: () -> Float) {
             if (shown != null) {
                 Box(Modifier.fillMaxSize().drawWithContent {
                     drawContent()
-                    drawRect(Color.Black, alpha = 0.8f * (1f - there.value).coerceIn(0f, 1f))
+                    drawRect(Color.Black, alpha = 0.8f)
                 }) { FaceWash(shown) }
             }
             val spec = Motion.quick.here<Float>()
