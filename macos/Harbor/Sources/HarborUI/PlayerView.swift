@@ -204,6 +204,8 @@ struct UpNextCard: View {
     let video: Video?
     let leftMs: Int
     let countdownMs: Int?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var animatedFill: CGFloat?
     /// What the profile hides of an episode it hasn't seen: the name goes, as a frosted one would still be read.
     var mask = AppModel.Mask()
     let play: () -> Void
@@ -245,9 +247,16 @@ struct UpNextCard: View {
         .fixedSize(horizontal: false, vertical: true)
         .overlay(alignment: .bottom) {
             if let total = countdownMs, total > 0 {
+                let fill = min(1, max(0, 1 - CGFloat(leftMs) / CGFloat(total)))
                 GeometryReader { g in
                     Capsule().fill(.white.opacity(0.85))
-                        .frame(width: g.size.width * CGFloat(1 - Double(leftMs) / Double(total)), height: 3.5)
+                        .frame(width: g.size.width * (animatedFill ?? fill), height: 3.5)
+                }
+                .onChange(of: leftMs, initial: true) { previous, current in
+                    // Bridge the player's quarter-second samples. Snap on seeks and resets.
+                    let step = previous - current
+                    let smooth = !reduceMotion && step > 0 && step <= 1000
+                    withAnimation(smooth ? .linear(duration: 0.25) : nil) { animatedFill = fill }
                 }
                 .frame(height: 3.5)
                 .padding(.horizontal, 14)

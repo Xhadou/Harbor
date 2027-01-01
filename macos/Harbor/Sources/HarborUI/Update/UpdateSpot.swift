@@ -84,7 +84,7 @@ private struct UpdatePill: View {
                     Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.inkMuted)
                         .frame(width: 28, height: 28).contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(UpdateControl(.icon))
                 .accessibilityLabel(tr("common.close"))
             }
         }
@@ -192,7 +192,7 @@ struct UpdateCard: View {
                     Image(systemName: busy ? "chevron.down" : "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
                         .frame(width: 32, height: 32).contentShape(Circle())
                 }
-                .buttonStyle(.plain).padding(8)
+                .buttonStyle(UpdateControl(.icon)).padding(10)
                 .accessibilityLabel(tr(busy ? "chrome.minimize" : "common.close"))
             }
         }
@@ -284,37 +284,88 @@ struct UpdateCard: View {
 
     @ViewBuilder private var actions: some View {
         if done != nil {
-            row { main(tr("Done")) { updater.dismissFinished() } }
+            row { main(tr("Done"), "checkmark") { updater.dismissFinished() } }
         } else {
             switch updater.phase {
             case .available:
                 row {
                     quiet(tr("update.later")) { updater.later() }
-                    main(updater.release?.archive == nil ? tr("Download from GitHub") : tr("update.download")) { updater.fetch() }
+                    main(updater.release?.archive == nil ? tr("Download from GitHub") : tr("update.download"), "arrow.down.to.line") { updater.fetch() }
                 }
             case .ready:
                 row {
                     quiet(tr("update.later")) { updater.later() }
-                    main(tr("update.installRestart")) { updater.install() }
+                    main(tr("update.installRestart"), "arrow.clockwise") { updater.install() }
                 }
             case .failed(.offline, _), .failed(.notGenuine, _):
                 row {
                     quiet(tr("Download from GitHub")) { updater.openPage() }
-                    main(tr("common.retry")) { Task { await updater.retry() } }
+                    main(tr("common.retry"), "arrow.clockwise") { Task { await updater.retry() } }
                 }
             case .failed:
                 row {
                     quiet(tr("common.close")) { updater.open = false }
-                    main(tr("Download from GitHub")) { updater.openPage() }
+                    main(tr("Download from GitHub"), "arrow.up.right") { updater.openPage() }
                 }
             default: EmptyView()
             }
         }
     }
 
-    private func row(@ViewBuilder _ buttons: () -> some View) -> some View { HStack(spacing: 8) { Spacer(minLength: 0); buttons() } }
-    private func main(_ label: String, _ act: @escaping () -> Void) -> some View { Button(label, action: act).buttonStyle(SettingButtonStyle(main: true)) }
-    private func quiet(_ label: String, _ act: @escaping () -> Void) -> some View { Button(label, action: act).buttonStyle(SettingButtonStyle()) }
+    private func row(@ViewBuilder _ buttons: () -> some View) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { buttons() }.fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .trailing, spacing: 8) { buttons() }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.top, 4)
+    }
+
+    private func main(_ label: String, _ symbol: String, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            HStack(spacing: 7) {
+                Image(systemName: symbol).font(.system(size: 12, weight: .bold)).accessibilityHidden(true)
+                Text(label)
+            }
+        }
+        .buttonStyle(UpdateControl(.primary))
+    }
+
+    private func quiet(_ label: String, _ act: @escaping () -> Void) -> some View {
+        Button(label, action: act).buttonStyle(UpdateControl(.secondary))
+    }
+}
+
+private struct UpdateControl: ButtonStyle {
+    enum Kind { case primary, secondary, icon }
+    let kind: Kind
+    @State private var hovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(_ kind: Kind) { self.kind = kind }
+
+    func makeBody(configuration: Configuration) -> some View {
+        let primary = kind == .primary
+        let icon = kind == .icon
+        let lit = hovered || configuration.isPressed
+        let fill: Color = primary ? .white.opacity(lit ? 1 : 0.93)
+            : icon ? .black.opacity(lit ? 0.54 : 0.28) : .white.opacity(lit ? 0.16 : 0.08)
+        configuration.label
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(primary ? Color.black : Color.white)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, icon ? 0 : 17)
+            .frame(minHeight: icon ? nil : 36)
+            .background(fill, in: Capsule())
+            .overlay(Capsule().strokeBorder(.white.opacity(primary ? 0 : lit ? 0.24 : 0.12)))
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.78 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: hovered)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+            .onHover { hovered = $0 }
+    }
 }
 
 /// Settings ▸ Advanced ▸ About: which version this is, and a look for the next one.
