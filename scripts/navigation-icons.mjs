@@ -54,6 +54,11 @@ ${kotlin}
 
 // Preserve the existing asset names for the Windows icon browser and SVG exports.
 const paths = Object.fromEntries(icons);
+// The static Mac sidebar library embeds its template without a resource bundle.
+writeFileSync(
+  "macos/HarborNative/Sources/HarborNative/AnimePath.swift",
+  banner + 'let animePath = "' + swiftPath(paths.anime) + '"\n',
+);
 const nav = {
   bigPicture: "bigPicture",
   sidebar: "sidebar",

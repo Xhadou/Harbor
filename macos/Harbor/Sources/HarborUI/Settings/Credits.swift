@@ -34,7 +34,6 @@ enum Credits {
     private static let models = trKey("Models for AI search."), pages = trKey("Reads web pages for AI search.")
 
     private static let shelves: [Shelf] = [
-        .init(title: trKey("Icons"), about: trKey("Artwork drawn by others and used in Loaf."), all: [one(artist, "https://www.flaticon.com/free-icons/anime", nil, "anime-flaticon.png", only: .mac)]),
         .init(title: trKey("Acknowledgements"), about: trKey("These organisations provide their services to Loaf at no cost."), all: [
             one("stremio-addons.net", "https://stremio-addons.net", trKey("The directory behind the Addons page."), "stremio-addons-net.png"),
             one("Crowdin", "https://crowdin.com", trKey("Loaf is translated there, free of charge."), "crowdin-mark.png"),
@@ -107,13 +106,12 @@ enum Credits {
         ]),
     ]
     /// Drawn in one colour, so they take the page's.
-    static let plain: Set<String> = ["anime-flaticon.png", "chromecast.svg", "airplayvideo.svg", "dlna.svg", "opensubtitles.png"]
+    static let plain: Set<String> = ["chromecast.svg", "airplayvideo.svg", "dlna.svg", "opensubtitles.png"]
 
-    private static let tmdb = "The Movie Database", tvdb = "TheTVDB", artist = "Three musketeers"
+    private static let tmdb = "The Movie Database", tvdb = "TheTVDB"
     /// Sentences their owners ask for as they are.
     static let asked = [
         tmdb: "This product uses the TMDB API but is not endorsed or certified by TMDB.",
         tvdb: "Metadata provided by TheTVDB. Please consider adding missing information or subscribing.",
-        artist: "Anime icon designed by Three musketeers from Flaticon",
     ]
 }
