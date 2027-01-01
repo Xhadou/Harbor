@@ -112,8 +112,9 @@ out those and statistics, plugins and friends; and the TV leaves out torrents.
 Everything is on the [Releases page](https://github.com/Xhadou/Loaf/releases).
 
 **Coming from Harbor?** Loaf is the same app under a new name. Update from inside it, or install Loaf
-over it: you stay signed in, and your settings, profiles and downloads stay. The Android phone and
-Windows files are still named `harbor-…`, because that is the name the older versions look for.
+over it: you stay signed in, and your settings, profiles and downloads stay. The Android phone
+file is still named `harbor-…`, because that is the name the older versions look for. On Windows,
+download the newest version by hand once if you have 1.4.0 or older: those no longer find updates.
 
 ### Mac
 
@@ -158,7 +159,7 @@ and open it on your phone. It then offers updates from inside the app. The
 
 Requires **Windows 11, or Windows 10 22H2**, on a 64-bit Intel or AMD PC.
 
-1. Download `harbor-v<version>-windows-x64.exe` from the newest **Loaf for Windows** release on
+1. Download `loaf-v<version>-windows-x64.exe` from the newest **Loaf for Windows** release on
    the [Releases page](https://github.com/Xhadou/Loaf/releases?q=windows&expanded=true).
 2. Open it. The app has no certificate from Microsoft's list, so Windows shows "Windows protected
    your PC" the first time. Choose **More info**, then **Run anyway**. Only do this with a file
