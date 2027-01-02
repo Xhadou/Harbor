@@ -23,7 +23,7 @@ data class TitleFacts(
     data class Credit(val label: String, val people: List<Named>)
 
     /** A person or company; number 0 where only the name is known. */
-    data class Named(val number: Int, val name: String)
+    data class Named(val number: Int, val name: String, val photo: String? = null)
 
     sealed interface Value {
         data class Text(val text: String) : Value
@@ -85,7 +85,7 @@ data class TitleFacts(
         private fun credits(raw: JsonObject): List<Credit> {
             // A series' crew over all its seasons, where there is one; each with several jobs.
             val crew = raw["aggregate_credits"].objects("crew").ifEmpty { raw["credits"].objects("crew") }
-            fun who(o: JsonObject) = o["name"].content?.let { Named(o["id"].int ?: 0, it) }
+            fun who(o: JsonObject) = o["name"].content?.let { Named(o["id"].int ?: 0, it, o["profile_path"].content?.let { p -> tmdbImage(p, "w185") }) }
             fun did(job: (String) -> Boolean) = crew.filter { c ->
                 c.objects("jobs").mapNotNull { it["job"].content }.ifEmpty { listOfNotNull(c["job"].content) }.any(job)
             }.mapNotNull(::who).distinctBy { it.name }

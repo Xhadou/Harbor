@@ -4,6 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import app.harbor.core.downloads.DownloadItem
 import app.harbor.core.library.PeopleModel
 import app.harbor.core.library.PersonModel
+import app.harbor.core.titles.Adaptation
 import app.harbor.core.titles.AnimeDetails
 import app.harbor.core.titles.CommentsModel
 import app.harbor.core.titles.EpisodeNote
@@ -11,6 +12,7 @@ import app.harbor.core.titles.EpisodesModel
 import app.harbor.core.titles.ReviewsModel
 import app.harbor.core.data.Award
 import app.harbor.core.titles.TitleAward
+import app.harbor.core.titles.FactLink
 import app.harbor.core.titles.TitleFacts
 import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleScore
@@ -76,8 +78,10 @@ open class TitleDesk {
     /** Keeps a film series among the profile's collections, and says how that went. */
     open fun keepCollection(name: String, parts: List<Meta>) {}
 
-    /** A name under Details was pressed: the titles of that network, studio, genre or person. */
-    open fun openFact(link: app.harbor.core.titles.FactLink) {}
+    /** The book or play behind it; not asked for a child. */
+    open suspend fun adaptation(title: Meta): Adaptation? = null
+    /** A name under Details was pressed: the titles of that network, studio, genre or person. [kind]: "movie" or "tv", whose page it stands on. */
+    open fun openFact(link: FactLink, kind: String) {}
     open fun openAward(award: TitleAward) {}
     /** The award itself, for its mark. */
     open suspend fun prize(award: TitleAward): Award? = null

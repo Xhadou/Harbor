@@ -24,6 +24,7 @@ import app.harbor.core.library.Viewer
 import app.harbor.core.library.WatchingDesk
 import app.harbor.core.titles.Fanart
 import app.harbor.core.titles.fanartOf
+import app.harbor.core.titles.Adaptation
 import app.harbor.core.titles.AnimeDetails
 import app.harbor.core.titles.CommentsModel
 import app.harbor.core.titles.EpisodeBook
@@ -36,6 +37,7 @@ import app.harbor.core.titles.ReviewsModel
 import app.harbor.core.titles.Send
 import app.harbor.core.titles.TitleAward
 import app.harbor.core.titles.TitleBook
+import app.harbor.core.titles.TitleBackgrounds
 import app.harbor.core.titles.TitleFacts
 import app.harbor.core.titles.TitleModel
 import app.harbor.core.titles.TitleScore
@@ -58,6 +60,7 @@ import app.harbor.core.titles.trackedIds
 import app.harbor.core.titles.simklRating
 import app.harbor.phone.base.AutoPick
 import app.harbor.phone.base.ListPage
+import app.harbor.phone.BuildConfig
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.PhoneStore
 import app.harbor.phone.base.ProfileParts
@@ -208,6 +211,7 @@ class AppTitleDesk(
         override fun set(key: String, value: String) = store.set("$name.$key", value)
     }
     private val awards = WikidataAwards(kept("awards"), web.send)
+    private val backgrounds = TitleBackgrounds(kept("adaptations"), BuildConfig.VERSION_NAME, web.send)
     private val prizes = lists?.let(::Awards)
     private val hidden = HiddenEpisodes(store.local, profile.syncId)
 
@@ -338,6 +342,8 @@ class AppTitleDesk(
         return mine { animeDetails(title, facts?.isAnime == true, kid, naming, web.fetch, web.send) }
     }
 
+    override suspend fun adaptation(title: Meta): Adaptation? = if (kid) null else imdb(title)?.let { mine { backgrounds.adaptation(it) } }
+
     override suspend fun awards(title: Meta): List<TitleAward> {
         val year = title.releaseInfo?.take(4)?.toIntOrNull()
         val own = prizes?.bundled(title.name, year).orEmpty().mapValues { (_, all) -> all.map { TitleAward.Entry(it.category, it.year, it.won, it.people) } }
@@ -449,9 +455,8 @@ class AppTitleDesk(
     override fun hasCollection(name: String): Boolean = kid || collections?.has(name) ?: true
     override fun keepCollection(name: String, parts: List<Meta>) { collections?.keep(name, parts) }
 
-    override fun openFact(link: FactLink) {
+    override fun openFact(link: FactLink, kind: String) {
         if (kid) return
-        val kind = (way.front?.page as? Page.Title)?.title?.type.let { if (it == "movie") "movie" else "tv" }
         val n = link.id.toIntOrNull()
         val list = when (link.kind) {
             FactLink.Kind.network -> ListPage.Network(n ?: return, link.name)
