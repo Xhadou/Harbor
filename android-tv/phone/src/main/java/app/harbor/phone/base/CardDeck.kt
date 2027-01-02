@@ -2,6 +2,11 @@ package app.harbor.phone.base
 
 import androidx.compose.runtime.compositionLocalOf
 import app.harbor.tv.Meta
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -45,7 +50,10 @@ object CardDrag {
 }
 
 /** Where a tap on a card opens the swipeable cards: the row's titles as they are now, and how it goes on. */
-class DeckSource(val row: String, val titles: () -> List<Meta>, val goesOn: (() -> Unit)? = null)
+class DeckSource(val row: String, val titles: () -> List<Meta>, val goesOn: (() -> Unit)? = null, /** What says that the row may have changed. */ val changes: Flow<*> = emptyFlow<Unit>()) {
+    /** The titles now, and again as the row changes: reading them alone tells nobody. */
+    fun latest(): Flow<List<Meta>> = changes.map { titles() }.onStart { emit(titles()) }.distinctUntilChanged()
+}
 
 /** A child's cards open their pages as they always did. */
 fun DeckSource.forViewer(kid: Boolean): DeckSource? = takeUnless { kid }

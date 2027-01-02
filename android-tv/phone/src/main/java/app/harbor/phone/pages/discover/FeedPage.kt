@@ -29,6 +29,7 @@ import app.harbor.phone.pages.lists.gridItems
 import app.harbor.phone.pages.lists.settled
 import app.harbor.phone.pages.lists.shown
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import app.harbor.tv.Meta
 
@@ -75,13 +76,13 @@ fun FeedPage(feed: Feed) {
         else {
             if (going.isNotEmpty()) item("continue") {
                 val title = if (feed == Feed.Shows) tr("Pick up where you left off") else tr("Continue Watching")
-                if (!desk.kid) ContinueLead(title, going, more = null)
+                if (!desk.kid) ContinueLead(title, going, more = if (going.size > 1) ({ way.open(Page.Grid(ListPage.Home("continue-${feed.name.lowercase()}", title))) }) else null)
                 else {
                     val width = CardSize.continues(LocalPageWidth.current)
                     Shelf(title, going, { it.source }) { _, p -> ContinueCard(p, width, menu = { desk.menu(p) }) { desk.resume(p) } }
                 }
             }
-            if (picks.isNotEmpty()) item("picks") { TitleShelf("topPicks", tr("Top Picks for You"), picks) }
+            if (picks.isNotEmpty()) item("picks") { TitleShelf("topPicks", tr("Top Picks for You"), picks, deck = DeckSource("topPicks", { desk.picks?.value.orEmpty() }, changes = desk.picks ?: emptyFlow<Unit>())) }
             if (state.state == BrowsePage.State.Ready) rowGaps(state.rows, model::retry)
             items(shown, { "row|" + it.key }) { row ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -164,7 +165,7 @@ internal fun FeedShelf(row: FeedModel.Row, name: String?, model: FeedModel, list
         } else null
         val goesOn: (() -> Unit)? = if (row.isTen) null else { { model.more(row.key) } }
         // The row's titles for the swipeable cards, as they are when asked.
-        val deck = DeckSource(row.key, { model.state.value.rows.firstOrNull { it.key == row.key }?.shown ?: row.shown }, goesOn)
+        val deck = DeckSource(row.key, { model.state.value.rows.firstOrNull { it.key == row.key }?.shown ?: row.shown }, goesOn, model.state)
         TitleShelf(row.key, title, row.shown, note = row.row.addon, ranked = row.isTen, more = more, goesOn = goesOn, deck = deck)
     }
 }

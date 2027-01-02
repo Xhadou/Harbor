@@ -1,5 +1,7 @@
 package app.harbor.phone.pages.title
 
+import app.harbor.phone.look.bigText
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -124,11 +126,13 @@ private fun Cards(deck: CardDeck) {
     val grows = remember { Animatable(0f) }
 
     // The row goes on, or changes.
-    val latest = way.deckSource?.titles?.invoke()
-    LaunchedEffect(latest?.map { it.id }) {
-        val now = way.deck ?: return@LaunchedEffect
-        val next = now.takes(latest ?: return@LaunchedEffect)
-        if (next != now) { way.deck = next; if (next.index != pager.currentPage) pager.scrollToPage(next.index) }
+    val source = way.deckSource
+    LaunchedEffect(source) {
+        source?.latest()?.collect { latest ->
+            val now = way.deck ?: return@collect
+            val next = now.takes(latest)
+            if (next != now) { way.deck = next; if (next.index != pager.currentPage) pager.scrollToPage(next.index) }
+        }
     }
     LaunchedEffect(pager) {
         var first = true
@@ -148,7 +152,8 @@ private fun Cards(deck: CardDeck) {
     ) {
         val page = maxWidth
         val height = with(LocalDensity.current) { constraints.maxHeight.toFloat() }
-        val armed = CardDrag.end(0f, drag, drag, height) != CardDrag.End.Stay
+        // Read apart, so that a drag doesn't draw the cards anew at every step.
+        val armed by remember(height) { derivedStateOf { CardDrag.end(0f, drag, drag, height) != CardDrag.End.Stay } }
         LaunchedEffect(armed) { if (armed) feel.performHapticFeedback(HapticFeedbackType.LongPress) }
         val pull = rememberDraggableState { by -> drag += by }
         fun open(title: Meta) {
@@ -217,7 +222,8 @@ private fun DeckCard(title: Meta, middle: Boolean, rests: Boolean, close: () -> 
 
     BoxWithConstraints(Modifier.fillMaxSize().clip(corner).background(Theme.surface)) {
         val width = maxWidth
-        val tall = maxHeight * 0.5f
+        // Very large words get more of the card.
+        val tall = maxHeight * if (bigText) 0.3f else 0.5f
         CompositionLocalProvider(LocalPageWidth provides width) {
             Column {
                 Box(Modifier.fillMaxWidth().height(tall)) {
@@ -257,6 +263,24 @@ private fun DeckCard(title: Meta, middle: Boolean, rests: Boolean, close: () -> 
     }
 }
 
+/** Whether a drag down on such a page goes back: only one that scrolled nothing on its way, having begun at the top. */
+class PullBack(private val far: Float) {
+    private var moved = false
+    private var pulled = 0f
+    private var gone = false
+
+    /** One step of a drag: how far the page went, and how far the finger went on past its top. True once. */
+    fun scrolled(consumed: Float, left: Float): Boolean {
+        if (consumed != 0f) moved = true
+        if (moved || gone || left <= 0) return false
+        pulled += left
+        gone = pulled > far
+        return gone
+    }
+
+    fun ended() { moved = false; pulled = 0f }
+}
+
 /** A page pulled up from a card: pulled down at its top, it goes back to it. */
 @Composable
 fun PullsBack(back: () -> Unit, page: @Composable () -> Unit) {
@@ -264,16 +288,12 @@ fun PullsBack(back: () -> Unit, page: @Composable () -> Unit) {
     val far = with(LocalDensity.current) { 110.dp.toPx() }
     val pulls = remember(back) {
         object : NestedScrollConnection {
-            var pulled = 0f
-            var left = false
+            val pull = PullBack(far)
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput) return Offset.Zero
-                if (consumed.y != 0f) pulled = 0f
-                else if (available.y > 0) pulled += available.y
-                if (pulled > far && !left) { left = true; feel.performHapticFeedback(HapticFeedbackType.LongPress); back() }
+                if (source == NestedScrollSource.UserInput && pull.scrolled(consumed.y, available.y)) { feel.performHapticFeedback(HapticFeedbackType.LongPress); back() }
                 return Offset.Zero
             }
-            override suspend fun onPreFling(available: Velocity): Velocity { pulled = 0f; return Velocity.Zero }
+            override suspend fun onPreFling(available: Velocity): Velocity { pull.ended(); return Velocity.Zero }
         }
     }
     Box(Modifier.fillMaxSize().nestedScroll(pulls)) { page() }

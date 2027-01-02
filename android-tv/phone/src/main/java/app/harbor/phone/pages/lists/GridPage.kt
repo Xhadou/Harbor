@@ -23,6 +23,9 @@ import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.pages.PageFrame
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.Flow
+import app.harbor.phone.base.Feed
 import app.harbor.phone.pages.LocalMe
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,30 +67,31 @@ private fun Wall(title: String, id: String, grid: GridModel?, note: String? = nu
     val across = wallAcross()
     val state = grid?.state?.collectAsState()?.value
     LaunchedEffect(grid) { grid?.more() }
-    PageFrame(title, note = note, end = end, glow = profileGlow()) { gridItems(id, grid, state, across, featured = true) }
+    val child = LocalBrowseDesk.current.kid
+    PageFrame(title, note = note, end = end, glow = profileGlow()) { gridItems(id, grid, state, across, featured = true, child = child) }
 }
 
 /** A grid's titles as a page's items, however it is got: its titles, or why there are none. */
-internal fun LazyListScope.gridItems(id: String, grid: GridModel?, state: TitleGrid.Shown?, across: Int, featured: Boolean = false) {
+internal fun LazyListScope.gridItems(id: String, grid: GridModel?, state: TitleGrid.Shown?, across: Int, featured: Boolean = false, child: Boolean = false) {
     val why = state?.failure
     when {
         grid == null || state == null -> titleWall(id, emptyList(), across, going = true)
         why != null && state.items.isEmpty() -> item("failed") { Failed(why.shown()) { grid.more() } }
         state.done && state.items.isEmpty() -> item("empty") { Nothing("film.stack", tr("Nothing here yet."), text = tr("Nothing matches. Try something else.")) }
-        featured -> headedWall(id, state.items, across, { grid.state.value.items }, going = !state.done, stuck = why != null && !state.loading, goesOn = grid::more)
+        featured -> headedWall(id, state.items, across, { grid.state.value.items }, grid.state, child, going = !state.done, stuck = why != null && !state.loading, goesOn = grid::more)
         else -> titleWall(id, state.items, across, going = !state.done, stuck = why != null && !state.loading, goesOn = grid::more)
     }
 }
 
 /** A wall's first title is shown large only where there are posters enough to follow it. */
-internal fun wallHead(items: List<Meta>): Pair<Meta?, List<Meta>> = if (items.size >= 4) items.first() to items.drop(1) else null to items
+internal fun wallHead(items: List<Meta>, child: Boolean = false): Pair<Meta?, List<Meta>> = if (!child && items.size >= 4) items.first() to items.drop(1) else null to items
 
 /** A "see all" wall: its first title large, the rest as posters, each opening the swipeable cards. [latest]: the titles as they are when the cards ask. */
 internal fun LazyListScope.headedWall(
-    id: String, items: List<Meta>, across: Int, latest: () -> List<Meta>, going: Boolean = false, stuck: Boolean = false, goesOn: (() -> Unit)? = null,
+    id: String, items: List<Meta>, across: Int, latest: () -> List<Meta>, changes: Flow<*>, child: Boolean, going: Boolean = false, stuck: Boolean = false, goesOn: (() -> Unit)? = null,
 ) {
-    val (head, rest) = wallHead(items.distinctBy { it.id })
-    val deck = DeckSource(id, latest, goesOn.takeIf { going })
+    val (head, rest) = wallHead(items.distinctBy { it.id }, child)
+    val deck = DeckSource(id, latest, goesOn.takeIf { going }, changes)
     if (head != null) item("$id|head") { Box(Modifier.follows(18.dp)) { key(head.id) { FeatureCard(head, "$id-head", deck = deck) } } }
     titleWall(id, rest, across, going = going, stuck = stuck, goesOn = goesOn, deck = deck)
 }
@@ -160,7 +164,7 @@ private fun FilteredPage(name: String, filter: TitleFilter, first: String) {
         }
         if (kinds.size > 1) item("kinds") { Segments(kinds.map(::kindShown), kinds.indexOf(kind)) { picked = kinds[it] } }
         if (kinds.isEmpty()) item("none") { Nothing("film.stack", tr("Nothing here yet.")) }
-        else if (grid != null || waits) gridItems(narrowedKey, grid.takeUnless { waits }, shown.takeUnless { waits }, across, featured = true)
+        else if (grid != null || waits) gridItems(narrowedKey, grid.takeUnless { waits }, shown.takeUnless { waits }, across, featured = true, child = false)
         else when (val s = rows?.state) {
             null, BrowsePage.State.Loading -> items(3, { "wait|$it" }) { ShelfWaiting(null) }
             is BrowsePage.State.Failed -> item("failed") { Failed(s.why.shown(), retry = model!!::retry) }
@@ -202,9 +206,10 @@ private fun RowList(model: FeedModel?, rowKey: String, title: String) {
     val state by model.state.collectAsState()
     val row = state.rows.firstOrNull { it.key == rowKey }?.row
     val across = wallAcross()
+    val child = LocalBrowseDesk.current.kid
     PageFrame(title, note = row?.kicker?.let(RowNames::shown), glow = profileGlow()) {
         if (row == null && state.state != BrowsePage.State.Loading) item("none") { Nothing("film.stack", tr("Nothing here yet.")) }
-        else headedWall("row|$rowKey", row?.items.orEmpty(), across, { model.state.value.rows.firstOrNull { it.key == rowKey }?.row?.items.orEmpty() }, going = row?.hasMore ?: true, goesOn = { model.more(rowKey) })
+        else headedWall("row|$rowKey", row?.items.orEmpty(), across, { model.state.value.rows.firstOrNull { it.key == rowKey }?.row?.items.orEmpty() }, model.state, child, going = row?.hasMore ?: true, goesOn = { model.more(rowKey) })
     }
 }
 
@@ -245,7 +250,7 @@ private fun HomeList(list: ListPage.Home) {
             }
         }
         list.id == "new-episodes" || list.id.startsWith("continue-") -> {
-            val items = if (list.id == "new-episodes") desk.newEpisodes() else desk.continueWatching()
+            val items = if (list.id == "new-episodes") desk.newEpisodes() else continueFeed(list.id)?.let(desk::continueWatching) ?: desk.continueWatching()
             PageFrame(list.title, spacing = Theme.gap, glow = profileGlow()) {
                 if (items.isEmpty()) item("none") { Nothing("play.circle", tr("Nothing here yet."), text = tr("Nothing in progress yet. Press Play on something.")) }
                 // The first as a card as wide as the page, the rest as lines.
@@ -262,12 +267,15 @@ private fun HomeList(list: ListPage.Home) {
                 val across = wallAcross()
                 PageFrame(list.title, glow = profileGlow()) {
                     if (items.isEmpty()) item("none") { Nothing("film.stack", tr("Nothing here yet.")) }
-                    else headedWall(key, items, across, { desk.home?.state?.value?.content?.rows?.firstOrNull { it.id == list.id }?.items.orEmpty() })
+                    else headedWall(key, items, across, { desk.home?.state?.value?.content?.rows?.firstOrNull { it.id == list.id }?.items.orEmpty() }, desk.home?.state ?: emptyFlow<Unit>(), desk.kid)
                 }
             }
         }
     }
 }
+
+/** Whose Continue Watching a list's id means: a feed's own, or null for Home's. */
+internal fun continueFeed(id: String): Feed? = Feed.entries.firstOrNull { id == "continue-${it.name.lowercase()}" }
 
 /** One thing part-way, or a new episode, on a line: its picture with how far it is, the name, what is left, and play. */
 @Composable

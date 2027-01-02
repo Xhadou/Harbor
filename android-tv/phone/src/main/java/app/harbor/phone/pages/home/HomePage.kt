@@ -39,6 +39,7 @@ import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.tv.COLLECTIONS_CATALOG
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -135,7 +136,7 @@ private fun OwnHome() {
                     val r = part.row
                     val all = { way.open(allOf(r, desk.addons)) }
                     // The row as it is when the cards ask.
-                    val deck = DeckSource(r.id, { model?.state?.value?.content?.rows?.firstOrNull { it.id == r.id }?.items ?: r.items }, { model?.more(r.id) })
+                    val deck = DeckSource(r.id, { model?.state?.value?.content?.rows?.firstOrNull { it.id == r.id }?.items ?: r.items }, { model?.more(r.id) }, model?.state ?: emptyFlow<Unit>())
                     if (r.id == Because.KEY) BecauseShelf(r, deck, all)
                     else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         TitleShelf(r.id, r.title, r.items, note = r.addon, ranked = r.ranked, more = all, goesOn = { model?.more(r.id) }, deck = deck)

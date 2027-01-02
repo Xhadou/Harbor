@@ -172,7 +172,8 @@ private fun PlaceTiles() {
 @Composable
 private fun ListShelf(l: CuratedList, name: String?) {
     val way = LocalWay.current
-    TitleShelf("list-${l.id}", name ?: l.title, l.head.map { l.card(it) }, note = Words.current.text(l.curator), more = { way.open(Page.Curated(l.id)) })
+    val items = l.head.map { l.card(it) }
+    TitleShelf("list-${l.id}", name ?: l.title, items, note = Words.current.text(l.curator), more = { way.open(Page.Curated(l.id)) }, deck = DeckSource("list-${l.id}", { items }))
 }
 
 internal fun CuratedList.card(i: CuratedList.Item) = Meta(id = i.imdb, type = type(i), name = i.title, poster = poster(i), releaseInfo = i.year?.toString())

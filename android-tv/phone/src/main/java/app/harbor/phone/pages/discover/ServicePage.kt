@@ -70,7 +70,7 @@ fun ServicePage(service: ServiceRef) {
                 if (!filter.isClear) Text(filter.words(), color = Theme.inkMuted, style = Type.subheadline)
             }
         }
-        if (grid != null || waits) gridItems(narrowedKey, grid.takeUnless { waits }, narrowed.takeUnless { waits }, across, featured = true)
+        if (grid != null || waits) gridItems(narrowedKey, grid.takeUnless { waits }, narrowed.takeUnless { waits }, across, featured = true, child = desk.kid)
         else item("about") {
             Text(tr("The most-watched movies and series on {name} right now in {region}.", "name" to service.name, "region" to countryName(region)),
                 Modifier.padding(horizontal = Theme.inset), Theme.inkMuted, style = Type.subheadline)

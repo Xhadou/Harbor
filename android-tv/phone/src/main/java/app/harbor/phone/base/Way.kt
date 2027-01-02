@@ -1,5 +1,6 @@
 package app.harbor.phone.base
 
+import app.harbor.core.home.Because
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -130,11 +131,13 @@ class Way {
     fun leave(page: Page) { if (front?.page == page) back() }
 
     /** What a PIN holds from now on is left, with all that was opened from there. */
+    private fun namesATitle(page: Page) = page is Page.Grid && (page.list as? ListPage.Home)?.id == Because.KEY
+
     fun leave(held: (Page) -> Boolean) {
         // What the cards hold isn't asked one by one: they go.
         closeDeck()
         for ((t, way) in ways.toMap()) ways[t] = way.map { it.copy(deck = null, source = null) }
-        for ((t, way) in ways.toMap()) way.indexOfFirst { held(it.page) }.takeIf { it >= 0 }?.let { ways[t] = way.take(it) }
+        for ((t, way) in ways.toMap()) way.indexOfFirst { held(it.page) || namesATitle(it.page) }.takeIf { it >= 0 }?.let { ways[t] = way.take(it) }
         told()
     }
 
