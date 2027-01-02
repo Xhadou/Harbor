@@ -11,7 +11,10 @@ public struct LetterboxdChoice: Hashable, Sendable {
     public init(_ settings: JSON.Object?) { o = settings?.object("letterboxd") ?? JSON.Object() }
 
     /// It was used before there was an address to paste.
-    public var enabled: Bool { o.bool("enabled") ?? false }
+    public var enabled: Bool {
+        get { o.bool("enabled") ?? false }
+        set { o["enabled"] = .bool(newValue) }
+    }
     /// The member whose friends' reviews can be read, where one was named before.
     public var username: String { get { o.content("username")?.trimmed ?? "" } set { o["username"] = .string(newValue.trimmed) } }
     public var stored: JSON { .object(o) }

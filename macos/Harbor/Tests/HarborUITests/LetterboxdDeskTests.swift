@@ -98,6 +98,19 @@ extension Households {
             #expect(film.letterboxd != nil && film.letterboxd?.member == nil)
         }
 
+        /// Taken out from the Letterboxd page, it isn't asked to be set up again.
+        @Test func removingItThereIsTheEndOfIt() async throws {
+            stands()
+            let web = try await house.serve(), app = try await house.app(web, on: house.other), desk = sites(app)
+            app.change("letterboxd", ["enabled": true, "username": "kay"])
+            #expect(await desk.install(web.origin + "/lb/manifest.json") == nil)
+            try await house.until { desk.letterboxdOn }
+            desk.remove(try #require(desk.stremboxd))
+            try await house.until { desk.stremboxd == nil && !desk.letterboxdOn }
+            #expect(!desk.setUpAgain)
+            #expect(app.setting("letterboxd") == ["enabled": false, "username": "kay"])
+        }
+
         /// Nothing there is rated for a child, whatever its profile has installed.
         @Test func aChildHasNone() async throws {
             stands()

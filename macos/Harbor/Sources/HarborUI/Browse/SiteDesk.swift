@@ -61,6 +61,15 @@ final class SiteDesk {
         return nil
     }
 
+    /// Taken out from the Letterboxd page: it was meant, so it isn't asked to be set up again.
+    func remove(_ a: JSON.Object) {
+        app.extras.addons.remove(a)
+        var c = choice
+        guard c.enabled else { return }
+        c.enabled = false
+        app.change("letterboxd", c.stored)
+    }
+
     /// The films on the address's watchlist; none where it has no such list.
     func watchlistFilms() async throws -> [LibraryEntry] {
         guard let a = films, let list = watchlist else { return [] }

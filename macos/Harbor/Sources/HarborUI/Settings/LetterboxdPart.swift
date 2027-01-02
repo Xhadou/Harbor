@@ -81,6 +81,6 @@ struct LetterboxdPart: View {
 
     private func remove(_ a: JSON.Object) {
         let model = model
-        model.center.confirm(tr("Remove {name}", ["name": AddonManager.nameOf(a)]), "", tr("Remove")) { model.extras.addons.remove(a) }
+        model.center.confirm(tr("Remove {name}", ["name": AddonManager.nameOf(a)]), "", tr("Remove")) { model.extras.sites.remove(a) }
     }
 }

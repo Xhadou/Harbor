@@ -303,7 +303,7 @@ struct LetterboxdRows: View {
     @ViewBuilder private func connected(_ a: JSON.Object) -> some View {
         Section { Text(tr("Connected")); site } footer: { Foot(tr("What it shows is chosen at stremboxd.com.")) }
         if app.addonsRefused == nil {
-            Section { Button { app.askToRemove(a) } label: { Line(tr("Remove {name}", ["name": AddonManager.nameOf(a)]), danger: true) }.disabled(app.extras.addons.busy.contains(AddonManager.urlOf(a) ?? "")) }
+            Section { Button { app.askToRemove(a) { [app] in app.extras.sites.remove($0) } } label: { Line(tr("Remove {name}", ["name": AddonManager.nameOf(a)]), danger: true) }.disabled(app.extras.addons.busy.contains(AddonManager.urlOf(a) ?? "")) }
         }
     }
 
