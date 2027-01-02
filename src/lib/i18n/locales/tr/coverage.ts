@@ -441,7 +441,6 @@ const coverage: Record<string, string> = {
   "Stop test": "Testi durdur",
   Streams: "Yayınlar",
   Studio: "Stüdyo",
-  Submit: "Gönder",
   Subtitle: "Altyazı",
   "Subtitle sync indicator": "Altyazı senkronizasyon göstergesi",
   "Subtitles appear early": "Altyazılar erken görünüyor",

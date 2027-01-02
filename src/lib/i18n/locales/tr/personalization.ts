@@ -264,7 +264,6 @@ const personalization: Record<string, string> = {
   "Point Loaf at your self-hosted library to browse and install sources":
     "Kaynaklara göz atmak ve yüklemek için Loaf'u kendi barındırdığınız kütüphaneye bağlayın",
   Popular: "Popüler",
-  "Popular This Week": "Bu Haftanın Popülerleri",
   "Popular · AIO": "Popüler · AIO",
   Poster: "Poster",
   "Poster dock magnification": "Poster şeridi büyütme efekti",
@@ -306,7 +305,6 @@ const personalization: Record<string, string> = {
   "Profile link": "Profil bağlantısı",
   "Provide a JSON link or paste it directly.":
     "Bir JSON bağlantısı girin veya JSON'u doğrudan yapıştırın.",
-  Public: "Herkese Açık",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "Herkese Açık mod yalnızca kullanıcı adınızı kullanır: İzleme Listesi, beğenilen filmler, popüler içerikler ve İlk 250. Parola gerekmez.",
   "Pulling posters and ratings": "Posterler ve puanlar alınıyor",
@@ -350,7 +348,6 @@ const personalization: Record<string, string> = {
   "Receive early builds with the newest fixes before they reach the stable release. Betas can be rough around the edges; switch this off to return to stable at the next update.":
     "En yeni düzeltmeleri kararlı sürüme ulaşmadan önce içeren erken derlemeleri alın. Beta sürümlerde bazı pürüzler olabilir. Bir sonraki güncellemede kararlı sürüme dönmek için bunu kapatın.",
   "Recent activity": "Son etkinlikler",
-  "Recommended for You": "Size Önerilenler",
   "Record GIF": "GIF kaydet",
   Recovery: "Kurtarma",
   "Redeploy instructions": "Yeniden dağıtım talimatları",
@@ -400,7 +397,6 @@ const personalization: Record<string, string> = {
   "Remove from queue": "Kuyruktan kaldır",
   "Remove list": "Listeyi kaldır",
   "Remove pack": "Paketi kaldır",
-  "Remove rating": "Puanı kaldır",
   "Remove reminder": "Hatırlatıcıyı kaldır",
   "Remove shows once you're caught up": "Güncel bölüme ulaştığınız dizileri kaldır",
   "Remove this folder and its {n} items? Files on your disk are not deleted.":
@@ -680,7 +676,6 @@ const personalization: Record<string, string> = {
   "Show image": "Görseli göster",
   "Show logo": "Dizi logosu",
   "Show me 3 others": "3 tane daha göster",
-  "Show my rating on movie posters": "Film afişlerinde puanımı göster",
   "Show on Discord": "Discord'da göster",
   "Share the track, artist and album art while music plays, with a Listen in Loaf button.":
     "Müzik çalarken parçayı, sanatçıyı ve albüm kapağını «Listen in Loaf» düğmesiyle birlikte paylaşın.",
@@ -1067,7 +1062,6 @@ const personalization: Record<string, string> = {
   "Tone-mapping curve": "Ton eşleme eğrisi",
   "Too new. Subtitles haven't been published yet.": "Çok yeni. Altyazıları henüz yayımlanmadı.",
   "Top 10 ribbon": "İlk 10 şeridi",
-  "Top 250": "İlk 250",
   "Top bar": "Üst çubuk",
   "Top dock": "Üst dock",
   "Top genres": "En çok izlenen türler",
@@ -1129,7 +1123,6 @@ const personalization: Record<string, string> = {
   "Two columns": "İki sütun",
   "Two paths: Loaf handles the deploy for you, or you do it yourself with wrangler.":
     "İki yol vardır: Dağıtımı sizin için Loaf yapar veya wrangler ile kendiniz yaparsınız.",
-  "Two-factor authentication code": "İki faktörlü kimlik doğrulama kodu",
   "Type a key on this TV": "Bu TV'de bir anahtar girin",
   "Type what you want in plain language and let a model find it. Bring your own API key.":
     "Ne istediğinizi doğal dille yazın, model bulsun. Kendi API anahtarınızı kullanın.",
@@ -1204,7 +1197,6 @@ const personalization: Record<string, string> = {
   VOLUME: "SES DÜZEYİ",
   "Variable timing corrected": "Değişken zamanlama düzeltildi",
   "Verified status": "Doğrulanma durumu",
-  "Verify & connect": "Doğrula ve bağlan",
   "Verify it works": "Çalıştığını doğrulayın",
   "View all": "Tümünü görüntüle",
   "View my profile": "Profilimi görüntüle",
@@ -1344,7 +1336,6 @@ const personalization: Record<string, string> = {
   "You've hidden every catalog that matched.": "Eşleşen tüm katalogları gizlediniz.",
   "You've hidden the one catalog that matched.": "Eşleşen tek kataloğu gizlediniz.",
   "You've sailed these waters dry.": "Bu sularda keşfedecek bir şey kalmadı.",
-  "Your Letterboxd password": "Letterboxd parolanız",
   "Your MyAnimeList is empty": "MyAnimeList'iniz boş",
   "Your Stremio library": "Stremio kütüphaneniz",
   "Your Trakt watchlist": "Trakt izleme listeniz",
@@ -1421,7 +1412,6 @@ const personalization: Record<string, string> = {
   "jina_...": "jina_...",
   "language. Home filters to it.": "dil. Ana sayfa buna göre filtrelenir.",
   "languages. Home filters to these.": "dil. Ana sayfa bunlara göre filtrelenir.",
-  "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
   "mdblist api key": "MDBList API anahtarı",
   mpv: "mpv",
   "mpv on the desktop app, HTML5 in the browser. The right engine without thinking about it.":

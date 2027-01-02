@@ -33,7 +33,6 @@ const profileFill: Record<string, string> = {
   "Open account settings": "Открыть настройки аккаунта",
   "Write a review": "Написать отзыв",
   "Edit review": "Изменить отзыв",
-  "Remove rating": "Удалить оценку",
   "Save review": "Сохранить отзыв",
   "Review saved": "Отзыв сохранён",
   "Pick a star rating first": "Сначала выберите оценку",

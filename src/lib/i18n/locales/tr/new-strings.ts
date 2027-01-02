@@ -157,9 +157,6 @@ const newStrings: Record<string, string> = {
   "640 × 360. Fastest to start, softest picture.":
     "640 × 360. En hızlı başlar, en yumuşak görüntü.",
   "90 seconds": "90 saniye",
-  "A Letterboxd list you added by address.": "Adresle eklediğiniz bir Letterboxd listesi.",
-  "A list by {owner}, {n} films.": "{owner} tarafından hazırlanan bir liste, {n} film.",
-  "A list by {owner}.": "{owner} tarafından hazırlanan bir liste.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "Bir paket dosyası, görsellerinizi adlar ve kümelerle listeler. Öğeleri JSON'un yanındaki dosyalara, http bağlantılarına yönlendirin veya veri URI'leri olarak gömün. İçe aktardığınız bir kümenin üzerine gelip Dışa aktar'a basarak yazdırın.",
   "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
@@ -197,8 +194,6 @@ const newStrings: Record<string, string> = {
   "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
     "Topluluk mağazasından yüklediğiniz rozet görseli paketleri. Rozetlerini Loaf'un varsayılanına döndürmek için birini kaldırın.",
   "Badges you have changed": "Değiştirdiğiniz rozetler",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
-    "Letterboxd izleme listenizi, günlüğünüzü, beğendiğiniz filmleri ve listelerinizi Stremboxd köprüsü üzerinden Loaf'a aktarın.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Bu araçlardan birinde bir paket oluşturun, JSON'u dışa aktarın, gist olarak barındırın, ardından ham bağlantıyı aşağıya yapıştırın.",
   "Built on": "Şunun üzerine kuruldu:",
@@ -217,8 +212,6 @@ const newStrings: Record<string, string> = {
   "Change the ratio while watching": "İzlerken en boy oranını değiştir",
   "Change the shortcut for {name}": "{name} için kısayolu değiştir",
   "Charity Navigator": "Charity Navigator",
-  "Checks the username against Stremboxd and turns on the catalogs it finds.":
-    "Kullanıcı adını Stremboxd'de denetler ve bulduğu katalogları açar.",
   "Chips are off, so the row stays bare.": "Etiketler kapalı, bu yüzden satır boş kalır.",
   "Choose a file": "Dosya seç",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
@@ -235,7 +228,6 @@ const newStrings: Record<string, string> = {
   Compatibility: "Uyumluluk",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.":
     "Bu cihazda Jellyfin, Emby ve Plex kütüphanelerini bağlayın. Kimlik bilgileri yerel gizli depolamada kalır. Her sunucu kendi yenileme takvimini tutar ve sunucu çevrimdışıyken önbelleğe alınmış içerikler kullanılabilir kalır.",
-  "Connected. {n} catalogs are available.": "Bağlandı. {n} katalog kullanılabilir.",
   "Continue Watching on Home": "Ana Sayfada İzlemeye Devam Et",
   "Continue Watching sources": "İzlemeye Devam Et kaynakları",
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
@@ -291,10 +283,6 @@ const newStrings: Record<string, string> = {
     "Fikstürlerini ve sonuçlarını sabitlemek için bir kulübü takip edin",
   "Frosts the still image on each unwatched episode in the list.":
     "Listedeki her izlenmemiş bölümün ara görüntüsünü buzlandırır.",
-  "Full mode is active, so diary, friends activity and your ratings all work.":
-    "Tam mod etkin, bu yüzden günlük, arkadaş etkinliği ve puanlarınızın hepsi çalışır.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
-    "Tam mod, günlüğünüzün, arkadaş etkinliğinin ve kişisel puanlarınızın da çalışması için Letterboxd parolanızla oturum açar. Parola yalnızca bir jeton almak üzere Stremboxd'ye gider ve Loaf onu asla saklamaz.",
   "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
     "Tam paket biçimi başvurusu: Loaf deposunda docs/avatar-packs.md.",
   GB: "GB",
@@ -388,8 +376,6 @@ const newStrings: Record<string, string> = {
   Independence: "Bağımsızlık",
   "Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.":
     "Oynatıcı küçük yüzen pencereye küçüldüğünde altyazıları görünür tutar. Orada gizlemek için kapatın.",
-  "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
-    "Letterboxd ikinci bir adım istedi. Altı haneli kodu girin, ardından yeniden bağlanın.",
   "Licence texts": "Lisans metinleri",
   "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
     "Bu uygulama GPL yazılımı içerir, bu nedenle hiçbir garanti olmaksızın GNU GPL sürüm 3 veya sonrası kapsamında dağıtılır. Loaf'un kendi kodu MIT Lisansı altındadır.",
@@ -448,8 +434,6 @@ const newStrings: Record<string, string> = {
     "Yalnızca kart genişler. Metin aynı boyutta kalır, bu yüzden daha büyük kartlar daha büyük görsel ve ekranda daha az kart anlamına gelir.",
   "Opens Stremio's donation page in your browser.":
     "Stremio'nun bağış sayfasını tarayıcınızda açar.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
-    "Loaf adına Letterboxd'u okuyan topluluk köprüsü stremboxd.com'u açar.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "CSS, JavaScript ve bir HTML katmanı için üç düzenleyici açar. Değişiklikler siz yazdıkça uygulanır.",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -463,8 +447,6 @@ const newStrings: Record<string, string> = {
   "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
     "Bir png, webp veya svg bağlantısı yapıştırın. Loaf, yayınların biçim etiketleri gösterdiği her yerde bu rozet için bunu kullanır.",
   "Paste from clipboard": "Panodan yapıştır",
-  "Paste the address of any public Letterboxd list to add it as its own row.":
-    "Herhangi bir herkese açık Letterboxd listesinin adresini yapıştırarak onu kendi satırı olarak ekleyin.",
   "Paste the page address": "Sayfa adresini yapıştırın",
   "Pattern to match": "Eşleşecek desen",
   "Peek at a title on hover": "Üzerine gelince bir içeriğe göz at",
@@ -499,8 +481,6 @@ const newStrings: Record<string, string> = {
     "Uyarıyı Hedefler sekmesinde ayarlanan Discord kanalına gönderin.",
   "Prefer these sources": "Bu kaynakları tercih et",
   "Previous match": "Önceki maç",
-  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
-    "Herkese açık mod, hesabınızı yalnızca kullanıcı adınızla okur. İzleme listenizi, beğendiğiniz filmleri, bu haftanın popülerlerini ve İlk 250'yi alırsınız; parola gerekmez.",
   "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
     "Trakt izleme listenizdeki tüm içerikleri Loaf'a çekin. Zaten kayıtlı olan hiçbir şeye dokunulmaz.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
@@ -511,8 +491,6 @@ const newStrings: Record<string, string> = {
     "Daha önce kaydettiğiniz posterlere küçük bir yer imi koyar.",
   "Puts the current offset on screen while you nudge subtitle timing with Z or X, so you can see how far you have shifted them.":
     "Z veya X ile altyazı zamanlamasını kaydırırken geçerli kaymayı ekranda gösterir, böylece ne kadar kaydırdığınızı görebilirsiniz.",
-  "Puts the score you gave a film in the corner of its poster, wherever Letterboxd has one for you.":
-    "Letterboxd'da sizin için bir puan varsa, bir filme verdiğiniz puanı posterinin köşesine koyar.",
   "Read the source, file an issue, or fork it and send a patch.":
     "Kaynağı okuyun, bir sorun bildirin veya çatallayıp bir yama gönderin.",
   "Reading your environment details…": "Ortam ayrıntılarınız okunuyor…",
@@ -563,8 +541,6 @@ const newStrings: Record<string, string> = {
     "Loaf izleme listenizdeki her içeriği Trakt'a gönderin. Yeniden çalıştırmak güvenlidir, Trakt zaten sahip olduklarını atlar.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Uyarıyı Hedefler sekmesinde ayarlanan Telegram botu üzerinden gönderin.",
-  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
-    "Bir oturum açma jetonu almak için Stremboxd'ye bir kez gönderilir. Loaf onu asla saklamaz.",
   "Set as home team": "Ev takımı olarak ayarla",
   "Shader files": "Gölgelendirici dosyaları",
   "Shadow strength": "Gölge yoğunluğu",
@@ -585,8 +561,6 @@ const newStrings: Record<string, string> = {
     "Önceden arabelleğe alınan veya indirilen kısım için daha açık bir dolgu gösterir. Yayın tamamen önbelleğe alınınca kendini gizler (yeşil nokta).",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Üzerine geldiğinizde kenar çubuğu simgeleri kısa bir animasyon oynatır. Düz, sabit simgeler olarak tutmak için bunu kapatın.",
-  "Sign in with Full mode to use this catalog.":
-    "Bu kataloğu kullanmak için Tam mod ile oturum açın.",
   "Sign out of Stremio": "Stremio oturumunu kapat",
   "Signed in": "Oturum açıldı",
   "Signed in as {email}. Your library, add-ons and watch history sync with Stremio.":
@@ -600,8 +574,6 @@ const newStrings: Record<string, string> = {
   "Refresh interval": "Yenileme aralığı",
   "Refresh unit": "Yenileme birimi",
   "No collections on these servers.": "Bu sunucularda koleksiyon yok.",
-  "Signs in to Letterboxd and unlocks your diary, friends activity and ratings.":
-    "Letterboxd'da oturum açar ve günlüğünüzün, arkadaş etkinliğinin ve puanlarınızın kilidini açar.",
   "Simkl progress": "Simkl ilerlemesi",
   "Simkl rails are turned off, so none of the rows below appear on Home yet.":
     "Simkl şeritleri kapalı, bu yüzden aşağıdaki satırların hiçbiri henüz Ana Sayfada görünmüyor.",
@@ -655,8 +627,6 @@ const newStrings: Record<string, string> = {
     "Zaman çizelgesinin dolu kısmı. Varsayılan, Loaf vurgunuzu izler.",
   "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
     "Loaf ile dağıtılan yazılımı kapsayan her lisansın tam metni. Bir kopyasını kaydetmek için herhangi bir girdiyi seçin.",
-  "The handle in your profile address, letterboxd.com/your-name.":
-    "Profil adresinizdeki kullanıcı adı, letterboxd.com/adiniz.",
   "The principal open source components Loaf is built from.":
     "Loaf'un üzerine kurulduğu başlıca açık kaynak bileşenler.",
   "The release Loaf watches for. Everything else on this page narrows it down.":
@@ -679,8 +649,6 @@ const newStrings: Record<string, string> = {
   "Then notify": "Sonra bildir",
   "These organisations provide their services to Loaf at no cost.":
     "Bu kuruluşlar hizmetlerini Loaf'a ücretsiz sunar.",
-  "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
-    "Bu satırlar açık ama ana sayfanızdan gizli. Birini geri getirmek için Göster'i seçin.",
   "This badge is hidden everywhere streams show format chips.":
     "Bu rozet, yayınların biçim etiketleri gösterdiği her yerde gizlidir.",
   "This badge uses art you picked instead of Loaf's default.":
@@ -701,8 +669,6 @@ const newStrings: Record<string, string> = {
     "Kuralı tutmak ama şimdilik hiçbir şey göndermemesini sağlamak için bunu kapatın.",
   "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
     "Bunu açarsanız Loaf yalnızca yıldızladığınız Canlı TV kanallarını izler. Kapalı olması, oynatma listelerinizdeki her kanal anlamına gelir.",
-  "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
-    "Bunu açmak, Letterboxd kataloglarınızı ana sayfaya ve her film sayfasına bir Letterboxd paneli ekler.",
   "Type any release name here to see what Loaf would badge it with.":
     "Loaf'un hangi rozeti vereceğini görmek için buraya herhangi bir sürüm adı yazın.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
@@ -754,7 +720,6 @@ const newStrings: Record<string, string> = {
   "{n} badges use art you picked instead of Loaf's default.":
     "{n} rozet, Loaf'un varsayılanı yerine seçtiğiniz görseli kullanıyor.",
   "{n} badges, by {name}": "{n} rozet, {name} tarafından",
-  "{n} films.": "{n} film.",
   "{n} followed": "{n} takip ediliyor",
   "{n} found": "{n} bulundu",
   "{n} images in that pack could not be loaded.": "Bu paketteki {n} görsel yüklenemedi.",
@@ -1582,5 +1547,24 @@ const newStrings: Record<string, string> = {
   "Type an mpv option, or help": "Bir mpv seçeneği ya da help yazın",
   "Not a command. Type help for examples.": "Bu bir komut değil. Örnekler için help yazın.",
   "Next season": "Sonraki sezon",
+  "This Stremboxd address has no watchlist.": "Bu Stremboxd adresinde izleme listesi yok.",
+  "Open stremboxd.com": "stremboxd.com'u aç",
+  "Letterboxd comes into Loaf as an addon, with an address from stremboxd.com.":
+    "Letterboxd, stremboxd.com'dan alınan bir adresle Loaf'a eklenti olarak gelir.",
+  "The Stremboxd addon is installed. Change what it shows on stremboxd.com.":
+    "Stremboxd eklentisi yüklü. Neyi gösterdiğini stremboxd.com'dan değiştirin.",
+  "Get your address": "Adresinizi alın",
+  "Set up what you want on stremboxd.com and copy the address it gives you.":
+    "stremboxd.com'da istediğinizi ayarlayın ve verdiği adresi kopyalayın.",
+  "Letterboxd has to be set up again with an address from stremboxd.com.":
+    "Letterboxd'ın stremboxd.com'dan alınan bir adresle yeniden kurulması gerekiyor.",
+  "Addon address": "Eklenti adresi",
+  "Paste the address from stremboxd.com.": "stremboxd.com'dan aldığınız adresi yapıştırın.",
+  "Your watchlist and lists, as an addon from stremboxd.com.":
+    "İzleme listeniz ve listeleriniz, stremboxd.com'dan bir eklenti olarak.",
+  "Add Letterboxd as an addon with an address from stremboxd.com.":
+    "Letterboxd'ı stremboxd.com'dan alınan bir adresle eklenti olarak ekleyin.",
+  "That isn't a Stremboxd address. Copy the address from stremboxd.com.":
+    "Bu bir Stremboxd adresi değil. Adresi stremboxd.com'dan kopyalayın.",
 };
 export default newStrings;

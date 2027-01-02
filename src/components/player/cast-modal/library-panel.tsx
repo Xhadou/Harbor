@@ -60,9 +60,17 @@ export function LibraryPanel() {
     if (tab === "trakt" && !traktConnected) setTab("library");
     else if (tab === "anilist" && !anilistConnected) setTab("library");
     else if (tab === "simkl" && !simklConnected) setTab("library");
-    else if (tab === "letterboxd" && !lb.isActive) setTab("library");
+    else if (tab === "letterboxd" && lb.ready && !lb.isConnected) setTab("library");
     else if (tab === "mal" && !malConnected) setTab("library");
-  }, [tab, traktConnected, anilistConnected, simklConnected, malConnected, lb.isActive]);
+  }, [
+    tab,
+    traktConnected,
+    anilistConnected,
+    simklConnected,
+    malConnected,
+    lb.ready,
+    lb.isConnected,
+  ]);
 
   return (
     <div className="flex flex-col gap-5 px-5 pb-8">
@@ -96,7 +104,7 @@ export function LibraryPanel() {
             Simkl
           </TabBtn>
         )}
-        {lb.isActive && (
+        {lb.isConnected && (
           <TabBtn active={tab === "letterboxd"} onClick={() => setTab("letterboxd")}>
             Letterboxd
           </TabBtn>
@@ -110,7 +118,7 @@ export function LibraryPanel() {
         {tab === "trakt" && traktConnected && <TraktTab />}
         {tab === "anilist" && anilistConnected && <AnilistTab />}
         {tab === "simkl" && simklConnected && <SimklTab />}
-        {tab === "letterboxd" && lb.isActive && <LetterboxdTab />}
+        {tab === "letterboxd" && lb.isConnected && <LetterboxdTab />}
         {tab === "mal" && malConnected && <MalTab />}
       </SoftSwap>
     </div>

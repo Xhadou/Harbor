@@ -160,10 +160,7 @@ const newStrings: Record<string, string> = {
   "640 × 360. Fastest to start, softest picture.":
     "640 × 360. El más rápido en arrancar, con la imagen más suave.",
   "90 seconds": "90 segundos",
-  "A Letterboxd list you added by address.": "Una lista de Letterboxd que añadiste por dirección.",
-  "A list by {owner}, {n} films.": "Una lista de {owner}, {n} películas.",
   "A list by {owner}, {n} films.#one": "Una lista de {owner}, {n} película.",
-  "A list by {owner}.": "Una lista de {owner}.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "Un archivo de paquete enumera tus imágenes con nombres y conjuntos. Apunta los elementos a archivos junto al JSON, a enlaces http o inclúyelos como URI de datos. Pasa el cursor sobre un conjunto importado y pulsa Exportar para guardarlo.",
   "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
@@ -201,8 +198,6 @@ const newStrings: Record<string, string> = {
   "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
     "Paquetes de imágenes de insignias que instalaste desde la tienda de la comunidad. Elimina uno para devolver sus insignias a las predeterminadas de Loaf.",
   "Badges you have changed": "Insignias que has cambiado",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
-    "Trae tu lista de pendientes, diario, películas favoritas y listas de Letterboxd a Loaf mediante el puente de Stremboxd.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Crea un paquete con una de estas herramientas, exporta el JSON, alójalo como gist y pega abajo el enlace sin formato.",
   "Built on": "Creado con",
@@ -223,8 +218,6 @@ const newStrings: Record<string, string> = {
   "Change the ratio while watching": "Cambiar la relación de aspecto mientras ves",
   "Change the shortcut for {name}": "Cambiar el atajo de {name}",
   "Charity Navigator": "Charity Navigator",
-  "Checks the username against Stremboxd and turns on the catalogs it finds.":
-    "Comprueba el nombre de usuario en Stremboxd y activa los catálogos que encuentra.",
   "Chips are off, so the row stays bare.":
     "Las etiquetas están desactivadas, así que la fila queda sin ellas.",
   "Choose a file": "Elegir un archivo",
@@ -242,7 +235,6 @@ const newStrings: Record<string, string> = {
   Compatibility: "Compatibilidad",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.":
     "Conecta bibliotecas de Jellyfin, Emby y Plex en este dispositivo. Las credenciales se guardan en el almacén seguro nativo. Cada servidor mantiene su propio calendario de actualización, y los títulos en caché siguen disponibles mientras un servidor está sin conexión.",
-  "Connected. {n} catalogs are available.": "Conectado. Hay {n} catálogos disponibles.",
   "Connected. {n} catalogs are available.#one": "Conectado. Hay {n} catálogo disponible.",
   "Continue Watching on Home": "Seguir viendo en Inicio",
   "Continue Watching sources": "Fuentes de Seguir viendo",
@@ -300,10 +292,6 @@ const newStrings: Record<string, string> = {
     "Sigue a un club para fijar sus partidos y resultados",
   "Frosts the still image on each unwatched episode in the list.":
     "Aplica un efecto escarchado a la imagen fija de cada episodio sin ver de la lista.",
-  "Full mode is active, so diary, friends activity and your ratings all work.":
-    "El modo completo está activo, así que el diario, la actividad de tus amigos y tus valoraciones funcionan.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
-    "El modo completo inicia sesión con tu contraseña de Letterboxd para que también funcionen tu diario, la actividad de tus amigos y tus valoraciones personales. La contraseña solo se envía a Stremboxd para obtener un token y Loaf nunca la guarda.",
   "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
     "Referencia completa del formato de paquetes: docs/avatar-packs.md en el repositorio de Loaf.",
   GB: "JD",
@@ -397,8 +385,6 @@ const newStrings: Record<string, string> = {
   Independence: "Independencia",
   "Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.":
     "Mantiene visibles los subtítulos cuando el reproductor se reduce a la ventana flotante pequeña. Desactívalo para ocultarlos ahí.",
-  "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
-    "Letterboxd pidió un segundo paso. Introduce el código de seis dígitos y vuelve a conectarte.",
   "Licence texts": "Textos de licencia",
   "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
     "Esta aplicación incluye software GPL, por lo que se distribuye bajo la GNU GPL, versión 3 o posterior, sin garantía. El código propio de Loaf está bajo la licencia MIT.",
@@ -459,8 +445,6 @@ const newStrings: Record<string, string> = {
     "Solo la tarjeta se ensancha. El texto mantiene su tamaño, así que tarjetas más grandes significan imágenes más grandes y menos en pantalla.",
   "Opens Stremio's donation page in your browser.":
     "Abre la página de donaciones de Stremio en tu navegador.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
-    "Abre stremboxd.com, el puente de la comunidad que lee Letterboxd en nombre de Loaf.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "Abre tres editores para CSS, JavaScript y una superposición HTML. Los cambios se aplican mientras escribes.",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -474,8 +458,6 @@ const newStrings: Record<string, string> = {
   "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
     "Pega un enlace a un png, webp o svg. Loaf lo usará para esta insignia en todos los lugares donde los streams muestran etiquetas de formato.",
   "Paste from clipboard": "Pegar del portapapeles",
-  "Paste the address of any public Letterboxd list to add it as its own row.":
-    "Pega la dirección de cualquier lista pública de Letterboxd para añadirla como su propia fila.",
   "Paste the page address": "Pega la dirección de la página",
   "Pattern to match": "Patrón que debe coincidir",
   "Peek at a title on hover": "Ver un título al pasar el cursor",
@@ -510,8 +492,6 @@ const newStrings: Record<string, string> = {
     "Publica la alerta en el canal de Discord configurado en la pestaña Destinos.",
   "Prefer these sources": "Preferir estas fuentes",
   "Previous match": "Partido anterior",
-  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
-    "El modo público lee tu cuenta solo con tu nombre de usuario. Obtienes tu lista de pendientes, las películas que te gustaron, lo popular de esta semana y el Top 250, sin necesidad de contraseña.",
   "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
     "Trae a Loaf todos los títulos de tu lista de pendientes de Trakt. Lo que ya esté guardado no se toca.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
@@ -522,8 +502,6 @@ const newStrings: Record<string, string> = {
     "Coloca un pequeño marcador en los pósteres que ya guardaste.",
   "Puts the current offset on screen while you nudge subtitle timing with Z or X, so you can see how far you have shifted them.":
     "Muestra en pantalla el desfase actual mientras ajustas la sincronización de los subtítulos con Z o X, para que veas cuánto los has movido.",
-  "Puts the score you gave a film in the corner of its poster, wherever Letterboxd has one for you.":
-    "Muestra en la esquina del póster la puntuación que le diste a una película, siempre que Letterboxd tenga una tuya.",
   "Read the source, file an issue, or fork it and send a patch.":
     "Lee el código fuente, abre una incidencia o haz un fork y envía un parche.",
   "Reading your environment details…": "Leyendo los detalles de tu entorno…",
@@ -574,8 +552,6 @@ const newStrings: Record<string, string> = {
     "Envía a Trakt todos los títulos de tu lista de pendientes de Loaf. Se puede repetir sin riesgo: Trakt omite lo que ya tiene.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Envía la alerta mediante el bot de Telegram configurado en la pestaña Destinos.",
-  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
-    "Se envía una sola vez a Stremboxd para obtener un token de inicio de sesión. Loaf nunca lo guarda.",
   "Set as home team": "Establecer como equipo local",
   "Shader files": "Archivos de shaders",
   "Shadow strength": "Intensidad de la sombra",
@@ -596,8 +572,6 @@ const newStrings: Record<string, string> = {
     "Muestra un relleno más claro para lo que está en búfer o descargado por adelantado. Se oculta cuando el stream está totalmente en caché (punto verde).",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Los iconos de la barra lateral reproducen una breve animación al pasar el cursor. Desactívalo para dejarlos como iconos estáticos.",
-  "Sign in with Full mode to use this catalog.":
-    "Inicia sesión con el modo completo para usar este catálogo.",
   "Sign out of Stremio": "Cerrar sesión en Stremio",
   "Signed in": "Sesión iniciada",
   "Signed in as {email}. Your library, add-ons and watch history sync with Stremio.":
@@ -612,8 +586,6 @@ const newStrings: Record<string, string> = {
   "Refresh interval": "Intervalo de actualización",
   "Refresh unit": "Unidad de actualización",
   "No collections on these servers.": "No hay colecciones en estos servidores.",
-  "Signs in to Letterboxd and unlocks your diary, friends activity and ratings.":
-    "Inicia sesión en Letterboxd y desbloquea tu diario, la actividad de tus amigos y tus valoraciones.",
   "Simkl progress": "Progreso de Simkl",
   "Simkl rails are turned off, so none of the rows below appear on Home yet.":
     "Las filas de Simkl están desactivadas, así que ninguna de las filas de abajo aparece todavía en Inicio.",
@@ -667,8 +639,6 @@ const newStrings: Record<string, string> = {
     "La parte rellena de la línea de tiempo. Por defecto sigue el color de acento de Loaf.",
   "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
     "El texto completo de cada licencia del software que se distribuye con Loaf. Selecciona cualquier entrada para guardar una copia.",
-  "The handle in your profile address, letterboxd.com/your-name.":
-    "El nombre de tu dirección de perfil, letterboxd.com/tu-nombre.",
   "The principal open source components Loaf is built from.":
     "Los principales componentes de código abierto con los que está construido Loaf.",
   "The release Loaf watches for. Everything else on this page narrows it down.":
@@ -692,8 +662,6 @@ const newStrings: Record<string, string> = {
   "Then notify": "Luego avisar",
   "These organisations provide their services to Loaf at no cost.":
     "Estas organizaciones prestan sus servicios a Loaf sin coste.",
-  "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
-    "Estas filas están activadas pero ocultas en tu página de inicio. Elige Mostrar para recuperar una.",
   "This badge is hidden everywhere streams show format chips.":
     "Esta insignia está oculta en todos los lugares donde los streams muestran etiquetas de formato.",
   "This badge uses art you picked instead of Loaf's default.":
@@ -714,8 +682,6 @@ const newStrings: Record<string, string> = {
     "Desactívalo para conservar la regla pero que deje de enviar nada por ahora.",
   "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
     "Si lo activas, Loaf vigila solo los canales de TV en vivo que marcaste con estrella. Desactivado significa todos los canales de tus listas.",
-  "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
-    "Al activarlo, tus catálogos de Letterboxd se añaden a la página de inicio y un panel de Letterboxd a cada página de película.",
   "Type any release name here to see what Loaf would badge it with.":
     "Escribe aquí el nombre de cualquier versión para ver con qué insignias la marcaría Loaf.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
@@ -772,7 +738,6 @@ const newStrings: Record<string, string> = {
     "{n} insignia usa una imagen que elegiste en lugar de la predeterminada de Loaf.",
   "{n} badges, by {name}": "{n} insignias, de {name}",
   "{n} badges, by {name}#one": "{n} insignia, de {name}",
-  "{n} films.": "{n} películas.",
   "{n} films.#one": "{n} película.",
   "{n} followed": "{n} seguidos",
   "{n} followed#one": "{n} seguido",
@@ -1641,5 +1606,25 @@ const newStrings: Record<string, string> = {
   "Type an mpv option, or help": "Escribe una opción de mpv, o help",
   "Not a command. Type help for examples.": "No es un comando. Escribe help para ver ejemplos.",
   "Next season": "Temporada siguiente",
+  "This Stremboxd address has no watchlist.":
+    "Esta dirección de Stremboxd no tiene lista de seguimiento.",
+  "Open stremboxd.com": "Abrir stremboxd.com",
+  "Letterboxd comes into Loaf as an addon, with an address from stremboxd.com.":
+    "Letterboxd llega a Loaf como complemento, con una dirección de stremboxd.com.",
+  "The Stremboxd addon is installed. Change what it shows on stremboxd.com.":
+    "El complemento de Stremboxd está instalado. Cambia lo que muestra en stremboxd.com.",
+  "Get your address": "Obtén tu dirección",
+  "Set up what you want on stremboxd.com and copy the address it gives you.":
+    "Configura lo que quieras en stremboxd.com y copia la dirección que te da.",
+  "Letterboxd has to be set up again with an address from stremboxd.com.":
+    "Hay que volver a configurar Letterboxd con una dirección de stremboxd.com.",
+  "Addon address": "Dirección del complemento",
+  "Paste the address from stremboxd.com.": "Pega la dirección de stremboxd.com.",
+  "Your watchlist and lists, as an addon from stremboxd.com.":
+    "Tu lista de seguimiento y tus listas, como complemento de stremboxd.com.",
+  "Add Letterboxd as an addon with an address from stremboxd.com.":
+    "Añade Letterboxd como complemento con una dirección de stremboxd.com.",
+  "That isn't a Stremboxd address. Copy the address from stremboxd.com.":
+    "Esa no es una dirección de Stremboxd. Copia la dirección desde stremboxd.com.",
 };
 export default newStrings;

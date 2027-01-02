@@ -243,7 +243,7 @@ const SECTION_META: Record<SectionId, { label: string; sub: string }> = {
   },
   letterboxd: {
     label: "Letterboxd",
-    sub: "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.",
+    sub: "Add Letterboxd as an addon with an address from stremboxd.com.",
   },
   relay: {
     label: "Loaf Relay",

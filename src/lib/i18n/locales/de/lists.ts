@@ -1,5 +1,4 @@
 const lists: Record<string, string> = {
-  "Add a list": "Liste hinzufügen",
   "Add list": "Liste hinzufügen",
   "Around {min} min": "Etwa {min} Min.",
   "Every saga in one place. Search anything: if it exists, it's here.":

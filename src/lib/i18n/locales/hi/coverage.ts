@@ -762,7 +762,6 @@ const coverage: Record<string, string> = {
   "Stop test": "टेस्ट रोकें",
   Streams: "स्ट्रीम्स",
   Studio: "स्टूडियो",
-  Submit: "सबमिट करें",
   Subtitle: "सबटाइटल",
   "Subtitle sync indicator": "सबटाइटल सिंक संकेतक",
   "Subtitles appear early": "सबटाइटल जल्दी दिखाई देते हैं",

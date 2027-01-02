@@ -118,7 +118,6 @@ const catalog10: Record<string, string> = {
     "Dostawca zwrócił stronę internetową zamiast playlisty",
   Provocations: "Prowokacje",
   Psychological: "Psychologiczne",
-  Public: "Publiczny",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "Tryb publiczny wymaga tylko nazwy użytkownika: udostępnia listę do obejrzenia, polubione filmy, popularne pozycje i Top 250. Hasło nie jest wymagane.",
   "Publish a theme, share a list, keep both when you reinstall.":
@@ -203,7 +202,6 @@ const catalog10: Record<string, string> = {
   "Rate on SIMKL": "Oceń w SIMKL",
   "Rate on stremio-addons.net": "Oceń na stremio-addons.net",
   "Rate this build": "Oceń tę kompilację",
-  "Rate this film": "Oceń ten film",
   Rated: "Ocenione",
   "Rated {r}+": "Ocena {r}+",
   Rating: "Ocena",
@@ -277,7 +275,6 @@ const catalog10: Record<string, string> = {
   "Recent searches": "Ostatnie wyszukiwania",
   "Recently finished": "Ostatnio zakończone",
   Recommended: "Polecane",
-  "Recommended for You": "Polecane dla Ciebie",
   "Recommended for you": "Polecane dla Ciebie",
   Reconfigure: "Skonfiguruj ponownie",
   "Reconnecting…": "Ponowne łączenie…",
@@ -391,7 +388,6 @@ const catalog10: Record<string, string> = {
   "Remove pack": "Usuń pakiet",
   'Remove playlist "{name}"?': "Usunąć playlistę „{name}”?",
   "Remove preset": "Usuń ustawienie wstępne",
-  "Remove rating": "Usuń ocenę",
   "Remove reminder": "Usuń przypomnienie",
   "Remove shows once you're caught up":
     "Usuwaj seriale po obejrzeniu wszystkich dostępnych odcinków",

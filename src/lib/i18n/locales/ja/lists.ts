@@ -1,5 +1,4 @@
 const lists: Record<string, string> = {
-  "Add a list": "リストを追加",
   "Add list": "リストを追加",
   "List URL or ID": "リストのURLまたはID",
   "No lists yet": "リストはまだありません",

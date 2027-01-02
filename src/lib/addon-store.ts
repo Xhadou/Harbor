@@ -553,12 +553,16 @@ export async function installAddon(id: string, transportUrl: string): Promise<Ad
 
 export async function installFromUrl(
   rawUrl: string,
-  options: { replaceId?: string } = {},
+  /** `onlyId`: any other addon is refused before anything is changed. */
+  options: { replaceId?: string; onlyId?: string } = {},
 ): Promise<InstallResult> {
   const parsed = parseAddonUrl(rawUrl);
   if (parsed.kind === "error") throw new Error(parsed.message);
   const manifest = await fetchManifestAt(parsed.url);
   const id = manifest.id;
+  if (options.onlyId && id !== options.onlyId) {
+    throw new Error("That isn't a Stremboxd address. Copy the address from stremboxd.com.");
+  }
   const before = loadInstalled();
   const replaceId = options.replaceId && options.replaceId !== id ? options.replaceId : null;
   const replacedById = before.some((a) => a.id === id);

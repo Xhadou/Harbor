@@ -1,5 +1,4 @@
 const appFill: Record<string, string> = {
-  "+ Watchlist": "+ Merkliste",
   "1 episode": "1 Folge",
   "1 episode on disk": "1 Folge auf der Festplatte",
   "1 file": "1 Datei",
@@ -91,7 +90,6 @@ const appFill: Record<string, string> = {
     "Avatare werden quadratisch angezeigt, daher füllen quadratische Bilder die Kachel vollständig aus. Andere werden mittig zugeschnitten.",
   "Average /10": "Durchschnitt /10",
   "Average time": "Durchschnittliche Zeit",
-  "Avg ★ {rating}": "Ø ★ {rating}",
   "Awards & Recognition": "Auszeichnungen & Anerkennung",
   "Back 10s": "10 s zurück",
   "Back to results": "Zurück zu den Ergebnissen",
@@ -204,7 +202,6 @@ const appFill: Record<string, string> = {
   "Downloading speech model {pct}%": "Sprachmodell wird heruntergeladen: {pct}%",
   "Drop images to add them": "Bilder zum Hinzufügen hier ablegen",
   "Edit reminder": "Erinnerung bearbeiten",
-  "Edit row": "Zeile bearbeiten",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
     "Bearbeite dein Profil und ordne es nach deinen Wünschen: Wähle eine Schriftart und einen Hintergrund und ziehe deine Karten in die gewünschte Reihenfolge.",
   "Embedded subtitles changing size between titles, or showing empty boxes? Switch to Use my style for a consistent size. For boxes, also choose Arabic under Font.":
@@ -343,7 +340,6 @@ const appFill: Record<string, string> = {
   "Last updated {ago}": "Zuletzt aktualisiert {ago}",
   "Leave the show?": "Wiedergabe verlassen?",
   "Letterboxd Reviews": "Letterboxd-Rezensionen",
-  "Letterboxd unavailable right now.": "Letterboxd ist derzeit nicht verfügbar.",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
     "Die Mediathek enthält alles aus Stremio, Trakt und von diesem Gerät; mit „Gesehenes ausblenden“ bleiben nur Titel, die du noch nicht angesehen hast. Im Verlauf siehst du, was du angesehen hast. Unter „Lokal“ findest du Dateien auf deinem Computer.",
   "Hide watched": "Gesehenes ausblenden",
@@ -364,7 +360,6 @@ const appFill: Record<string, string> = {
   "Load more comments": "Weitere Kommentare laden",
   "Loaded {loaded} of {total} movies...": "{loaded} von {total} Filmen geladen...",
   "Loaded {loaded} of {total} shows...": "{loaded} von {total} Serien geladen...",
-  "Loading Letterboxd…": "Letterboxd wird geladen…",
   "Loading episodes...": "Folgen werden geladen...",
   "Loading friends' reviews…": "Rezensionen von Freunden werden geladen…",
   "Loading movies...": "Filme werden geladen...",
@@ -467,7 +462,6 @@ const appFill: Record<string, string> = {
   "No videos right now. Ask a grown-up!": "Gerade gibt es keine Videos. Frag einen Erwachsenen!",
   "Not enough dialogue to sync": "Nicht genügend Dialog für die Synchronisierung",
   "Not now": "Nicht jetzt",
-  "Not rated": "Nicht bewertet",
   "Not right?": "Stimmt nicht?",
   "Not the one? Search every source again": "Nicht das Richtige? Alle Quellen erneut durchsuchen",
   "Nothing here yet!": "Hier ist noch nichts!",
@@ -490,7 +484,6 @@ const appFill: Record<string, string> = {
   "Open Voyages": "Voyages öffnen",
   "Open in browser": "Im Browser öffnen",
   "Open manga": "Manga öffnen",
-  "Open on Letterboxd": "Auf Letterboxd öffnen",
   "Open review source": "Rezensionsquelle öffnen",
   "Open stream in browser": "Stream im Browser öffnen",
   "Open this link on a phone on the same Wi-Fi to flip pages, zoom, and pick chapters with gestures. Keep this reader open.":
@@ -545,7 +538,6 @@ const appFill: Record<string, string> = {
   "Quit Loaf": "Loaf beenden",
   "Ranking the best matches": "Beste Treffer werden ermittelt",
   "Rate on SIMKL": "Auf SIMKL bewerten",
-  "Rate this film": "Diesen Film bewerten",
   "Read full": "Vollständig lesen",
   "Read more": "Weiterlesen",
   "Read titles, ids, and any poster/logo/backdrop already saved next to your files. Missing images are filled from TMDB.":
@@ -845,7 +837,6 @@ const appFill: Record<string, string> = {
     "Du hast {max} Listen erreicht. Entferne eine, um Platz zu schaffen.",
   "You own the content": "Du besitzt den Inhalt",
   "You saw the whole run through.": "Du hast alles bis zum Ende angesehen.",
-  "You ★ {rating}": "Du ★ {rating}",
   "You'll leave the player and open the full details page.":
     "Du verlässt die Wiedergabeansicht und öffnest die vollständige Detailseite.",
   "You've hidden every catalog that matched.": "Du hast alle passenden Kataloge ausgeblendet.",
@@ -929,12 +920,6 @@ const appFill: Record<string, string> = {
   "{title} overview": "Übersicht zu {title}",
   "“Cached” just means your addon thinks that file is already saved on your debrid, ready to play instantly. That flag isn’t always right: sometimes the file isn’t actually there yet. When that happens the source won’t start, or it plays a short broken clip. It’s not a Loaf problem: pick another source, or give it a minute to finish caching and try again.":
     "„Zwischengespeichert“ bedeutet lediglich, dass dein Add-on davon ausgeht, dass die Datei bereits bei deinem Debrid-Dienst gespeichert ist und sofort abgespielt werden kann. Diese Kennzeichnung stimmt nicht immer: Manchmal ist die Datei tatsächlich noch nicht vorhanden. Dann startet die Quelle nicht oder spielt nur einen kurzen, fehlerhaften Clip ab. Das ist kein Problem von Loaf: Wähle eine andere Quelle oder warte eine Minute, bis die Zwischenspeicherung abgeschlossen ist, und versuche es erneut.",
-  "○ Mark watched": "○ Als gesehen markieren",
-  "★ Rate": "★ Bewerten",
-  "★ {rating} — Change": "★ {rating} - Ändern",
-  "♡ Like": "♡ Gefällt mir",
-  "♥ Liked": "♥ Gefällt mir",
-  "✓ Watched": "✓ Gesehen",
 };
 
 export default appFill;

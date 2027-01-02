@@ -997,7 +997,6 @@ const miscC: Record<string, string> = {
     'Bir şirketle "NDA" imzalıyorsunuz. Şunu kabul etmiş olursunuz:',
   "You spent past your balance": "Bakiyenizden fazlasını harcadınız",
   "You were mentioned": "Sizden bahsedildi",
-  "You ★ {rating}": "Siz ★ {rating}",
   "You'll compete with peers for it": "Bunu almak için meslektaşlarınızla rekabet edeceğinizi",
   "You'll stay in the room either way. Keep watching alone, or step out of the player.":
     "Her iki durumda da odada kalacaksın. Tek başına izlemeye devam et veya oynatıcıdan çık.",
@@ -1317,12 +1316,6 @@ const miscC: Record<string, string> = {
   "دوري MLS": "MLS Ligi",
   "≈{count}m left": "≈{count} dk kaldı",
   "≈{count}s left": "≈{count} sn kaldı",
-  "○ Mark watched": "○ İzlendi olarak işaretle",
-  "★ Rate": "★ Puan ver",
-  "★ {rating} — Change": "★ {rating} · Değiştir",
-  "♡ Like": "♡ Beğen",
-  "♥ Liked": "♥ Beğenildi",
-  "✓ Watched": "✓ İzlendi",
 };
 
 export default miscC;

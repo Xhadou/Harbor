@@ -11,7 +11,7 @@ import { useMal } from "@/lib/mal/provider";
 import { useSimkl } from "@/lib/simkl/provider";
 import { useTrakt } from "@/lib/trakt/provider";
 import { usePublicMetaDb } from "@/lib/publicmetadb/provider";
-import { useSettings } from "@/lib/settings";
+import { useLetterboxd } from "@/lib/stremboxd/provider";
 import { useT } from "@/lib/i18n";
 import { ROW_DESC } from "./kit";
 import { consumeTracker } from "./tracker-request";
@@ -34,13 +34,12 @@ const PublicMetaDbPanel = lazy(() =>
 
 type TrackerId = "trakt" | "simkl" | "anilist" | "mal" | "letterboxd" | "publicmetadb";
 
-/** The sign-in each tracker is stored as (account-signins.ts). */
-const SIGNIN: Record<TrackerId, string> = {
+/** The sign-in each tracker is stored as (account-signins.ts). Letterboxd is an addon, not one. */
+const SIGNIN: Record<Exclude<TrackerId, "letterboxd">, string> = {
   trakt: "harbor.trakt.session.v1",
   simkl: "harbor.simkl.session.v1",
   anilist: "harbor.anilist.session.v1",
   mal: "harbor.mal.session.v1",
-  letterboxd: "harbor.letterboxd.session.v1",
   publicmetadb: "harbor.publicmetadb.session.v1",
 };
 
@@ -48,7 +47,7 @@ const SIGNIN: Record<TrackerId, string> = {
  * A profile other than the primary picks the primary's connection or its own. Using the
  * primary's, the tracker's own panel stays hidden: its Disconnect would sign the primary out.
  */
-function TrackerSource({ id, children }: { id: TrackerId; children: React.ReactNode }) {
+function TrackerSource({ id, children }: { id: keyof typeof SIGNIN; children: React.ReactNode }) {
   const c = useCredentialSource(SIGNIN[id]);
   return (
     <>
@@ -87,7 +86,7 @@ const TRACKERS: Array<{ id: TrackerId; name: string; logo: string; blurb: string
     id: "letterboxd",
     name: "Letterboxd",
     logo: letterboxdLogo,
-    blurb: "Brings your watchlist, diary, likes and lists in through the Stremboxd bridge.",
+    blurb: "Your watchlist and lists, as an addon from stremboxd.com.",
   },
   {
     id: "publicmetadb",
@@ -103,7 +102,7 @@ export function TrackersPanel() {
     const req = consumeTracker();
     return (TRACKERS.some((s) => s.id === req) ? req : "trakt") as TrackerId;
   });
-  const { settings } = useSettings();
+  const letterboxd = useLetterboxd();
   const trakt = useTrakt();
   const simkl = useSimkl();
   const anilist = useAnilist();
@@ -114,7 +113,7 @@ export function TrackersPanel() {
     simkl: simkl.isConnected,
     anilist: anilist.isConnected,
     mal: mal.isConnected,
-    letterboxd: !!settings.letterboxd?.enabled && !!settings.letterboxd?.username,
+    letterboxd: letterboxd.isConnected,
     publicmetadb: publicmetadb.isConnected,
   };
   const total = TRACKERS.filter((s) => connected[s.id]).length;
@@ -140,14 +139,17 @@ export function TrackersPanel() {
             <div className="h-40 rounded-[10px] bg-elevated" aria-label={t("Loading settings")} />
           }
         >
-          <TrackerSource id={active}>
-            {active === "trakt" && <TraktPanel />}
-            {active === "simkl" && <SimklPanel />}
-            {active === "anilist" && <AnilistPanel />}
-            {active === "mal" && <MalPanel />}
-            {active === "letterboxd" && <LetterboxdPanel />}
-            {active === "publicmetadb" && <PublicMetaDbPanel />}
-          </TrackerSource>
+          {active === "letterboxd" ? (
+            <LetterboxdPanel />
+          ) : (
+            <TrackerSource id={active}>
+              {active === "trakt" && <TraktPanel />}
+              {active === "simkl" && <SimklPanel />}
+              {active === "anilist" && <AnilistPanel />}
+              {active === "mal" && <MalPanel />}
+              {active === "publicmetadb" && <PublicMetaDbPanel />}
+            </TrackerSource>
+          )}
         </Suspense>
       </SoftDiv>
     </>

@@ -107,7 +107,6 @@ const catalog01: Record<string, string> = {
   "About AniList": "AniList 정보",
   "About MyAnimeList": "MyAnimeList 정보",
   "About Simkl": "Simkl 정보",
-  "About Stremboxd": "Stremboxd 정보",
   "About Trakt": "Trakt 정보",
   "About a minute. Free for personal use.": "약 1분이 걸립니다. 개인 용도는 무료입니다.",
   "About avatar packs": "아바타 팩 정보",
@@ -199,7 +198,6 @@ const catalog01: Record<string, string> = {
     "먼저 표시 이름을 추가하세요. 프로필에 표시되는 이름입니다.",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "친구를 추가하면 친구의 시청 내역, 평점, 즐겨찾기가 여기에 표시됩니다.",
-  "Add a list": "목록 하나 추가",
   "Add a playlist": "재생목록 추가",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "다른 사람의 프로필을 추가하면 모두가 각자의 이어 보기, 시청 기록, 진행 상황을 유지할 수 있습니다.",
@@ -654,7 +652,6 @@ const catalog01: Record<string, string> = {
   "Average /10": "평균 /10",
   "Average /5": "평균 /5",
   "Average time": "평균 시간",
-  "Avg ★ {rating}": "평균 ★ {rating}",
   Award: "상",
   "Award Icons": "어워드 아이콘",
   "Award Nominee": "수상 후보",

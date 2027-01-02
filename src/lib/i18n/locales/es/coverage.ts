@@ -315,7 +315,6 @@ const coverage: Record<string, string> = {
   Stay: "Permanecer",
   Streams: "Fuentes",
   Studio: "Estudio",
-  Submit: "Enviar",
   Subtitle: "Subtítulo",
   "Subtitle sync indicator": "Indicador de sincronización de subtítulos",
   Sync: "Sincronizar",

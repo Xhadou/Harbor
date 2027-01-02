@@ -440,7 +440,6 @@ const catalogGI: Record<string, string> = {
     "डिफ़ॉल्ट रूप से छिपा हुआ। मैनिफ़ेस्ट पाथ में अक्सर API कुंजियाँ (डीब्रिड टोकन, OMDB कुंजियाँ आदि) होती हैं, जिन्हें आप नहीं चाहेंगे कि पास खड़ा कोई व्यक्ति देखे।",
   "Hidden by filter: {reason}": "फ़िल्टर के कारण छिपाया गया: {reason}",
   "Hidden card": "छिपा हुआ कार्ड",
-  "Hidden catalogs": "छिपे हुए कैटलॉग",
   "Hidden gems": "छिपे हुए नगीने",
   Hide: "छिपाएँ",
   "Hide HI/SDH": "HI/SDH छिपाएँ",

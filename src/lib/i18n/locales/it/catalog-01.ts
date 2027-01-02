@@ -23,7 +23,6 @@ const catalog01: Record<string, string> = {
     "nella pagina di configurazione nel browser integrato di Loaf. Scegli le opzioni. Quando fai clic su Installa nella pagina, Loaf rileva automaticamente il link e aggiorna l'Add-on.",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     "nella pagina di configurazione. Scegli le opzioni, poi copia il link di installazione fornito e incollalo qui sotto per aggiornare l'Add-on.",
-  "+ Watchlist": "+ Lista",
   "+{n} ep": "+{n} ep",
   "+{n} more": "+ altri {n}",
   ", then try again.": ", poi riprova.",
@@ -274,7 +273,6 @@ const catalog01: Record<string, string> = {
   "About AniList": "Informazioni su AniList",
   "About MyAnimeList": "Informazioni su MyAnimeList",
   "About Simkl": "Informazioni su Simkl",
-  "About Stremboxd": "Informazioni su Stremboxd",
   "About Trakt": "Informazioni su Trakt",
   "About a minute. Free for personal use.": "Circa un minuto. Gratis per uso personale.",
   "About avatar packs": "Informazioni sui pacchetti avatar",
@@ -368,7 +366,6 @@ const catalog01: Record<string, string> = {
     "Prima aggiungi un nome visualizzato. È il nome mostrato sul tuo profilo.",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "Aggiungi qualche amico e qui vedrai cosa guarda, le sue valutazioni e i suoi preferiti.",
-  "Add a list": "Aggiungi una lista",
   "Add a playlist": "Aggiungi una playlist",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "Aggiungi un profilo per un'altra persona: ognuno manterrà la propria sezione Continua a guardare, la propria cronologia e i propri progressi.",
@@ -821,7 +818,6 @@ const catalog01: Record<string, string> = {
   "Average /10": "Media /10",
   "Average /5": "Media /5",
   "Average time": "Tempo medio",
-  "Avg ★ {rating}": "Media ★ {rating}",
   Award: "Premio",
   "Award Icons": "Icone dei premi",
   "Award Nominee": "Candidato a un premio",

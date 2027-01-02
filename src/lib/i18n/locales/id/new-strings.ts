@@ -159,9 +159,6 @@ const newStrings: Record<string, string> = {
   "640 × 360. Fastest to start, softest picture.":
     "640 × 360. Paling cepat dimulai, gambar paling lembut.",
   "90 seconds": "90 detik",
-  "A Letterboxd list you added by address.": "Daftar Letterboxd yang Anda tambahkan lewat alamat.",
-  "A list by {owner}, {n} films.": "Daftar oleh {owner}, {n} film.",
-  "A list by {owner}.": "Daftar oleh {owner}.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "File paket mendaftar gambar Anda beserta nama dan set. Arahkan item ke file di samping JSON, ke tautan http, atau sematkan sebagai data URI. Arahkan kursor ke set yang Anda impor lalu tekan Ekspor untuk menuliskannya.",
   "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
@@ -199,8 +196,6 @@ const newStrings: Record<string, string> = {
   "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
     "Paket gambar lencana yang Anda pasang dari toko komunitas. Hapus satu untuk mengembalikan lencananya ke bawaan Loaf.",
   "Badges you have changed": "Lencana yang Anda ubah",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
-    "Bawa daftar tontonan, buku harian, film yang disukai, dan daftar Letterboxd Anda ke Loaf lewat jembatan Stremboxd.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Buat paket di salah satu alat ini, ekspor JSON-nya, host sebagai gist, lalu tempel tautan mentahnya di bawah.",
   "Built on": "Dibangun di atas",
@@ -219,8 +214,6 @@ const newStrings: Record<string, string> = {
   "Change the ratio while watching": "Ubah rasio saat menonton",
   "Change the shortcut for {name}": "Ubah pintasan untuk {name}",
   "Charity Navigator": "Charity Navigator",
-  "Checks the username against Stremboxd and turns on the catalogs it finds.":
-    "Memeriksa nama pengguna ke Stremboxd dan mengaktifkan katalog yang ditemukan.",
   "Chips are off, so the row stays bare.": "Chip dimatikan, jadi baris tetap polos.",
   "Choose a file": "Pilih file",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
@@ -237,7 +230,6 @@ const newStrings: Record<string, string> = {
   Compatibility: "Kompatibilitas",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.":
     "Hubungkan pustaka Jellyfin, Emby, dan Plex di perangkat ini. Kredensial tetap di penyimpanan rahasia bawaan. Setiap server punya jadwal penyegaran sendiri, dan judul yang di-cache tetap tersedia saat server offline.",
-  "Connected. {n} catalogs are available.": "Terhubung. {n} katalog tersedia.",
   "Continue Watching on Home": "Lanjutkan Menonton di Beranda",
   "Continue Watching sources": "Sumber Lanjutkan Menonton",
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
@@ -293,10 +285,6 @@ const newStrings: Record<string, string> = {
     "Ikuti klub untuk menyematkan jadwal dan hasil pertandingannya",
   "Frosts the still image on each unwatched episode in the list.":
     "Memburamkan gambar diam pada setiap episode yang belum ditonton di daftar.",
-  "Full mode is active, so diary, friends activity and your ratings all work.":
-    "Mode lengkap aktif, jadi buku harian, aktivitas teman, dan rating Anda semuanya berfungsi.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
-    "Mode lengkap masuk dengan kata sandi Letterboxd Anda agar buku harian, aktivitas teman, dan rating pribadi Anda juga berfungsi. Kata sandi hanya dikirim ke Stremboxd untuk mengambil token, dan Loaf tidak pernah menyimpannya.",
   "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
     "Referensi format paket lengkap: docs/avatar-packs.md di repositori Loaf.",
   GB: "GB",
@@ -390,8 +378,6 @@ const newStrings: Record<string, string> = {
   Independence: "Independensi",
   "Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.":
     "Menjaga subtitle tetap terlihat saat pemutar mengecil menjadi jendela kecil yang mengambang. Matikan untuk menyembunyikannya di sana.",
-  "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
-    "Letterboxd meminta langkah kedua. Masukkan kode enam digit, lalu hubungkan lagi.",
   "Licence texts": "Teks lisensi",
   "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
     "Aplikasi ini menyertakan perangkat lunak GPL, sehingga didistribusikan di bawah GNU GPL, versi 3 atau lebih baru, tanpa jaminan. Kode Loaf sendiri berada di bawah Lisensi MIT.",
@@ -450,8 +436,6 @@ const newStrings: Record<string, string> = {
     "Hanya kartu yang melebar. Ukuran teks tetap sama, jadi kartu lebih besar berarti gambar lebih besar dan lebih sedikit yang muat di layar.",
   "Opens Stremio's donation page in your browser.":
     "Membuka halaman donasi Stremio di browser Anda.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
-    "Membuka stremboxd.com, jembatan komunitas yang membaca Letterboxd atas nama Loaf.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "Membuka tiga editor untuk CSS, JavaScript, dan hamparan HTML. Perubahan berlaku saat Anda mengetik.",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -465,8 +449,6 @@ const newStrings: Record<string, string> = {
   "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
     "Tempel tautan ke png, webp, atau svg. Loaf akan memakainya untuk lencana ini di mana pun stream menampilkan chip format.",
   "Paste from clipboard": "Tempel dari papan klip",
-  "Paste the address of any public Letterboxd list to add it as its own row.":
-    "Tempel alamat daftar Letterboxd publik mana pun untuk menambahkannya sebagai baris tersendiri.",
   "Paste the page address": "Tempel alamat halaman",
   "Pattern to match": "Pola yang dicocokkan",
   "Peek at a title on hover": "Intip judul saat diarahkan kursor",
@@ -501,8 +483,6 @@ const newStrings: Record<string, string> = {
     "Kirim peringatan ke kanal Discord yang diatur di tab Tujuan.",
   "Prefer these sources": "Utamakan sumber ini",
   "Previous match": "Pertandingan sebelumnya",
-  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
-    "Mode publik membaca akun Anda hanya dengan nama pengguna. Anda mendapatkan daftar tontonan, film yang disukai, populer minggu ini, dan Top 250, tanpa perlu kata sandi.",
   "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
     "Tarik semua judul di daftar tontonan Trakt Anda ke Loaf. Apa pun yang sudah tersimpan dibiarkan.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
@@ -513,8 +493,6 @@ const newStrings: Record<string, string> = {
     "Memasang penanda kecil pada poster yang sudah Anda simpan.",
   "Puts the current offset on screen while you nudge subtitle timing with Z or X, so you can see how far you have shifted them.":
     "Menampilkan offset saat ini di layar ketika Anda menggeser waktu subtitle dengan Z atau X, agar Anda bisa melihat seberapa jauh pergeserannya.",
-  "Puts the score you gave a film in the corner of its poster, wherever Letterboxd has one for you.":
-    "Menampilkan skor yang Anda berikan pada film di sudut posternya, di mana pun Letterboxd memilikinya untuk Anda.",
   "Read the source, file an issue, or fork it and send a patch.":
     "Baca kodenya, laporkan masalah, atau fork lalu kirim patch.",
   "Reading your environment details…": "Membaca detail lingkungan Anda…",
@@ -565,8 +543,6 @@ const newStrings: Record<string, string> = {
     "Kirim setiap judul di daftar tontonan Loaf Anda ke Trakt. Aman dijalankan lagi, Trakt melewati apa pun yang sudah dimilikinya.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Kirim peringatan lewat bot Telegram yang diatur di tab Tujuan.",
-  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
-    "Dikirim sekali ke Stremboxd untuk mendapatkan token masuk. Loaf tidak pernah menyimpannya.",
   "Set as home team": "Jadikan tim kandang",
   "Shader files": "File shader",
   "Shadow strength": "Kekuatan bayangan",
@@ -587,8 +563,6 @@ const newStrings: Record<string, string> = {
     "Menampilkan isian yang lebih terang untuk seberapa banyak yang sudah di-buffer atau diunduh di depan. Bagian ini menyembunyikan diri setelah stream sepenuhnya di-cache (titik hijau).",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Ikon bilah samping memutar animasi singkat saat diarahkan kursor. Matikan untuk menjadikannya ikon statis biasa.",
-  "Sign in with Full mode to use this catalog.":
-    "Masuk dengan Mode lengkap untuk memakai katalog ini.",
   "Sign out of Stremio": "Keluar dari Stremio",
   "Signed in": "Sudah masuk",
   "Signed in as {email}. Your library, add-ons and watch history sync with Stremio.":
@@ -603,8 +577,6 @@ const newStrings: Record<string, string> = {
   "Refresh interval": "Interval penyegaran",
   "Refresh unit": "Satuan penyegaran",
   "No collections on these servers.": "Tidak ada koleksi di server ini.",
-  "Signs in to Letterboxd and unlocks your diary, friends activity and ratings.":
-    "Masuk ke Letterboxd dan membuka buku harian, aktivitas teman, serta rating Anda.",
   "Simkl progress": "Progres Simkl",
   "Simkl rails are turned off, so none of the rows below appear on Home yet.":
     "Baris Simkl dimatikan, jadi belum ada baris di bawah yang muncul di Beranda.",
@@ -658,8 +630,6 @@ const newStrings: Record<string, string> = {
     "Bagian timeline yang terisi. Bawaan mengikuti aksen Loaf Anda.",
   "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
     "Teks lengkap setiap lisensi yang mencakup perangkat lunak yang didistribusikan bersama Loaf. Pilih entri mana pun untuk menyimpan salinannya.",
-  "The handle in your profile address, letterboxd.com/your-name.":
-    "Handle di alamat profil Anda, letterboxd.com/nama-anda.",
   "The principal open source components Loaf is built from.":
     "Komponen sumber terbuka utama yang menjadi dasar Loaf.",
   "The release Loaf watches for. Everything else on this page narrows it down.":
@@ -683,8 +653,6 @@ const newStrings: Record<string, string> = {
   "Then notify": "Lalu beri tahu",
   "These organisations provide their services to Loaf at no cost.":
     "Organisasi-organisasi ini menyediakan layanannya kepada Loaf tanpa biaya.",
-  "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
-    "Baris ini aktif tetapi disembunyikan dari beranda Anda. Pilih Tampilkan untuk memunculkannya kembali.",
   "This badge is hidden everywhere streams show format chips.":
     "Lencana ini disembunyikan di mana pun stream menampilkan chip format.",
   "This badge uses art you picked instead of Loaf's default.":
@@ -705,8 +673,6 @@ const newStrings: Record<string, string> = {
     "Matikan ini untuk mempertahankan aturan tetapi menghentikannya mengirim apa pun untuk sementara.",
   "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
     "Aktifkan ini dan Loaf hanya memantau kanal TV Langsung yang Anda beri bintang. Mati berarti setiap kanal di playlist Anda.",
-  "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
-    "Mengaktifkan ini menambahkan katalog Letterboxd Anda ke beranda dan panel Letterboxd ke setiap halaman film.",
   "Type any release name here to see what Loaf would badge it with.":
     "Ketik nama rilis apa pun di sini untuk melihat lencana yang akan diberikan Loaf.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
@@ -758,7 +724,6 @@ const newStrings: Record<string, string> = {
   "{n} badges use art you picked instead of Loaf's default.":
     "{n} lencana memakai gambar pilihan Anda, bukan bawaan Loaf.",
   "{n} badges, by {name}": "{n} lencana, oleh {name}",
-  "{n} films.": "{n} film.",
   "{n} followed": "{n} diikuti",
   "{n} found": "{n} ditemukan",
   "{n} images in that pack could not be loaded.": "{n} gambar di paket itu tidak dapat dimuat.",
@@ -1587,6 +1552,25 @@ const newStrings: Record<string, string> = {
   "Type an mpv option, or help": "Ketik opsi mpv, atau help",
   "Not a command. Type help for examples.": "Bukan perintah. Ketik help untuk contoh.",
   "Next season": "Musim berikutnya",
+  "This Stremboxd address has no watchlist.": "Alamat Stremboxd ini tidak punya watchlist.",
+  "Open stremboxd.com": "Buka stremboxd.com",
+  "Letterboxd comes into Loaf as an addon, with an address from stremboxd.com.":
+    "Letterboxd masuk ke Loaf sebagai addon, dengan alamat dari stremboxd.com.",
+  "The Stremboxd addon is installed. Change what it shows on stremboxd.com.":
+    "Addon Stremboxd sudah terpasang. Ubah yang ditampilkannya di stremboxd.com.",
+  "Get your address": "Dapatkan alamat Anda",
+  "Set up what you want on stremboxd.com and copy the address it gives you.":
+    "Atur yang Anda inginkan di stremboxd.com dan salin alamat yang diberikan.",
+  "Letterboxd has to be set up again with an address from stremboxd.com.":
+    "Letterboxd harus disiapkan lagi dengan alamat dari stremboxd.com.",
+  "Addon address": "Alamat addon",
+  "Paste the address from stremboxd.com.": "Tempel alamat dari stremboxd.com.",
+  "Your watchlist and lists, as an addon from stremboxd.com.":
+    "Watchlist dan daftar Anda, sebagai addon dari stremboxd.com.",
+  "Add Letterboxd as an addon with an address from stremboxd.com.":
+    "Tambahkan Letterboxd sebagai addon dengan alamat dari stremboxd.com.",
+  "That isn't a Stremboxd address. Copy the address from stremboxd.com.":
+    "Itu bukan alamat Stremboxd. Salin alamat dari stremboxd.com.",
 };
 
 export default newStrings;

@@ -10,8 +10,8 @@ async function openDetails({
   active = true,
   type = "movie",
   imdbId = "tt0111161",
-  full = false,
-}: { active?: boolean; type?: string; imdbId?: string | null; full?: boolean } = {}) {
+  username = "fixture",
+}: { active?: boolean; type?: string; imdbId?: string | null; username?: string } = {}) {
   const requests: string[] = [];
   const openedUrls: string[] = [];
   const effects: (() => void)[] = [];
@@ -27,7 +27,7 @@ async function openDetails({
     "lucide-react": {},
     "@/components/hover-tooltip": {},
     "@/lib/stremboxd/provider": {
-      useLetterboxd: () => ({ isActive: active, isFullConnected: full, username: "fixture" }),
+      useLetterboxd: () => ({ isConnected: active, username }),
     },
     "@/lib/stremboxd/client": {
       fetchLetterboxdReviewsDirect: async (id: string) => {
@@ -76,25 +76,29 @@ async function openDetails({
   return { requests, openedUrls };
 }
 
-test("opening details with Letterboxd disabled makes no review requests", async () => {
-  assert.deepEqual(await openDetails({ active: false, full: true }), {
+test("opening details without the addon makes no review requests", async () => {
+  assert.deepEqual(await openDetails({ active: false }), {
     requests: [],
     openedUrls: [],
   });
 });
 
 test("opening series details makes no Letterboxd review requests", async () => {
-  assert.deepEqual(await openDetails({ type: "series", full: true }), {
+  assert.deepEqual(await openDetails({ type: "series" }), {
     requests: [],
     openedUrls: [],
   });
 });
 
 test("enabled film details load reviews without opening an external page", async () => {
-  assert.deepEqual(await openDetails({ full: true }), {
+  assert.deepEqual(await openDetails(), {
     requests: ["reviews:tt0111161", "friends:tt0111161"],
     openedUrls: [],
   });
+});
+
+test("without a username from before there is no friends request", async () => {
+  assert.deepEqual((await openDetails({ username: "" })).requests, ["reviews:tt0111161"]);
 });
 
 test("film details without an IMDb ID do not request Letterboxd reviews", async () => {
@@ -115,8 +119,6 @@ for (const status of [403, 404, 503]) {
             : new Response("<title>Just a moment...</title>", { status });
         },
       },
-      "./config": { STREMBOXD_BASE: "https://example.invalid" },
-      "./cache": {},
     };
     const source = readFileSync("src/lib/stremboxd/client.ts", "utf8");
     const compiled = ts.transpileModule(source, {
@@ -140,8 +142,6 @@ function loadClient(safeFetch: (url: string) => Promise<Response>) {
   globalThis.DOMParser ??= new JSDOM().window.DOMParser;
   const mocks: Record<string, unknown> = {
     "@/lib/safe-fetch": { safeFetch },
-    "./config": { STREMBOXD_BASE: "https://example.invalid" },
-    "./cache": {},
   };
   const source = readFileSync("src/lib/stremboxd/client.ts", "utf8");
   const compiled = ts.transpileModule(source, {

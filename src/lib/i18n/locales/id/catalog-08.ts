@@ -101,7 +101,6 @@ const catalog: Record<string, string> = {
   "Remove pack": "Hapus paket",
   'Remove playlist "{name}"?': 'Hapus playlist "{name}"?',
   "Remove preset": "Hapus preset",
-  "Remove rating": "Hapus rating",
   "Remove reminder": "Hapus pengingat",
   "Remove shows once you're caught up":
     "Hapus acara setelah Anda selesai menonton episode terbarunya",

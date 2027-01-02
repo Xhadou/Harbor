@@ -4,7 +4,6 @@ const library: Record<string, string> = {
   "About this series": "Bu seri hakkında",
   "Add a TMDB key in Settings to unlock the full discovery feed.":
     "Tam keşif akışının kilidini açmak için Ayarlar'a bir TMDB anahtarı ekleyin.",
-  "Add a list": "Liste ekleyin",
   "Add a repository": "Depo ekle",
   "Add files from your computer": "Bilgisayarınızdan dosya ekleyin",
   "Add folder": "Klasör ekle",

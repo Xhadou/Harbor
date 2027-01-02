@@ -311,7 +311,6 @@ const coverage: Record<string, string> = {
   Stay: "留まる",
   Streams: "ストリーム",
   Studio: "スタジオ",
-  Submit: "送信",
   Subtitle: "字幕",
   "Subtitle sync indicator": "字幕同期インジケーター",
   Sync: "同期",

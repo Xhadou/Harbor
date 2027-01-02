@@ -432,7 +432,6 @@ const sweep: Record<string, string> = {
   "Detail recovery": "Recuperação de detalhes",
   Devices: "Dispositivos",
   Diagnostics: "Diagnóstico",
-  Diary: "Diário",
   Direction: "Direção",
   Disconnect: "Desconectar",
   "Discord confirmed. Pick a username and password to finish.":
@@ -863,7 +862,6 @@ const sweep: Record<string, string> = {
   "Millennium picks": "Escolhas do milênio",
   MinUI: "MinUI",
   "Minimal source rows": "Linhas de fontes minimalistas",
-  Mode: "Modo",
   "Mode A": "Modo A",
   "Mode A+A": "Modo A+A",
   "Mode B": "Modo B",
@@ -1125,7 +1123,6 @@ const sweep: Record<string, string> = {
   Provider: "Provedor",
   Provocations: "Provocações",
   Psychological: "Psicológico",
-  Public: "Público",
   "Publish a theme, share a list, keep both when you reinstall.":
     "Publique um tema, compartilhe uma lista e mantenha os dois ao reinstalar.",
   "Pulled from your Stremio account.": "Obtido da sua conta Stremio.",

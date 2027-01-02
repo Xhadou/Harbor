@@ -231,7 +231,6 @@ const coverage: Record<string, string> = {
   "Edit your review": "Modifica la tua recensione",
   "Eisner Award Winners": "Vincitori dell'Eisner Award",
   "Eisner Winner": "Vincitore dell'Eisner Award",
-  "Enable Letterboxd integration": "Abilita l'integrazione con Letterboxd",
   "Enter your code": "Inserisci il tuo codice",
   Entertainment: "Intrattenimento",
   "Episode Not Found": "Episodio non trovato",

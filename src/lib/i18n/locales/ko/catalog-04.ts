@@ -764,7 +764,6 @@ const catalog04: Record<string, string> = {
     "기본적으로 숨겨집니다. 매니페스트 경로에는 다른 사람에게 노출하고 싶지 않은 API 키(Debrid 토큰, OMDB 키 등)가 포함되는 경우가 많습니다.",
   "Hidden by filter: {reason}": "필터로 숨겨짐: {reason}",
   "Hidden card": "뒤집힌 카드",
-  "Hidden catalogs": "숨긴 카탈로그",
   "Hidden gems": "숨은 명작",
   Hide: "숨기기",
   "Hide HI/SDH": "HI/SDH 숨기기",

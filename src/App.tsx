@@ -437,9 +437,9 @@ export function App({ onReady }: { onReady?: () => void }) {
               <MalProvider>
                 <SimklProvider>
                   <PublicMetaDbProvider>
-                    <LetterboxdProvider>
-                      <RankingsProvider>
-                        <AuthProvider>
+                    <RankingsProvider>
+                      <AuthProvider>
+                        <LetterboxdProvider>
                           <OnboardingProvider>
                             <TogetherProvider>
                               <ViewProvider>
@@ -559,9 +559,9 @@ export function App({ onReady }: { onReady?: () => void }) {
                               </ViewProvider>
                             </TogetherProvider>
                           </OnboardingProvider>
-                        </AuthProvider>
-                      </RankingsProvider>
-                    </LetterboxdProvider>
+                        </LetterboxdProvider>
+                      </AuthProvider>
+                    </RankingsProvider>
                   </PublicMetaDbProvider>
                 </SimklProvider>
               </MalProvider>

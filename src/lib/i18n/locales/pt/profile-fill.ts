@@ -27,7 +27,6 @@ const profileFill: Record<string, string> = {
   "Open account settings": "Abrir configurações da conta",
   "Write a review": "Escrever uma crítica",
   "Edit review": "Editar crítica",
-  "Remove rating": "Remover avaliação",
   "Save review": "Salvar crítica",
   "Review saved": "Crítica salva",
   "Pick a star rating first": "Escolha uma nota primeiro",

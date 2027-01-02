@@ -101,7 +101,6 @@ const profileFill: Record<string, string> = {
     "Califica películas, series, anime y manga para crear tus calificaciones",
   "Recent activity": "Actividad reciente",
   "Remove friend": "Eliminar amigo",
-  "Remove rating": "Eliminar calificación",
   "Removing...": "Eliminando...",
   "Review saved": "Reseña guardada",
   "Save review": "Guardar reseña",

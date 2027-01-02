@@ -154,9 +154,6 @@ const newStrings: Record<string, string> = {
   "2 minutes": "2 分钟",
   "640 × 360. Fastest to start, softest picture.": "640 × 360。启动最快，画面最柔和。",
   "90 seconds": "90 秒",
-  "A Letterboxd list you added by address.": "你通过地址添加的 Letterboxd 列表。",
-  "A list by {owner}, {n} films.": "{owner} 的列表，共 {n} 部电影。",
-  "A list by {owner}.": "{owner} 的列表。",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "图包文件会列出你的图片及其名称和分组。可以让条目指向 JSON 旁边的文件、http 链接，或以 data URI 内嵌。将鼠标悬停在已导入的分组上并点按“导出”即可写出一份。",
   "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
@@ -193,8 +190,6 @@ const newStrings: Record<string, string> = {
   "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
     "你从社区商店安装的徽章图包。移除某个图包即可让其徽章恢复为 Loaf 默认样式。",
   "Badges you have changed": "你修改过的徽章",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
-    "通过 Stremboxd 桥接，将你的 Letterboxd 想看清单、日记、喜欢的电影和列表带入 Loaf。",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "用其中一个工具制作图包，导出 JSON，托管为 gist，然后将原始链接粘贴到下方。",
   "Built on": "构建于",
@@ -212,8 +207,6 @@ const newStrings: Record<string, string> = {
   "Change the ratio while watching": "观看时更改画面比例",
   "Change the shortcut for {name}": "更改 {name} 的快捷键",
   "Charity Navigator": "Charity Navigator",
-  "Checks the username against Stremboxd and turns on the catalogs it finds.":
-    "用 Stremboxd 核对用户名，并开启找到的目录。",
   "Chips are off, so the row stays bare.": "标签已关闭，因此这一行保持空白。",
   "Choose a file": "选择文件",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
@@ -229,7 +222,6 @@ const newStrings: Record<string, string> = {
   Compatibility: "兼容性",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.":
     "在此设备上连接 Jellyfin、Emby 和 Plex 媒体库。凭据保存在原生密钥存储中。每台服务器有各自的刷新计划，服务器离线时已缓存的内容仍可使用。",
-  "Connected. {n} catalogs are available.": "已连接。有 {n} 个目录可用。",
   "Continue Watching on Home": "首页的继续观看",
   "Continue Watching sources": "继续观看来源",
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
@@ -284,10 +276,6 @@ const newStrings: Record<string, string> = {
   "Follow a club to pin its fixtures and results": "关注俱乐部即可固定其赛程和赛果",
   "Frosts the still image on each unwatched episode in the list.":
     "为列表中每个未看过的剧集的剧照添加磨砂效果。",
-  "Full mode is active, so diary, friends activity and your ratings all work.":
-    "完整模式已启用，因此日记、好友动态和你的评分都可使用。",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
-    "完整模式使用你的 Letterboxd 密码登录，因此日记、好友动态和个人评分也可使用。密码只会发送给 Stremboxd 以获取令牌，Loaf 绝不会保存它。",
   "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
     "完整的图包格式说明：Loaf 仓库中的 docs/avatar-packs.md。",
   GB: "GB",
@@ -374,8 +362,6 @@ const newStrings: Record<string, string> = {
   Independence: "独立性",
   "Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.":
     "播放器缩小为悬浮小窗时保持字幕可见。关闭后将在小窗中隐藏字幕。",
-  "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
-    "Letterboxd 要求进行第二步验证。请输入六位验证码，然后重新连接。",
   "Licence texts": "许可证文本",
   "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
     "本应用包含 GPL 软件，因此依据 GNU GPL 第 3 版或更高版本分发，不提供任何担保。Loaf 自身的代码采用 MIT 许可证。",
@@ -427,8 +413,6 @@ const newStrings: Record<string, string> = {
   "Only the card gets wider. The text stays the same size, so bigger cards mean bigger artwork and fewer of them on screen.":
     "只有卡片会变宽。文字大小不变，因此卡片越大，图片越大，屏幕上显示的卡片就越少。",
   "Opens Stremio's donation page in your browser.": "在浏览器中打开 Stremio 的捐赠页面。",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
-    "打开 stremboxd.com，这是代表 Loaf 读取 Letterboxd 的社区桥接服务。",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "打开三个编辑器，分别用于 CSS、JavaScript 和 HTML 叠加层。更改会随输入实时生效。",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -442,8 +426,6 @@ const newStrings: Record<string, string> = {
   "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
     "粘贴 png、webp 或 svg 图片的链接。Loaf 会在所有显示格式标签的位置为此徽章使用该图片。",
   "Paste from clipboard": "从剪贴板粘贴",
-  "Paste the address of any public Letterboxd list to add it as its own row.":
-    "粘贴任意公开 Letterboxd 列表的地址，即可将其添加为单独的一行。",
   "Paste the page address": "粘贴页面地址",
   "Pattern to match": "要匹配的模式",
   "Peek at a title on hover": "悬停时预览标题",
@@ -476,8 +458,6 @@ const newStrings: Record<string, string> = {
     "将提醒发布到“目标位置”标签页中设置的 Discord 频道。",
   "Prefer these sources": "优先使用这些来源",
   "Previous match": "上一场比赛",
-  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
-    "公开模式只需用户名即可读取你的账户。你可以获得想看清单、喜欢的电影、本周热门和 Top 250，无需密码。",
   "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
     "将你 Trakt 想看清单中的所有标题拉取到 Loaf。已保存的内容保持不变。",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
@@ -487,8 +467,6 @@ const newStrings: Record<string, string> = {
   "Puts a small bookmark on posters you have already saved.": "在你已保存的海报上显示一个小书签。",
   "Puts the current offset on screen while you nudge subtitle timing with Z or X, so you can see how far you have shifted them.":
     "用 Z 或 X 微调字幕时间轴时，在屏幕上显示当前偏移量，方便你了解已偏移多少。",
-  "Puts the score you gave a film in the corner of its poster, wherever Letterboxd has one for you.":
-    "在 Letterboxd 上有你评分的地方，把你给电影的评分显示在海报角落。",
   "Read the source, file an issue, or fork it and send a patch.":
     "阅读源码、提交问题，或 fork 后发送补丁。",
   "Reading your environment details…": "正在读取你的环境信息…",
@@ -538,8 +516,6 @@ const newStrings: Record<string, string> = {
     "将 Loaf 想看清单中的所有标题发送到 Trakt。可放心重复运行，Trakt 会跳过已有的内容。",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "通过“目标位置”标签页中设置的 Telegram 机器人发送提醒。",
-  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
-    "仅发送一次给 Stremboxd 以获取登录令牌。Loaf 绝不会保留它。",
   "Set as home team": "设为主队",
   "Shader files": "着色器文件",
   "Shadow strength": "阴影强度",
@@ -558,7 +534,6 @@ const newStrings: Record<string, string> = {
     "以较浅的填充显示已缓冲或预先下载的进度。播放源完全缓存后会自动隐藏（绿点）。",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "将鼠标悬停在侧边栏图标上时会播放一小段动画。关闭后图标保持为普通的静态图标。",
-  "Sign in with Full mode to use this catalog.": "请使用完整模式登录以使用此目录。",
   "Sign out of Stremio": "退出 Stremio 登录",
   "Signed in": "已登录",
   "Signed in as {email}. Your library, add-ons and watch history sync with Stremio.":
@@ -572,8 +547,6 @@ const newStrings: Record<string, string> = {
   "Refresh interval": "刷新间隔",
   "Refresh unit": "刷新单位",
   "No collections on these servers.": "这些服务器上没有合集。",
-  "Signs in to Letterboxd and unlocks your diary, friends activity and ratings.":
-    "登录 Letterboxd，解锁你的日记、好友动态和评分。",
   "Simkl progress": "Simkl 进度",
   "Simkl rails are turned off, so none of the rows below appear on Home yet.":
     "Simkl 行已关闭，因此下方的行都还不会出现在首页。",
@@ -625,8 +598,6 @@ const newStrings: Record<string, string> = {
     "时间轴已填充的部分。默认跟随你的 Loaf 强调色。",
   "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
     "Loaf 随附的所有软件所适用的许可证全文。选择任意条目即可保存副本。",
-  "The handle in your profile address, letterboxd.com/your-name.":
-    "你个人资料地址中的用户名，即 letterboxd.com/your-name。",
   "The principal open source components Loaf is built from.": "构建 Loaf 所用的主要开源组件。",
   "The release Loaf watches for. Everything else on this page narrows it down.":
     "Loaf 关注的版本。此页面上的其他选项会进一步缩小范围。",
@@ -645,8 +616,6 @@ const newStrings: Record<string, string> = {
   "Then notify": "然后通知",
   "These organisations provide their services to Loaf at no cost.":
     "这些机构免费为 Loaf 提供服务。",
-  "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
-    "这些行已开启，但在你的首页中被隐藏。选择“显示”即可恢复某一行。",
   "This badge is hidden everywhere streams show format chips.":
     "此徽章在所有显示格式标签的位置都被隐藏。",
   "This badge uses art you picked instead of Loaf's default.":
@@ -667,8 +636,6 @@ const newStrings: Record<string, string> = {
     "关闭后保留此规则，但暂时不再发送任何内容。",
   "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
     "开启后，Loaf 只关注你加星标的直播电视频道。关闭则关注播放列表中的所有频道。",
-  "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
-    "开启后，会在首页添加你的 Letterboxd 目录，并在每个电影页面添加 Letterboxd 面板。",
   "Type any release name here to see what Loaf would badge it with.":
     "在此输入任意版本名称，查看 Loaf 会为其添加哪些徽章。",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
@@ -718,7 +685,6 @@ const newStrings: Record<string, string> = {
   "{n} badges use art you picked instead of Loaf's default.":
     "{n} 个徽章使用你选择的图案，而不是 Loaf 的默认图案。",
   "{n} badges, by {name}": "{n} 个徽章，作者 {name}",
-  "{n} films.": "{n} 部电影。",
   "{n} followed": "已关注 {n} 个",
   "{n} found": "找到 {n} 个",
   "{n} images in that pack could not be loaded.": "该图包中有 {n} 张图片无法加载。",
@@ -1517,6 +1483,25 @@ const newStrings: Record<string, string> = {
   "Type an mpv option, or help": "输入 mpv 选项，或 help",
   "Not a command. Type help for examples.": "这不是命令。输入 help 查看示例。",
   "Next season": "下一季",
+  "This Stremboxd address has no watchlist.": "此 Stremboxd 地址没有想看清单。",
+  "Open stremboxd.com": "打开 stremboxd.com",
+  "Letterboxd comes into Loaf as an addon, with an address from stremboxd.com.":
+    "Letterboxd 通过 stremboxd.com 提供的地址，以插件形式接入 Loaf。",
+  "The Stremboxd addon is installed. Change what it shows on stremboxd.com.":
+    "Stremboxd 插件已安装。要更改显示内容，请前往 stremboxd.com。",
+  "Get your address": "获取你的地址",
+  "Set up what you want on stremboxd.com and copy the address it gives you.":
+    "在 stremboxd.com 设置好你想要的内容，然后复制它给出的地址。",
+  "Letterboxd has to be set up again with an address from stremboxd.com.":
+    "需要用 stremboxd.com 提供的地址重新设置 Letterboxd。",
+  "Addon address": "插件地址",
+  "Paste the address from stremboxd.com.": "粘贴来自 stremboxd.com 的地址。",
+  "Your watchlist and lists, as an addon from stremboxd.com.":
+    "以 stremboxd.com 插件的形式查看你的想看清单和片单。",
+  "Add Letterboxd as an addon with an address from stremboxd.com.":
+    "用 stremboxd.com 提供的地址将 Letterboxd 添加为插件。",
+  "That isn't a Stremboxd address. Copy the address from stremboxd.com.":
+    "这不是 Stremboxd 地址。请从 stremboxd.com 复制地址。",
 };
 
 export default newStrings;

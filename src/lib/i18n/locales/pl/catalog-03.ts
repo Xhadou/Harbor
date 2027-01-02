@@ -292,7 +292,6 @@ const catalog03: Record<string, string> = {
   Conflict: "Konflikt",
   "Congrats! Tap to view your badges.": "Gratulacje! Dotknij, aby wyświetlić swoje odznaki.",
   Connect: "Połącz",
-  "Connect / Verify": "Połącz / zweryfikuj",
   "Connect AniList in Loaf on your computer to see your lists here.":
     "Połącz AniList w Loaf na komputerze, aby zobaczyć tutaj swoje listy.",
   "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
@@ -473,8 +472,6 @@ const catalog03: Record<string, string> = {
   "Could not remove banner.": "Nie udało się usunąć banera.",
   "Could not remove photo.": "Nie udało się usunąć zdjęcia.",
   "Could not resolve hostname": "Nie udało się rozpoznać nazwy hosta",
-  "Could not resolve that Letterboxd list URL.":
-    "Nie udało się rozpoznać adresu URL tej listy Letterboxd.",
   "Could not save. Try again.": "Nie udało się zapisać. Spróbuj ponownie.",
   "Could not send": "Nie udało się wysłać",
   "Could not send request.": "Nie udało się wysłać prośby.",

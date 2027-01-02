@@ -183,7 +183,6 @@ const catalog: Record<string, string> = {
   "Average /10": "Rata-rata /10",
   "Average /5": "Rata-rata /5",
   "Average time": "Waktu rata-rata",
-  "Avg ★ {rating}": "Rata-rata ★ {rating}",
   Award: "Penghargaan",
   "Award Icons": "Ikon Penghargaan",
   "Award Nominee": "Nominasi Penghargaan",
@@ -400,8 +399,6 @@ const catalog: Record<string, string> = {
   Brightness: "Kecerahan",
   "Bring in your Stremio library": "Impor perpustakaan Stremio Anda",
   "Bring the Tissues": "Siapkan Tisu",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
-    "Impor daftar tontonan, diari, film yang disukai, dan daftar Letterboxd Anda ke Loaf melalui penghubung Stremboxd.",
   "Bring your own avatars into the library.": "Tambahkan avatar Anda sendiri ke perpustakaan.",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "Menampilkan kembali tips singkat dalam aplikasi yang telah Anda tutup tanpa mengulangi alur sambutan.",
@@ -527,7 +524,6 @@ const catalog: Record<string, string> = {
   Catalog: "Katalog",
   Catalogs: "Katalog",
   "Catalogs & metadata": "Katalog & metadata",
-  "Catalogs to show": "Katalog yang ditampilkan",
   "Catch stremio:// install links inside Loaf": "Tangani tautan pemasangan stremio:// di Loaf",
   Cause: "Tujuan",
   "Celebrated actors": "Aktor ternama",

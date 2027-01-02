@@ -244,7 +244,6 @@ const catalog: Record<string, string> = {
     "Tonjolkan kartu yang dipilih di seluruh halaman sambil sedikit menggelapkan dan memburamkan kartu lainnya.",
   Enable: "Aktifkan",
   "Enable Anime4K": "Aktifkan Anime4K",
-  "Enable Letterboxd integration": "Aktifkan integrasi Letterboxd",
   "Enable Roku Network Access": "Aktifkan Akses Jaringan Roku",
   "Enable SVP": "Aktifkan SVP",
   "Enable TV navigation above to use focus navigation in the player.":

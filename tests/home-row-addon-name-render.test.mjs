@@ -31,8 +31,6 @@ function loadRows() {
     },
     "@/components/custom-sources-row": {},
     "@/components/top-rank-card": {},
-    "@/components/letterboxd/letterboxd-row-menu": {},
-    "@/lib/stremboxd/provider": { useLetterboxd: () => ({}) },
     "@/lib/i18n": { useT: () => (key) => key },
     "@/lib/home-customization": homeCustomization,
     "@/lib/view": { useViewActions: () => ({ openGrid: empty }) },

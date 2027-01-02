@@ -231,7 +231,6 @@ import { AnimeRelatedRail } from "./detail/anime-related-rail";
 import { useAnimeAnilistDetails } from "./detail/use-anime-anilist-details";
 import { useAnimeCharacters } from "./detail/use-anime-characters";
 import { TraktComments } from "./detail/trakt-comments";
-import { LetterboxdPanel } from "./detail/letterboxd-panel";
 import {
   chainedPrimaryRating,
   detailImdbRating,
@@ -3605,17 +3604,6 @@ export function DetailView({
             });
           }
           if (!isAnime) {
-            railSections.push({
-              key: "letterboxdPanel",
-              label: t("Letterboxd"),
-              minHeight: 120,
-              node: (
-                <LetterboxdPanel
-                  meta={meta}
-                  imdbId={detail?.imdbId ?? (meta.id.startsWith("tt") ? meta.id : null)}
-                />
-              ),
-            });
             railSections.push({
               key: "letterboxdReviews",
               label: t("Letterboxd Reviews"),

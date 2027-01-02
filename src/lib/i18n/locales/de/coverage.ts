@@ -443,7 +443,6 @@ const coverage: Record<string, string> = {
   "Stop test": "Test stoppen",
   Streams: "Streams",
   Studio: "Studio",
-  Submit: "Absenden",
   Subtitle: "Untertitel",
   "Subtitle sync indicator": "Anzeige der Untertitelsynchronisierung",
   "Subtitles appear early": "Untertitel erscheinen zu früh",

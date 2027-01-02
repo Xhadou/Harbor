@@ -107,7 +107,6 @@ const catalog07: Record<string, string> = {
   "Open manga": "만화 열기",
   "Open manga details": "만화 상세 정보 열기",
   "Open on IMDb": "IMDb에서 열기",
-  "Open on Letterboxd": "Letterboxd에서 열기",
   "Open on computer": "컴퓨터에서 열기",
   "Open or close the episode panel.": "에피소드 패널을 열거나 닫습니다.",
   "Open or close the in-player stream switcher.": "플레이어 내 스트림 전환기를 열거나 닫습니다.",
@@ -586,7 +585,6 @@ const catalog07: Record<string, string> = {
   "Popular Anime": "인기 애니메이션",
   "Popular Movies": "인기 영화",
   "Popular Series": "인기 시리즈",
-  "Popular This Week": "이번 주 인기작",
   "Popular community addons ranked by the public directory's stars. Install anything else by URL on the Browse tab.":
     "공개 디렉터리의 별점순 인기 커뮤니티 애드온입니다. 그 밖의 애드온은 둘러보기 탭에서 URL로 설치하세요.",
   "Popular on": "인기 플랫폼",
@@ -734,7 +732,6 @@ const catalog07: Record<string, string> = {
     "제공업체에서 재생목록이 아닌 웹페이지를 반환했습니다",
   Provocations: "도발",
   Psychological: "심리",
-  Public: "공개",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "공개 모드는 사용자 이름만 사용하며 관심 목록, 좋아요 표시한 영화, 인기작 및 Top 250을 제공합니다. 비밀번호는 필요하지 않습니다.",
   "Publish a theme, share a list, keep both when you reinstall.":
@@ -820,7 +817,6 @@ const catalog07: Record<string, string> = {
   "Rate on SIMKL": "SIMKL에서 평가",
   "Rate on stremio-addons.net": "stremio-addons.net에서 평가",
   "Rate this build": "이 빌드 평가",
-  "Rate this film": "이 영화 평가하기",
   Rated: "평가함",
   "Rated {r}+": "평점 {r} 이상",
 };

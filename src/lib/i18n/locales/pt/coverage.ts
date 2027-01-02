@@ -312,7 +312,6 @@ const coverage: Record<string, string> = {
   Stay: "Ficar",
   Streams: "Streams",
   Studio: "Estúdio",
-  Submit: "Enviar",
   Subtitle: "Legenda",
   "Subtitle sync indicator": "Indicador de sincronia da legenda",
   Sync: "Sincronizar",

@@ -110,7 +110,6 @@ const catalog14: Record<string, string> = {
   "Top 100 Writer": "100 najlepszych scenarzystów",
   "Top 100 Writers": "100 najpopularniejszych scenarzystów",
   "Top 100 on AniList": "Top 100 w AniList",
-  "Top 250": "Top 250",
   "Top Action": "Najlepsze kino akcji",
   "Top Adventure": "Najlepsze tytuły przygodowe",
   "Top Airing on MAL": "Najlepsze obecnie emitowane serie na MAL",
@@ -326,7 +325,6 @@ const catalog14: Record<string, string> = {
   "Two pages": "Dwie strony",
   "Two paths: Loaf handles the deploy for you, or you do it yourself with wrangler.":
     "Dostępne są dwie metody: Loaf wdroży usługę za Ciebie albo zrobisz to samodzielnie za pomocą wrangler.",
-  "Two-factor authentication code": "Kod uwierzytelniania dwuskładnikowego",
   "Type a key on this TV": "Wpisz klucz na tym telewizorze",
   "Type into the focused field on the display": "Wpisz tekst w aktywnym polu na ekranie",
   "Type on your phone": "Pisz na telefonie",
@@ -533,7 +531,6 @@ const catalog14: Record<string, string> = {
   Verified: "Potwierdzono",
   "Verified status": "Status weryfikacji",
   Verify: "Zweryfikuj",
-  "Verify & connect": "Zweryfikuj i połącz",
   "Verify it works": "Sprawdź, czy działa",
   "Verify key": "Zweryfikuj klucz",
   Verifying: "Weryfikowanie",

@@ -370,7 +370,6 @@ const catalogPR: Record<string, string> = {
   "Popular Anime": "लोकप्रिय ऐनिमे",
   "Popular Movies": "लोकप्रिय फ़िल्में",
   "Popular Series": "लोकप्रिय सीरीज़",
-  "Popular This Week": "इस सप्ताह लोकप्रिय",
   "Popular community addons ranked by the public directory's stars. Install anything else by URL on the Browse tab.":
     "सार्वजनिक डायरेक्टरी में मिले स्टार के अनुसार रैंक किए गए लोकप्रिय कम्युनिटी ऐडऑन। कोई और ऐडऑन इंस्टॉल करने के लिए ब्राउज़ टैब में उसका URL डालें।",
   "Popular on": "इस पर लोकप्रिय",
@@ -523,7 +522,6 @@ const catalogPR: Record<string, string> = {
   "Provider returned a webpage, not a playlist": "प्रोवाइडर ने प्लेलिस्ट के बजाय वेबपेज लौटाया",
   Provocations: "उकसावे",
   Psychological: "मनोवैज्ञानिक",
-  Public: "सार्वजनिक",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "सार्वजनिक मोड केवल आपका यूज़रनेम इस्तेमाल करता है: वॉचलिस्ट, पसंद की गई फ़िल्में, लोकप्रिय और Top 250। पासवर्ड की ज़रूरत नहीं।",
   "Publish a theme, share a list, keep both when you reinstall.":
@@ -615,7 +613,6 @@ const catalogPR: Record<string, string> = {
   "Rate on SIMKL": "SIMKL पर रेट करें",
   "Rate on stremio-addons.net": "stremio-addons.net पर रेट करें",
   "Rate this build": "इस बिल्ड को रेट करें",
-  "Rate this film": "इस फ़िल्म को रेट करें",
   Rated: "रेट किया गया",
   "Rated {r}+": "रेटिंग {r}+",
   Rating: "रेटिंग",
@@ -693,7 +690,6 @@ const catalogPR: Record<string, string> = {
   "Recently finished": "हाल ही में पूरे किए गए",
   "Recognized at the {award}.": "{award} से सम्मानित।",
   Recommended: "सुझाए गए",
-  "Recommended for You": "आपके लिए सुझाए गए",
   "Recommended for you": "आपके लिए सुझाए गए",
   Reconfigure: "फिर से कॉन्फ़िगर करें",
   "Reconnecting…": "फिर से कनेक्ट हो रहा है…",
@@ -815,7 +811,6 @@ const catalogPR: Record<string, string> = {
   "Remove pack": "पैक हटाएँ",
   'Remove playlist "{name}"?': 'प्लेलिस्ट "{name}" हटाएँ?',
   "Remove preset": "प्रीसेट हटाएँ",
-  "Remove rating": "रेटिंग हटाएँ",
   "Remove reminder": "रिमाइंडर हटाएँ",
   "Remove shows once you're caught up": "जब आप शो के सभी उपलब्ध एपिसोड देख लें, तो उसे हटाएँ",
   "Remove this folder and its {n} items? Files on your disk are not deleted.":

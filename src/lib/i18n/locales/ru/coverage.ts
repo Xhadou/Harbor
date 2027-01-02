@@ -314,7 +314,6 @@ const coverage: Record<string, string> = {
   Stay: "Остаться",
   Streams: "Потоки",
   Studio: "Студия",
-  Submit: "Отправить",
   Subtitle: "Субтитры",
   "Subtitle sync indicator": "Индикатор синхронизации субтитров",
   Sync: "Синхронизация",

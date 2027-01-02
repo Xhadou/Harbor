@@ -70,7 +70,6 @@ const catalog08: Record<string, string> = {
   "Recently finished": "최근 종료",
   "Recognized at the {award}.": "{award}에서 인정받았습니다.",
   Recommended: "추천",
-  "Recommended for You": "회원님을 위한 추천",
   "Recommended for you": "회원님을 위한 추천",
   Reconfigure: "재설정",
   "Reconnecting…": "다시 연결 중…",
@@ -190,7 +189,6 @@ const catalog08: Record<string, string> = {
   "Remove pack": "팩 제거",
   'Remove playlist "{name}"?': '재생목록 "{name}"을(를) 삭제하시겠습니까?',
   "Remove preset": "프리셋 삭제",
-  "Remove rating": "평점 삭제",
   "Remove reminder": "알림 삭제",
   "Remove shows once you're caught up": "시청 완료한 시리즈 제거",
   "Remove this folder and its {n} items? Files on your disk are not deleted.":

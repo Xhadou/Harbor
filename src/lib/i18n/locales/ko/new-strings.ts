@@ -155,9 +155,6 @@ const newStrings: Record<string, string> = {
   "640 × 360. Fastest to start, softest picture.":
     "640 × 360. 시작이 가장 빠르고 화질은 가장 낮습니다.",
   "90 seconds": "90초",
-  "A Letterboxd list you added by address.": "주소로 추가한 Letterboxd 리스트입니다.",
-  "A list by {owner}, {n} films.": "{owner}의 리스트, 영화 {n}편.",
-  "A list by {owner}.": "{owner}의 리스트.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "팩 파일에는 이름과 세트가 포함된 이미지가 나열됩니다. 항목은 JSON 옆의 파일, http 링크로 지정하거나 데이터 URI로 인라인 포함할 수 있습니다. 가져온 세트에 마우스를 올리고 내보내기를 누르면 파일로 저장됩니다.",
   "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
@@ -195,8 +192,6 @@ const newStrings: Record<string, string> = {
   "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
     "커뮤니티 스토어에서 설치한 배지 아트 팩입니다. 삭제하면 해당 배지가 Loaf 기본값으로 돌아갑니다.",
   "Badges you have changed": "변경한 배지",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
-    "Stremboxd 브리지를 통해 Letterboxd의 관심 목록, 다이어리, 좋아요한 영화, 리스트를 Loaf로 가져옵니다.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "이 도구 중 하나로 팩을 만들고 JSON을 내보낸 뒤 gist로 호스팅하고, 아래에 원본 링크를 붙여 넣으세요.",
   "Built on": "제작 기반",
@@ -215,8 +210,6 @@ const newStrings: Record<string, string> = {
   "Change the ratio while watching": "시청 중 화면 비율 변경",
   "Change the shortcut for {name}": "{name} 단축키 변경",
   "Charity Navigator": "Charity Navigator",
-  "Checks the username against Stremboxd and turns on the catalogs it finds.":
-    "Stremboxd에서 사용자 이름을 확인하고 찾은 카탈로그를 켭니다.",
   "Chips are off, so the row stays bare.": "칩이 꺼져 있어 행이 비어 있습니다.",
   "Choose a file": "파일 선택",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
@@ -233,7 +226,6 @@ const newStrings: Record<string, string> = {
   Compatibility: "호환성",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.":
     "이 기기에서 Jellyfin, Emby, Plex 라이브러리를 연결합니다. 자격 증명은 기본 보안 저장소에 보관됩니다. 각 서버는 자체 새로고침 일정을 가지며, 서버가 오프라인이어도 캐시된 작품은 계속 사용할 수 있습니다.",
-  "Connected. {n} catalogs are available.": "연결되었습니다. 카탈로그 {n}개를 사용할 수 있습니다.",
   "Continue Watching on Home": "홈의 이어 보기",
   "Continue Watching sources": "이어 보기 소스",
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
@@ -290,10 +282,6 @@ const newStrings: Record<string, string> = {
     "클럽을 팔로우하면 경기 일정과 결과가 고정됩니다",
   "Frosts the still image on each unwatched episode in the list.":
     "목록에서 미시청 에피소드의 스틸 이미지를 흐리게 처리합니다.",
-  "Full mode is active, so diary, friends activity and your ratings all work.":
-    "전체 모드가 활성화되어 다이어리, 친구 활동, 평점이 모두 작동합니다.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
-    "전체 모드는 Letterboxd 비밀번호로 로그인하므로 다이어리, 친구 활동, 개인 평점도 사용할 수 있습니다. 비밀번호는 토큰을 받기 위해 Stremboxd로만 전송되며 Loaf는 저장하지 않습니다.",
   "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
     "팩 형식 전체 참조: Loaf 저장소의 docs/avatar-packs.md.",
   GB: "GB",
@@ -385,8 +373,6 @@ const newStrings: Record<string, string> = {
   Independence: "독립성",
   "Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.":
     "플레이어가 작은 플로팅 창으로 줄어들어도 자막을 계속 표시합니다. 끄면 그 창에서는 숨겨집니다.",
-  "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
-    "Letterboxd에서 2단계 인증을 요구했습니다. 6자리 코드를 입력한 후 다시 연결하세요.",
   "Licence texts": "라이선스 전문",
   "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
     "이 앱에는 GPL 소프트웨어가 포함되어 있어 GNU GPL 버전 3 이상에 따라 보증 없이 배포됩니다. Loaf 자체 코드는 MIT 라이선스입니다.",
@@ -442,8 +428,6 @@ const newStrings: Record<string, string> = {
   "Only the card gets wider. The text stays the same size, so bigger cards mean bigger artwork and fewer of them on screen.":
     "카드만 넓어집니다. 텍스트 크기는 그대로이므로 카드가 클수록 아트워크는 커지고 화면에 표시되는 수는 줄어듭니다.",
   "Opens Stremio's donation page in your browser.": "브라우저에서 Stremio 기부 페이지를 엽니다.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
-    "Loaf를 대신해 Letterboxd를 읽는 커뮤니티 브리지인 stremboxd.com을 엽니다.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "CSS, JavaScript, HTML 오버레이용 편집기 세 개를 엽니다. 입력하는 대로 변경 사항이 적용됩니다.",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -457,8 +441,6 @@ const newStrings: Record<string, string> = {
   "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
     "png, webp, svg 링크를 붙여 넣으세요. 스트림에 형식 칩이 표시되는 모든 곳에서 Loaf가 이 배지에 사용합니다.",
   "Paste from clipboard": "클립보드에서 붙여넣기",
-  "Paste the address of any public Letterboxd list to add it as its own row.":
-    "공개된 Letterboxd 리스트 주소를 붙여 넣으면 별도의 행으로 추가됩니다.",
   "Paste the page address": "페이지 주소 붙여넣기",
   "Pattern to match": "일치시킬 패턴",
   "Peek at a title on hover": "마우스를 올려 작품 미리 보기",
@@ -493,8 +475,6 @@ const newStrings: Record<string, string> = {
     "대상 탭에서 설정한 Discord 채널로 알림을 보냅니다.",
   "Prefer these sources": "이 소스 우선",
   "Previous match": "이전 경기",
-  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
-    "공개 모드는 사용자 이름만으로 계정을 읽습니다. 관심 목록, 좋아요한 영화, 이번 주 인기작, Top 250을 볼 수 있으며 비밀번호는 필요하지 않습니다.",
   "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
     "Trakt 관심 목록의 모든 작품을 Loaf로 가져옵니다. 이미 저장된 항목은 그대로 둡니다.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
@@ -505,8 +485,6 @@ const newStrings: Record<string, string> = {
     "이미 저장한 포스터에 작은 북마크를 표시합니다.",
   "Puts the current offset on screen while you nudge subtitle timing with Z or X, so you can see how far you have shifted them.":
     "Z 또는 X로 자막 싱크를 조정하는 동안 현재 오프셋을 화면에 표시하여 얼마나 이동했는지 볼 수 있습니다.",
-  "Puts the score you gave a film in the corner of its poster, wherever Letterboxd has one for you.":
-    "Letterboxd에 내 평점이 있는 영화의 포스터 모서리에 내가 준 평점을 표시합니다.",
   "Read the source, file an issue, or fork it and send a patch.":
     "소스를 읽고, 이슈를 등록하거나, 포크하여 패치를 보낼 수 있습니다.",
   "Reading your environment details…": "환경 정보를 읽는 중…",
@@ -557,8 +535,6 @@ const newStrings: Record<string, string> = {
     "Loaf 관심 목록의 모든 작품을 Trakt로 보냅니다. 다시 실행해도 안전하며, Trakt는 이미 있는 항목을 건너뜁니다.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "대상 탭에서 설정한 Telegram 봇으로 알림을 보냅니다.",
-  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
-    "로그인 토큰을 받기 위해 Stremboxd로 한 번만 전송됩니다. Loaf는 보관하지 않습니다.",
   "Set as home team": "홈 팀으로 설정",
   "Shader files": "셰이더 파일",
   "Shadow strength": "그림자 강도",
@@ -577,8 +553,6 @@ const newStrings: Record<string, string> = {
     "버퍼링되었거나 미리 다운로드된 양을 더 연한 채우기로 표시합니다. 스트림이 완전히 캐시되면(녹색 점) 자동으로 숨겨집니다.",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "사이드바 아이콘은 마우스를 올리면 짧은 애니메이션을 재생합니다. 끄면 움직이지 않는 일반 아이콘으로 유지됩니다.",
-  "Sign in with Full mode to use this catalog.":
-    "이 카탈로그를 사용하려면 전체 모드로 로그인하세요.",
   "Sign out of Stremio": "Stremio에서 로그아웃",
   "Signed in": "로그인됨",
   "Signed in as {email}. Your library, add-ons and watch history sync with Stremio.":
@@ -592,8 +566,6 @@ const newStrings: Record<string, string> = {
   "Refresh interval": "새로고침 간격",
   "Refresh unit": "새로고침 단위",
   "No collections on these servers.": "이 서버에는 컬렉션이 없습니다.",
-  "Signs in to Letterboxd and unlocks your diary, friends activity and ratings.":
-    "Letterboxd에 로그인하여 다이어리, 친구 활동, 평점을 사용할 수 있게 합니다.",
   "Simkl progress": "Simkl 진행 상황",
   "Simkl rails are turned off, so none of the rows below appear on Home yet.":
     "Simkl 행이 꺼져 있어 아래 행은 아직 홈에 표시되지 않습니다.",
@@ -647,8 +619,6 @@ const newStrings: Record<string, string> = {
     "타임라인의 채워진 부분입니다. 기본값은 Loaf 강조 색상을 따릅니다.",
   "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
     "Loaf와 함께 배포되는 모든 소프트웨어의 라이선스 전문입니다. 항목을 선택하면 사본을 저장할 수 있습니다.",
-  "The handle in your profile address, letterboxd.com/your-name.":
-    "프로필 주소 letterboxd.com/your-name의 핸들입니다.",
   "The principal open source components Loaf is built from.":
     "Loaf를 구성하는 주요 오픈 소스 구성 요소입니다.",
   "The release Loaf watches for. Everything else on this page narrows it down.":
@@ -671,8 +641,6 @@ const newStrings: Record<string, string> = {
   "Then notify": "그다음 알림",
   "These organisations provide their services to Loaf at no cost.":
     "이 기관들은 Loaf에 서비스를 무료로 제공합니다.",
-  "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
-    "이 행들은 켜져 있지만 홈 페이지에서 숨겨져 있습니다. 표시를 선택하면 다시 나타납니다.",
   "This badge is hidden everywhere streams show format chips.":
     "이 배지는 스트림에 형식 칩이 표시되는 모든 곳에서 숨겨집니다.",
   "This badge uses art you picked instead of Loaf's default.":
@@ -693,8 +661,6 @@ const newStrings: Record<string, string> = {
     "규칙은 유지하되 당분간 아무것도 보내지 않으려면 끄세요.",
   "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
     "켜면 Loaf가 별표를 표시한 라이브 TV 채널만 감시합니다. 끄면 재생 목록의 모든 채널이 대상입니다.",
-  "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
-    "켜면 홈 페이지에 Letterboxd 카탈로그가 추가되고 모든 영화 페이지에 Letterboxd 패널이 표시됩니다.",
   "Type any release name here to see what Loaf would badge it with.":
     "여기에 릴리스 이름을 입력하면 Loaf가 어떤 배지를 붙일지 확인할 수 있습니다.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
@@ -746,7 +712,6 @@ const newStrings: Record<string, string> = {
   "{n} badges use art you picked instead of Loaf's default.":
     "배지 {n}개가 Loaf 기본값 대신 직접 고른 아트를 사용합니다.",
   "{n} badges, by {name}": "배지 {n}개, 제작자: {name}",
-  "{n} films.": "영화 {n}편.",
   "{n} followed": "{n}개 팔로우 중",
   "{n} found": "{n}개 찾음",
   "{n} images in that pack could not be loaded.": "해당 팩의 이미지 {n}개를 불러올 수 없습니다.",
@@ -1567,6 +1532,25 @@ const newStrings: Record<string, string> = {
   "Type an mpv option, or help": "mpv 옵션 또는 help 입력",
   "Not a command. Type help for examples.": "명령이 아닙니다. 예시를 보려면 help를 입력하세요.",
   "Next season": "다음 시즌",
+  "This Stremboxd address has no watchlist.": "이 Stremboxd 주소에는 관심 목록이 없습니다.",
+  "Open stremboxd.com": "stremboxd.com 열기",
+  "Letterboxd comes into Loaf as an addon, with an address from stremboxd.com.":
+    "Letterboxd는 stremboxd.com의 주소를 사용해 애드온으로 Loaf에 추가됩니다.",
+  "The Stremboxd addon is installed. Change what it shows on stremboxd.com.":
+    "Stremboxd 애드온이 설치되어 있습니다. 표시할 내용은 stremboxd.com에서 바꾸세요.",
+  "Get your address": "주소 받기",
+  "Set up what you want on stremboxd.com and copy the address it gives you.":
+    "stremboxd.com에서 원하는 대로 설정한 뒤 받은 주소를 복사하세요.",
+  "Letterboxd has to be set up again with an address from stremboxd.com.":
+    "Letterboxd는 stremboxd.com의 주소로 다시 설정해야 합니다.",
+  "Addon address": "애드온 주소",
+  "Paste the address from stremboxd.com.": "stremboxd.com에서 받은 주소를 붙여넣으세요.",
+  "Your watchlist and lists, as an addon from stremboxd.com.":
+    "관심 목록과 리스트를 stremboxd.com의 애드온으로 사용합니다.",
+  "Add Letterboxd as an addon with an address from stremboxd.com.":
+    "stremboxd.com의 주소로 Letterboxd를 애드온으로 추가하세요.",
+  "That isn't a Stremboxd address. Copy the address from stremboxd.com.":
+    "Stremboxd 주소가 아닙니다. stremboxd.com에서 주소를 복사하세요.",
 };
 
 export default newStrings;

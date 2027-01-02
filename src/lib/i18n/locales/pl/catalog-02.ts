@@ -200,7 +200,6 @@ const catalog02: Record<string, string> = {
   "Average /10": "Średnia /10",
   "Average /5": "Średnia /5",
   "Average time": "Średni czas",
-  "Avg ★ {rating}": "Śr. ★ {rating}",
   Award: "Nagroda",
   "Award Icons": "Ikony nagród",
   "Award Nominee": "Nominowany do nagrody",
@@ -414,8 +413,6 @@ const catalog02: Record<string, string> = {
   Brightness: "Jasność",
   "Bring in your Stremio library": "Zaimportuj bibliotekę Stremio",
   "Bring the Tissues": "Przygotuj chusteczki",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
-    "Przenieś listę do obejrzenia, dziennik, polubione filmy i listy z Letterboxd do Loaf za pośrednictwem mostu Stremboxd.",
   "Bring your own avatars into the library.": "Dodaj własne awatary do biblioteki.",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "Przywraca odrzucone drobne wskazówki w aplikacji bez ponownego uruchamiania ekranu powitalnego.",
@@ -552,7 +549,6 @@ const catalog02: Record<string, string> = {
   Catalog: "Katalog",
   Catalogs: "Katalogi",
   "Catalogs & metadata": "Katalogi i metadane",
-  "Catalogs to show": "Katalogi do wyświetlenia",
   "Catch stremio:// install links inside Loaf": "Obsługuj łącza instalacyjne stremio:// w Loaf",
   Cause: "Przyczyna",
   "Celebrated actors": "Nagradzani aktorzy",

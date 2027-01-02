@@ -156,9 +156,6 @@ const newStrings: Record<string, string> = {
   "640 × 360. Fastest to start, softest picture.":
     "640 × 360。再生開始が最も速く、画質は最も粗くなります。",
   "90 seconds": "90秒",
-  "A Letterboxd list you added by address.": "アドレスで追加したLetterboxdリストです。",
-  "A list by {owner}, {n} films.": "{owner}のリスト、{n}本の映画。",
-  "A list by {owner}.": "{owner}のリスト。",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "パックファイルには、名前とセット付きで画像が一覧されています。項目は、JSONの隣にあるファイル、httpリンク、またはデータURIとしてインライン化して指定できます。インポートしたセットにカーソルを合わせて「エクスポート」を押すと書き出せます。",
   "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
@@ -196,8 +193,6 @@ const newStrings: Record<string, string> = {
   "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
     "コミュニティストアからインストールしたバッジアートパックです。削除すると、そのバッジはLoafのデフォルトに戻ります。",
   "Badges you have changed": "変更したバッジ",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
-    "Stremboxdブリッジを通じて、Letterboxdのウォッチリスト、日記、お気に入りの映画、リストをLoafに取り込みます。",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "これらのツールのいずれかでパックを作成し、JSONをエクスポートしてgistとして公開し、下に生のリンクを貼り付けます。",
   "Built on": "ビルド元",
@@ -216,8 +211,6 @@ const newStrings: Record<string, string> = {
   "Change the ratio while watching": "視聴中にアスペクト比を変更",
   "Change the shortcut for {name}": "{name}のショートカットを変更",
   "Charity Navigator": "Charity Navigator",
-  "Checks the username against Stremboxd and turns on the catalogs it finds.":
-    "ユーザー名をStremboxdで確認し、見つかったカタログをオンにします。",
   "Chips are off, so the row stays bare.": "タグがオフのため、行には何も表示されません。",
   "Choose a file": "ファイルを選択",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
@@ -234,7 +227,6 @@ const newStrings: Record<string, string> = {
   Compatibility: "互換性",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.":
     "このデバイスでJellyfin、Emby、Plexのライブラリに接続します。認証情報はネイティブのシークレットストレージに保存されます。各サーバーは独自の更新スケジュールを持ち、サーバーがオフラインでもキャッシュ済みの作品は利用できます。",
-  "Connected. {n} catalogs are available.": "接続しました。{n}件のカタログが利用できます。",
   "Continue Watching on Home": "ホームの「続きを見る」",
   "Continue Watching sources": "「続きを見る」のソース",
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
@@ -290,10 +282,6 @@ const newStrings: Record<string, string> = {
   "Follow a club to pin its fixtures and results": "クラブをフォローして、試合日程と結果をピン留め",
   "Frosts the still image on each unwatched episode in the list.":
     "リスト内の未視聴エピソードのスチル画像にぼかしをかけます。",
-  "Full mode is active, so diary, friends activity and your ratings all work.":
-    "フルモードが有効なので、日記、フレンドのアクティビティ、評価がすべて使えます。",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
-    "フルモードではLetterboxdのパスワードでサインインするため、日記、フレンドのアクティビティ、個人の評価も使えます。パスワードはトークンを取得するためだけにStremboxdに送られ、Loafは保存しません。",
   "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
     "パック形式の完全なリファレンス：Loafリポジトリのdocs/avatar-packs.mdを参照してください。",
   GB: "GB",
@@ -385,8 +373,6 @@ const newStrings: Record<string, string> = {
   Independence: "独立性",
   "Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.":
     "プレーヤーが小さなフローティングウィンドウに縮小されたときも、字幕を表示したままにします。オフにするとそこでは非表示になります。",
-  "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
-    "Letterboxdから2段階目の認証を求められました。6桁のコードを入力してから、もう一度接続してください。",
   "Licence texts": "ライセンス文書",
   "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
     "このアプリにはGPLソフトウェアが含まれているため、GNU GPLバージョン3以降のもとで、無保証で配布されます。Loaf自身のコードはMITライセンスです。",
@@ -443,8 +429,6 @@ const newStrings: Record<string, string> = {
   "Only the card gets wider. The text stays the same size, so bigger cards mean bigger artwork and fewer of them on screen.":
     "カードだけが広くなります。テキストのサイズは変わらないため、カードが大きいほどアートワークは大きくなり、画面に表示できる数は減ります。",
   "Opens Stremio's donation page in your browser.": "ブラウザでStremioの寄付ページを開きます。",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
-    "Loafに代わってLetterboxdを読み取るコミュニティブリッジ、stremboxd.comを開きます。",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "CSS、JavaScript、HTMLオーバーレイ用の3つのエディターを開きます。変更は入力するそばから反映されます。",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -458,8 +442,6 @@ const newStrings: Record<string, string> = {
   "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
     "png、webp、svgへのリンクを貼り付けてください。ストリームに形式タグが表示されるすべての場所で、Loafがこのバッジに使用します。",
   "Paste from clipboard": "クリップボードから貼り付け",
-  "Paste the address of any public Letterboxd list to add it as its own row.":
-    "公開されているLetterboxdリストのアドレスを貼り付けると、専用の行として追加されます。",
   "Paste the page address": "ページのアドレスを貼り付け",
   "Pattern to match": "一致させるパターン",
   "Peek at a title on hover": "ホバーで作品をのぞき見",
@@ -494,8 +476,6 @@ const newStrings: Record<string, string> = {
     "出力先タブで設定したDiscordチャンネルにアラートを投稿します。",
   "Prefer these sources": "これらのソースを優先",
   "Previous match": "前の試合",
-  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
-    "パブリックモードは、ユーザー名だけでアカウントを読み取ります。ウォッチリスト、お気に入りの映画、今週の人気作、トップ250が使え、パスワードは不要です。",
   "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
     "Traktのウォッチリストにあるすべての作品をLoafに取り込みます。すでに保存済みのものはそのままです。",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
@@ -506,8 +486,6 @@ const newStrings: Record<string, string> = {
     "すでに保存したポスターに小さなブックマークを付けます。",
   "Puts the current offset on screen while you nudge subtitle timing with Z or X, so you can see how far you have shifted them.":
     "ZまたはXキーで字幕のタイミングを調整している間、現在のオフセットを画面に表示します。どれだけずらしたかがわかります。",
-  "Puts the score you gave a film in the corner of its poster, wherever Letterboxd has one for you.":
-    "Letterboxdにあなたのスコアがある映画について、付けたスコアをポスターの角に表示します。",
   "Read the source, file an issue, or fork it and send a patch.":
     "ソースを読んだり、イシューを提出したり、フォークしてパッチを送ったりできます。",
   "Reading your environment details…": "環境の詳細を読み取っています…",
@@ -558,8 +536,6 @@ const newStrings: Record<string, string> = {
     "Loafのウォッチリストにあるすべての作品をTraktに送信します。再実行しても安全で、Traktはすでにあるものをスキップします。",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "出力先タブで設定したTelegramボットからアラートを送信します。",
-  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
-    "サインイントークンを取得するため、一度だけStremboxdに送信されます。Loafは保持しません。",
   "Set as home team": "ホームチームに設定",
   "Shader files": "シェーダーファイル",
   "Shadow strength": "影の強さ",
@@ -578,8 +554,6 @@ const newStrings: Record<string, string> = {
     "バッファまたはダウンロード済みの先読み量を、薄い塗りで表示します。ストリームが完全にキャッシュされると（緑のドット）、自動的に非表示になります。",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "サイドバーのアイコンは、ホバーすると短いアニメーションを再生します。オフにすると、静止した通常のアイコンのままになります。",
-  "Sign in with Full mode to use this catalog.":
-    "このカタログを使うには、フルモードでサインインしてください。",
   "Sign out of Stremio": "Stremioからサインアウト",
   "Signed in": "サインイン済み",
   "Signed in as {email}. Your library, add-ons and watch history sync with Stremio.":
@@ -594,8 +568,6 @@ const newStrings: Record<string, string> = {
   "Refresh interval": "更新間隔",
   "Refresh unit": "更新の単位",
   "No collections on these servers.": "これらのサーバーにコレクションはありません。",
-  "Signs in to Letterboxd and unlocks your diary, friends activity and ratings.":
-    "Letterboxdにサインインして、日記、フレンドのアクティビティ、評価を利用できるようにします。",
   "Simkl progress": "Simklの進捗",
   "Simkl rails are turned off, so none of the rows below appear on Home yet.":
     "Simklの行がオフのため、下の行はまだホームに表示されません。",
@@ -649,8 +621,6 @@ const newStrings: Record<string, string> = {
     "タイムラインの塗りつぶし部分です。デフォルトではLoafのアクセントカラーに従います。",
   "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
     "Loafに同梱されて配布されるソフトウェアすべてのライセンス全文です。項目を選ぶとコピーを保存できます。",
-  "The handle in your profile address, letterboxd.com/your-name.":
-    "プロフィールのアドレス letterboxd.com/your-name にあるハンドル名です。",
   "The principal open source components Loaf is built from.":
     "Loafを構成している主なオープンソースコンポーネントです。",
   "The release Loaf watches for. Everything else on this page narrows it down.":
@@ -673,8 +643,6 @@ const newStrings: Record<string, string> = {
   "Then notify": "その後に通知",
   "These organisations provide their services to Loaf at no cost.":
     "これらの組織は、Loafにサービスを無償で提供しています。",
-  "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
-    "これらの行はオンですが、ホームページでは非表示です。「表示」を選ぶと元に戻せます。",
   "This badge is hidden everywhere streams show format chips.":
     "このバッジは、ストリームに形式タグが表示されるすべての場所で非表示です。",
   "This badge uses art you picked instead of Loaf's default.":
@@ -695,8 +663,6 @@ const newStrings: Record<string, string> = {
     "オフにすると、ルールは残したまま、当面は何も送信しなくなります。",
   "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
     "オンにすると、Loafはスターを付けたライブTVチャンネルだけを監視します。オフの場合は、プレイリスト内のすべてのチャンネルが対象です。",
-  "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
-    "オンにすると、ホームページにLetterboxdのカタログが追加され、すべての映画ページにLetterboxdパネルが表示されます。",
   "Type any release name here to see what Loaf would badge it with.":
     "リリース名を入力すると、Loafがどのバッジを付けるかを確認できます。",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
@@ -748,7 +714,6 @@ const newStrings: Record<string, string> = {
   "{n} badges use art you picked instead of Loaf's default.":
     "{n}個のバッジが、Loafのデフォルトではなく選んだアートを使用しています。",
   "{n} badges, by {name}": "{n}個のバッジ（作成者：{name}）",
-  "{n} films.": "{n}本の映画。",
   "{n} followed": "{n}件フォロー中",
   "{n} found": "{n}件見つかりました",
   "{n} images in that pack could not be loaded.":
@@ -1585,6 +1550,26 @@ const newStrings: Record<string, string> = {
   "Not a command. Type help for examples.":
     "コマンドではありません。例を見るにはhelpと入力してください。",
   "Next season": "次のシーズン",
+  "This Stremboxd address has no watchlist.":
+    "この Stremboxd アドレスにはウォッチリストがありません。",
+  "Open stremboxd.com": "stremboxd.com を開く",
+  "Letterboxd comes into Loaf as an addon, with an address from stremboxd.com.":
+    "Letterboxd は stremboxd.com のアドレスを使い、アドオンとして Loaf に追加します。",
+  "The Stremboxd addon is installed. Change what it shows on stremboxd.com.":
+    "Stremboxd アドオンはインストール済みです。表示内容は stremboxd.com で変更します。",
+  "Get your address": "アドレスを取得",
+  "Set up what you want on stremboxd.com and copy the address it gives you.":
+    "stremboxd.com で好きな内容を設定し、表示されたアドレスをコピーします。",
+  "Letterboxd has to be set up again with an address from stremboxd.com.":
+    "Letterboxd は stremboxd.com のアドレスで設定し直す必要があります。",
+  "Addon address": "アドオンのアドレス",
+  "Paste the address from stremboxd.com.": "stremboxd.com のアドレスを貼り付けてください。",
+  "Your watchlist and lists, as an addon from stremboxd.com.":
+    "ウォッチリストとリストを、stremboxd.com のアドオンとして利用します。",
+  "Add Letterboxd as an addon with an address from stremboxd.com.":
+    "stremboxd.com のアドレスで Letterboxd をアドオンとして追加します。",
+  "That isn't a Stremboxd address. Copy the address from stremboxd.com.":
+    "これは Stremboxd のアドレスではありません。stremboxd.com からアドレスをコピーしてください。",
 };
 
 export default newStrings;

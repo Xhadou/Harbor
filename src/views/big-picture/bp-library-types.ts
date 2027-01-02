@@ -35,6 +35,8 @@ export type BpLibFeed = {
   status: BpLibStatus;
   groups: BpLibGroup[];
   libraries?: BpLibGroup[];
+  /** The Letterboxd address has no watchlist to show. */
+  noWatchlist?: boolean;
 };
 
 export type BpLibSection = { label: string; items: BpLibEntry[]; total: number };

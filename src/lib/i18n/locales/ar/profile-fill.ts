@@ -26,7 +26,6 @@ const profileFill: Record<string, string> = {
   "Open account settings": "فتح إعدادات الحساب",
   "Write a review": "اكتب مراجعة",
   "Edit review": "تعديل المراجعة",
-  "Remove rating": "إزالة التقييم",
   "Save review": "حفظ المراجعة",
   "Review saved": "تم حفظ المراجعة",
   "Pick a star rating first": "اختر تقييمًا بالنجوم أولاً",

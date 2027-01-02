@@ -116,7 +116,6 @@ const catalog03: Record<string, string> = {
     "Diagnostica, correzioni manuali e opzioni che la maggior parte degli utenti non userà mai.",
   "Diagonal stripes across the fill, retro vibe.":
     "Strisce diagonali sul riempimento, atmosfera rétro.",
-  Diary: "Diario",
   "Didn't answer": "Nessuna risposta",
   "Died {date}": "Data di morte: {date}",
   "Different subtitle version": "Versione diversa dei sottotitoli",
@@ -375,7 +374,6 @@ const catalog03: Record<string, string> = {
   "Edit profile": "Modifica profilo",
   "Edit reminder": "Modifica promemoria",
   "Edit review": "Modifica recensione",
-  "Edit row": "Modifica riga",
   "Edit rule": "Modifica regola",
   "Edit the HTML and CSS by hand": "Generazione Edge TTS non riuscita",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
@@ -412,7 +410,6 @@ const catalog03: Record<string, string> = {
   "Emphasize the selected card across the page while gently darkening and blurring the other cards.":
     "Metti in risalto la scheda selezionata in tutta la pagina, scurendo e sfocando leggermente le altre.",
   "Enable Anime4K": "Abilita Anime4K",
-  "Enable Letterboxd integration": "Abilita l'integrazione con Letterboxd",
   "Enable Roku Network Access": "Abilita l'accesso alla rete su Roku",
   "Enable SVP": "Abilita SVP",
   "Enable TV navigation above to use focus navigation in the player.":

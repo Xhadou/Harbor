@@ -1,7 +1,6 @@
 const catalog03: Record<string, string> = {
   "Could not remove photo.": "사진을 삭제할 수 없습니다.",
   "Could not resolve hostname": "호스트 이름을 확인할 수 없습니다",
-  "Could not resolve that Letterboxd list URL.": "해당 Letterboxd 리스트 URL을 확인할 수 없습니다.",
   "Could not save. Try again.": "저장할 수 없습니다. 다시 시도하세요.",
   "Could not send": "보낼 수 없음",
   "Could not send request.": "요청을 보낼 수 없습니다.",
@@ -372,7 +371,6 @@ const catalog03: Record<string, string> = {
     "진단, 수동 재정의 등 대부분의 사용자에게 필요하지 않은 항목입니다.",
   "Diagonal stripes across the fill, retro vibe.":
     "채워진 부분을 가로지르는 대각선 줄무늬로 복고풍 느낌을 줍니다.",
-  Diary: "다이어리",
   "Didn't answer": "응답 없음",
   "Didn't catch that": "음성을 인식하지 못했습니다",
   "Died {date}": "{date} 사망",
@@ -631,7 +629,6 @@ const catalog03: Record<string, string> = {
   "Edit profile": "프로필 편집",
   "Edit reminder": "알림 편집",
   "Edit review": "리뷰 수정",
-  "Edit row": "행 편집",
   "Edit rule": "규칙 편집",
   "Edit the HTML and CSS by hand": "HTML 및 CSS 직접 편집",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
@@ -667,7 +664,6 @@ const catalog03: Record<string, string> = {
     "선택한 카드를 페이지 전체에서 강조하고 다른 카드는 은은하게 어둡게 하고 흐리게 표시합니다.",
   Enable: "사용",
   "Enable Anime4K": "Anime4K 사용",
-  "Enable Letterboxd integration": "Letterboxd 연동 사용",
   "Enable Roku Network Access": "Roku 네트워크 액세스 허용",
   "Enable SVP": "SVP 사용",
   "Enable TV navigation above to use focus navigation in the player.":

@@ -155,9 +155,6 @@ const newStrings: Record<string, string> = {
   "640 × 360. Fastest to start, softest picture.":
     "640 × 360. Bắt đầu nhanh nhất, hình ảnh mềm nhất.",
   "90 seconds": "90 giây",
-  "A Letterboxd list you added by address.": "Một danh sách Letterboxd bạn đã thêm bằng địa chỉ.",
-  "A list by {owner}, {n} films.": "Danh sách của {owner}, {n} phim.",
-  "A list by {owner}.": "Danh sách của {owner}.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "Tệp gói liệt kê các hình ảnh của bạn cùng tên và bộ. Trỏ các mục tới tệp cạnh tệp JSON, tới liên kết http, hoặc nhúng chúng dưới dạng data URI. Di chuột qua một bộ đã nhập và nhấn Xuất để ghi ra tệp.",
   "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
@@ -195,8 +192,6 @@ const newStrings: Record<string, string> = {
   "Badge art packs you installed from the community store. Remove one to put its badges back to Loaf's default.":
     "Các gói hình huy hiệu bạn đã cài từ cửa hàng cộng đồng. Gỡ một gói để trả huy hiệu về mặc định của Loaf.",
   "Badges you have changed": "Huy hiệu bạn đã thay đổi",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
-    "Đưa danh sách xem, nhật ký, phim đã thích và danh sách Letterboxd của bạn vào Loaf qua cầu nối Stremboxd.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Tạo gói bằng một trong các công cụ này, xuất JSON, đăng lên gist rồi dán liên kết thô vào bên dưới.",
   "Built on": "Xây dựng trên",
@@ -215,8 +210,6 @@ const newStrings: Record<string, string> = {
   "Change the ratio while watching": "Đổi tỷ lệ khung hình khi đang xem",
   "Change the shortcut for {name}": "Đổi phím tắt cho {name}",
   "Charity Navigator": "Charity Navigator",
-  "Checks the username against Stremboxd and turns on the catalogs it finds.":
-    "Kiểm tra tên người dùng với Stremboxd và bật các danh mục tìm thấy.",
   "Chips are off, so the row stays bare.": "Chip đang tắt nên hàng này để trống.",
   "Choose a file": "Chọn tệp",
   "Choose whether Play asks you, prefers this device, prefers online sources, or goes straight to one of your home servers.":
@@ -233,7 +226,6 @@ const newStrings: Record<string, string> = {
   Compatibility: "Khả năng tương thích",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.":
     "Kết nối thư viện Jellyfin, Emby và Plex trên thiết bị này. Thông tin đăng nhập được giữ trong kho bí mật gốc. Mỗi máy chủ có lịch làm mới riêng, và các nội dung đã lưu đệm vẫn dùng được khi máy chủ ngoại tuyến.",
-  "Connected. {n} catalogs are available.": "Đã kết nối. Có {n} danh mục.",
   "Continue Watching on Home": "Xem tiếp trên Trang chủ",
   "Continue Watching sources": "Nguồn Xem tiếp",
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
@@ -289,10 +281,6 @@ const newStrings: Record<string, string> = {
     "Theo dõi một câu lạc bộ để ghim lịch thi đấu và kết quả",
   "Frosts the still image on each unwatched episode in the list.":
     "Làm mờ mờ ảnh tĩnh của từng tập chưa xem trong danh sách.",
-  "Full mode is active, so diary, friends activity and your ratings all work.":
-    "Chế độ đầy đủ đang bật, nên nhật ký, hoạt động của bạn bè và xếp hạng của bạn đều dùng được.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
-    "Chế độ đầy đủ đăng nhập bằng mật khẩu Letterboxd của bạn để nhật ký, hoạt động của bạn bè và xếp hạng cá nhân cũng dùng được. Mật khẩu chỉ được gửi tới Stremboxd để lấy mã, và Loaf không bao giờ lưu nó.",
   "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
     "Tài liệu tham khảo đầy đủ về định dạng gói: docs/avatar-packs.md trong kho mã Loaf.",
   GB: "GB",
@@ -383,8 +371,6 @@ const newStrings: Record<string, string> = {
   Independence: "Độc lập",
   "Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.":
     "Giữ phụ đề hiển thị khi trình phát thu nhỏ thành cửa sổ nổi. Tắt để ẩn chúng ở đó.",
-  "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
-    "Letterboxd yêu cầu thêm một bước. Nhập mã sáu chữ số, rồi kết nối lại.",
   "Licence texts": "Văn bản giấy phép",
   "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
     "Ứng dụng này có phần mềm GPL nên được phân phối theo GNU GPL, phiên bản 3 trở lên, không có bảo hành. Mã của riêng Loaf theo Giấy phép MIT.",
@@ -440,8 +426,6 @@ const newStrings: Record<string, string> = {
     "Chỉ thẻ được rộng ra. Chữ giữ nguyên kích thước, nên thẻ lớn hơn nghĩa là hình lớn hơn và ít thẻ hơn trên màn hình.",
   "Opens Stremio's donation page in your browser.":
     "Mở trang quyên góp của Stremio trong trình duyệt của bạn.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
-    "Mở stremboxd.com, cầu nối cộng đồng đọc Letterboxd thay mặt Loaf.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "Mở ba trình soạn thảo cho CSS, JavaScript và lớp phủ HTML. Thay đổi được áp dụng khi bạn gõ.",
   "Optional. Point at a png, webp, or svg to show a picture instead of a text badge.":
@@ -455,8 +439,6 @@ const newStrings: Record<string, string> = {
   "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.":
     "Dán liên kết tới tệp png, webp hoặc svg. Loaf sẽ dùng nó cho huy hiệu này ở mọi nơi luồng hiện chip định dạng.",
   "Paste from clipboard": "Dán từ bảng nhớ tạm",
-  "Paste the address of any public Letterboxd list to add it as its own row.":
-    "Dán địa chỉ của bất kỳ danh sách Letterboxd công khai nào để thêm nó thành một hàng riêng.",
   "Paste the page address": "Dán địa chỉ trang",
   "Pattern to match": "Mẫu cần khớp",
   "Peek at a title on hover": "Xem nhanh nội dung khi di chuột",
@@ -490,8 +472,6 @@ const newStrings: Record<string, string> = {
     "Đăng cảnh báo lên kênh Discord đã thiết lập ở tab Điểm đến.",
   "Prefer these sources": "Ưu tiên các nguồn này",
   "Previous match": "Trận trước",
-  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
-    "Chế độ công khai đọc tài khoản của bạn chỉ bằng tên người dùng. Bạn có danh sách xem, phim đã thích, phim phổ biến trong tuần và Top 250, không cần mật khẩu.",
   "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
     "Kéo mọi nội dung trong danh sách xem Trakt của bạn về Loaf. Những gì đã lưu sẽ được giữ nguyên.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
@@ -502,8 +482,6 @@ const newStrings: Record<string, string> = {
     "Đặt một dấu trang nhỏ trên các áp phích bạn đã lưu.",
   "Puts the current offset on screen while you nudge subtitle timing with Z or X, so you can see how far you have shifted them.":
     "Hiện độ lệch hiện tại trên màn hình khi bạn chỉnh thời gian phụ đề bằng Z hoặc X, để bạn thấy mình đã dịch bao nhiêu.",
-  "Puts the score you gave a film in the corner of its poster, wherever Letterboxd has one for you.":
-    "Đặt điểm bạn chấm cho một bộ phim ở góc áp phích của phim, ở nơi Letterboxd có điểm của bạn.",
   "Read the source, file an issue, or fork it and send a patch.":
     "Đọc mã nguồn, báo lỗi, hoặc fork và gửi bản vá.",
   "Reading your environment details…": "Đang đọc thông tin môi trường của bạn…",
@@ -554,8 +532,6 @@ const newStrings: Record<string, string> = {
     "Gửi mọi nội dung trong danh sách xem Loaf của bạn lên Trakt. Có thể chạy lại an toàn, Trakt bỏ qua những gì đã có.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Gửi cảnh báo qua bot Telegram đã thiết lập ở tab Điểm đến.",
-  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
-    "Chỉ gửi một lần tới Stremboxd để lấy mã đăng nhập. Loaf không bao giờ giữ nó.",
   "Set as home team": "Đặt làm đội nhà",
   "Shader files": "Tệp shader",
   "Shadow strength": "Độ đậm của bóng",
@@ -575,8 +551,6 @@ const newStrings: Record<string, string> = {
     "Hiện phần tô nhạt hơn cho lượng đã tải đệm hoặc tải xuống trước. Tự ẩn khi luồng đã được lưu đệm hoàn toàn (chấm xanh).",
   "Sidebar icons play a short animation when you hover them. Turn this off to keep them as plain static icons.":
     "Biểu tượng thanh bên phát một hoạt ảnh ngắn khi bạn di chuột qua. Tắt để giữ chúng là biểu tượng tĩnh thông thường.",
-  "Sign in with Full mode to use this catalog.":
-    "Hãy đăng nhập bằng chế độ Đầy đủ để dùng danh mục này.",
   "Sign out of Stremio": "Đăng xuất khỏi Stremio",
   "Signed in": "Đã đăng nhập",
   "Signed in as {email}. Your library, add-ons and watch history sync with Stremio.":
@@ -591,8 +565,6 @@ const newStrings: Record<string, string> = {
   "Refresh interval": "Chu kỳ làm mới",
   "Refresh unit": "Đơn vị làm mới",
   "No collections on these servers.": "Không có bộ sưu tập nào trên các máy chủ này.",
-  "Signs in to Letterboxd and unlocks your diary, friends activity and ratings.":
-    "Đăng nhập vào Letterboxd và mở khóa nhật ký, hoạt động của bạn bè và xếp hạng.",
   "Simkl progress": "Tiến trình Simkl",
   "Simkl rails are turned off, so none of the rows below appear on Home yet.":
     "Các hàng Simkl đang tắt, nên chưa có hàng nào bên dưới hiện trên Trang chủ.",
@@ -645,8 +617,6 @@ const newStrings: Record<string, string> = {
     "Phần được tô của thanh thời gian. Mặc định theo màu nhấn của Loaf.",
   "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
     "Toàn văn mọi giấy phép áp dụng cho phần mềm được phân phối cùng Loaf. Chọn một mục bất kỳ để lưu bản sao.",
-  "The handle in your profile address, letterboxd.com/your-name.":
-    "Tên người dùng trong địa chỉ hồ sơ của bạn, letterboxd.com/ten-cua-ban.",
   "The principal open source components Loaf is built from.":
     "Các thành phần nguồn mở chính mà Loaf được xây dựng từ đó.",
   "The release Loaf watches for. Everything else on this page narrows it down.":
@@ -669,8 +639,6 @@ const newStrings: Record<string, string> = {
   "Then notify": "Sau đó thông báo",
   "These organisations provide their services to Loaf at no cost.":
     "Các tổ chức này cung cấp dịch vụ cho Loaf miễn phí.",
-  "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
-    "Các hàng này đã bật nhưng bị ẩn khỏi trang chủ của bạn. Chọn Hiện để đưa một hàng trở lại.",
   "This badge is hidden everywhere streams show format chips.":
     "Huy hiệu này bị ẩn ở mọi nơi luồng hiện chip định dạng.",
   "This badge uses art you picked instead of Loaf's default.":
@@ -691,8 +659,6 @@ const newStrings: Record<string, string> = {
     "Tắt mục này để giữ quy tắc nhưng tạm ngừng gửi bất cứ gì.",
   "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
     "Bật mục này và Loaf chỉ theo dõi các kênh TV trực tiếp bạn đã gắn sao. Tắt nghĩa là mọi kênh trong danh sách phát.",
-  "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
-    "Bật mục này sẽ thêm các danh mục Letterboxd vào trang chủ và một bảng Letterboxd vào mọi trang phim.",
   "Type any release name here to see what Loaf would badge it with.":
     "Nhập bất kỳ tên bản phát hành nào ở đây để xem Loaf sẽ gắn huy hiệu gì.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
@@ -744,7 +710,6 @@ const newStrings: Record<string, string> = {
   "{n} badges use art you picked instead of Loaf's default.":
     "{n} huy hiệu dùng hình bạn chọn thay vì mặc định của Loaf.",
   "{n} badges, by {name}": "{n} huy hiệu, của {name}",
-  "{n} films.": "{n} phim.",
   "{n} followed": "{n} đang theo dõi",
   "{n} found": "Tìm thấy {n}",
   "{n} images in that pack could not be loaded.": "Không tải được {n} hình trong gói đó.",
@@ -1582,6 +1547,25 @@ const newStrings: Record<string, string> = {
   "Type an mpv option, or help": "Nhập một tùy chọn mpv, hoặc help",
   "Not a command. Type help for examples.": "Không phải lệnh. Nhập help để xem ví dụ.",
   "Next season": "Mùa tiếp theo",
+  "This Stremboxd address has no watchlist.": "Địa chỉ Stremboxd này không có danh sách muốn xem.",
+  "Open stremboxd.com": "Mở stremboxd.com",
+  "Letterboxd comes into Loaf as an addon, with an address from stremboxd.com.":
+    "Letterboxd vào Loaf dưới dạng tiện ích, bằng địa chỉ từ stremboxd.com.",
+  "The Stremboxd addon is installed. Change what it shows on stremboxd.com.":
+    "Đã cài tiện ích Stremboxd. Thay đổi nội dung hiển thị trên stremboxd.com.",
+  "Get your address": "Lấy địa chỉ của bạn",
+  "Set up what you want on stremboxd.com and copy the address it gives you.":
+    "Thiết lập những gì bạn muốn trên stremboxd.com rồi sao chép địa chỉ được cấp.",
+  "Letterboxd has to be set up again with an address from stremboxd.com.":
+    "Cần thiết lập lại Letterboxd bằng địa chỉ từ stremboxd.com.",
+  "Addon address": "Địa chỉ tiện ích",
+  "Paste the address from stremboxd.com.": "Dán địa chỉ từ stremboxd.com.",
+  "Your watchlist and lists, as an addon from stremboxd.com.":
+    "Danh sách muốn xem và các danh sách của bạn, dưới dạng tiện ích từ stremboxd.com.",
+  "Add Letterboxd as an addon with an address from stremboxd.com.":
+    "Thêm Letterboxd dưới dạng tiện ích bằng địa chỉ từ stremboxd.com.",
+  "That isn't a Stremboxd address. Copy the address from stremboxd.com.":
+    "Đó không phải địa chỉ Stremboxd. Hãy sao chép địa chỉ từ stremboxd.com.",
 };
 
 export default newStrings;

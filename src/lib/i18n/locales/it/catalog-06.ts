@@ -46,7 +46,6 @@ const catalog06: Record<string, string> = {
   "Open manga details": "Apri i dettagli del manga",
   "Open on AniList": "Apri su AniList",
   "Open on IMDb": "Apri su IMDb",
-  "Open on Letterboxd": "Apri su Letterboxd",
   "Open on Trakt": "Apri su Trakt",
   "Open on computer": "Apri sul computer",
   "Open or close the episode panel.": "Apri o chiudi il pannello dell'episodio.",
@@ -536,7 +535,6 @@ const catalog06: Record<string, string> = {
   "Popular Anime": "Anime popolari",
   "Popular Movies": "Film popolari",
   "Popular Series": "Serie popolari",
-  "Popular This Week": "Popolari questa settimana",
   "Popular community addons ranked by the public directory's stars. Install anything else by URL on the Browse tab.":
     "Add-on della community più popolari, ordinati in base alle stelle della directory pubblica. Installa qualsiasi altro Add-on tramite URL nella scheda Esplora.",
   "Popular on": "Popolari su",
@@ -688,7 +686,6 @@ const catalog06: Record<string, string> = {
     "Il provider ha restituito una pagina web, non una playlist",
   Provocations: "Provocazioni",
   Psychological: "Psicologico",
-  Public: "Pubblico",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "La modalità pubblica usa solo il tuo nome utente: Lista, film con Mi piace, titoli popolari e Top 250. Non serve la password.",
   "Publish a theme, share a list, keep both when you reinstall.":
@@ -769,7 +766,6 @@ const catalog06: Record<string, string> = {
   "Rate on SIMKL": "Valuta su SIMKL",
   "Rate on stremio-addons.net": "Valuta su stremio-addons.net",
   "Rate this build": "Valuta questa build",
-  "Rate this film": "Valuta questo film",
   Rated: "Valutato",
   "Rated {r}+": "Classificazione {r}+",
   Rating: "Valutazione",
@@ -842,7 +838,6 @@ const catalog06: Record<string, string> = {
   "Recently finished": "Terminati di recente",
   "Recognized at the {award}.": "Premiato con {award}.",
   Recommended: "Consigliati",
-  "Recommended for You": "Consigliati per te",
   "Recommended for you": "Consigliati per te",
   Reconfigure: "Riconfigura",
   Record: "Registra",
@@ -959,7 +954,6 @@ const catalog06: Record<string, string> = {
   "Remove list": "Rimuovi Lista",
   "Remove pack": "Rimuovi pacchetto",
   'Remove playlist "{name}"?': 'Rimuovere la playlist "{name}"?',
-  "Remove rating": "Rimuovi valutazione",
   "Remove reminder": "Rimuovi promemoria",
   "Remove shows once you're caught up": "Rimuovi le Serie quando sei in pari",
   "Remove this folder and its {n} items? Files on your disk are not deleted.":

@@ -53,7 +53,6 @@ const catalog12: Record<string, string> = {
   "Show me less like this": "Pokaż mniej podobnych",
   "Show me more like this": "Pokaż więcej podobnych",
   "Show more": "Pokaż więcej",
-  "Show my rating on movie posters": "Pokaż moją ocenę na plakatach filmów",
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Pochwal się. [b]pogrubienie[/b], [color=gold]kolor[/color], [youtube]link[/youtube], [img]https://...[/img] i nie tylko.",
   "Show on Discord": "Pokaż na Discordzie",
@@ -575,7 +574,6 @@ const catalog12: Record<string, string> = {
     "Stylizowane napisy (ASS) zachowują własne czcionki, kolory i efekty. Najwierniejsze oryginalnemu wydaniu.",
   "Styled (ASS) subtitles": "Stylizowane napisy (ASS)",
   "Sub and Dub": "Napisy i dubbing",
-  Submit: "Prześlij",
   "Submit bug report": "Wyślij zgłoszenie błędu",
   "Submit for review": "Prześlij do weryfikacji",
   "Submit report": "Wyślij zgłoszenie",

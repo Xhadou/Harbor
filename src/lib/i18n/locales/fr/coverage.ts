@@ -631,7 +631,6 @@ const coverage: Record<string, string> = {
   Streaming: "Streaming",
   Streams: "Flux",
   Studio: "Studio",
-  Submit: "Envoyer",
   Subtitle: "Sous-titre",
   "Subtitle sync indicator": "Indicateur de synchronisation des sous-titres",
   "Subtitles appear early": "Les sous-titres apparaissent trop tôt",

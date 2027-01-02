@@ -52,7 +52,7 @@ const SORTS: { key: LetterboxdReviewSort; label: string }[] = [
 
 export function LetterboxdReviews({ meta, imdbId }: { meta: Meta; imdbId: string | null }) {
   const lb = useLetterboxd();
-  if (!lb.isActive || meta.type === "series") return null;
+  if (!lb.isConnected || meta.type === "series") return null;
 
   return (
     <ReviewsBoundary>
@@ -122,8 +122,8 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
       }
     }
 
-    // Also fetch friends reviews in parallel (if full mode connected)
-    if (current() && lb.isFullConnected && lb.username) {
+    // Friends' reviews need a username kept from before.
+    if (current() && lb.username) {
       setLoadingFriends(true);
       setFriendsReviews([]);
       try {
@@ -135,7 +135,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
         if (current()) setLoadingFriends(false);
       }
     }
-  }, [effectiveImdbId, lb.isFullConnected, lb.username, sort]);
+  }, [effectiveImdbId, lb.username, sort]);
 
   useEffect(() => {
     fetchReviews();
@@ -233,7 +233,7 @@ function LetterboxdReviewsInner({ meta, imdbId }: { meta: Meta; imdbId: string |
               label={t("All")}
               count={reviews.length}
             />
-            {lb.isFullConnected && lb.username && (
+            {lb.username && (
               <FilterBtn
                 active={filter === "friends"}
                 onClick={() => {

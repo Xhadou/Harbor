@@ -137,14 +137,10 @@ const library: Record<string, string> = {
     "播放看过一部分的内容时，显示提示，让您选择从上次位置继续或从头开始。也适用于从 Stremio 或 Trakt 同步的项目。",
   "Please add your TMDB API key in the Library & Metadata settings to view this folder.":
     "请在“媒体库与元数据”设置中添加 TMDB API 密钥，以查看此文件夹。",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
-    "通过 Stremboxd 桥接服务，将你的 Letterboxd 想看清单、日记、喜欢的电影和列表导入 Loaf。",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "公开模式只需用户名，即可访问想看清单、喜欢的电影、热门电影和 Top 250，无需密码。",
   "Remove list": "移除列表",
-  "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
   Watchlist: "想看清单",
-  "Could not resolve that Letterboxd list URL.": "无法解析该 Letterboxd 列表 URL。",
   "Saved frame": "保存的画面",
   "Auto-sync subtitles": "自动同步字幕",
   "Community sync": "社区同步",
@@ -333,7 +329,6 @@ const library: Record<string, string> = {
   "One list": "单个列表",
   "Every collection": "所有系列合集",
   "to bring in your library.": "以导入您的媒体库。",
-  "Add a list": "添加列表",
   "Add list": "添加列表",
   "List URL or ID": "列表 URL 或 ID",
   "Paste a public list from Trakt, MDBList, TMDB, Letterboxd, IMDb, or MyAnimeList. Loaf pulls the titles in and keeps the artwork sharp.":
@@ -409,7 +404,6 @@ const library: Record<string, string> = {
   "Stremio reports a different order than was saved.": "Stremio 报告的顺序与已保存的顺序不同。",
   "A safety copy of your addon order. One is saved automatically before Loaf writes any change, and you can save one yourself any time. The five most recent are kept.":
     "插件顺序的安全副本。Loaf 每次写入更改前都会自动保存一个，你也可以随时手动保存。系统会保留最近五个。",
-  "+ Watchlist": "+ 片单",
   "Add {n} titles from your Loaf watchlist to Trakt? Trakt skips any it already has.":
     "要将 Loaf 片单中的 {n} 部作品添加到 Trakt 吗？Trakt 会跳过已有的作品。",
   "Add {n} titles from your Trakt watchlist to Loaf?":

@@ -210,7 +210,6 @@ const catalog: Record<string, string> = {
   "Show me less like this": "Tampilkan lebih sedikit yang seperti ini",
   "Show me more like this": "Tampilkan lebih banyak yang seperti ini",
   "Show more": "Tampilkan lebih banyak",
-  "Show my rating on movie posters": "Tampilkan rating saya di poster film",
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "Pamerkan. [b]tebal[/b], [color=gold]warna[/color], [youtube]tautan[/youtube], [img]https://...[/img] dan lainnya.",
   "Show on Discord": "Tampilkan di Discord",
@@ -759,7 +758,6 @@ const catalog: Record<string, string> = {
     "Subtitle bergaya (ASS) mempertahankan font, warna, dan efeknya sendiri. Paling sesuai dengan rilis.",
   "Styled (ASS) subtitles": "Subtitle bergaya (ASS)",
   "Sub and Dub": "Subtitle dan Dubbing",
-  Submit: "Kirim",
   "Submit bug report": "Kirim laporan bug",
   "Submit for review": "Kirim untuk ditinjau",
   "Submit report": "Kirim laporan",

@@ -1,5 +1,6 @@
 import { useMemo, useState, type RefObject } from "react";
 import { useSettings } from "@/lib/settings";
+import { useLetterboxd } from "@/lib/stremboxd/provider";
 import { absentSettings } from "@/lib/mac-chrome";
 import { isHarborDesktop, osClass } from "@/lib/platform";
 import { useT } from "@/lib/i18n";
@@ -554,7 +555,7 @@ const NAV_GROUPS: Array<{ heading: string | null; items: NavItem[] }> = [
         id: "letterboxd",
         label: "Letterboxd",
         Icon: IconLetterboxd,
-        keywords: ["letterboxd", "stremboxd", "watchlist", "diary", "films", "ratings", "friends"],
+        keywords: ["letterboxd", "stremboxd", "watchlist", "films", "addon"],
       },
     ],
   },
@@ -3148,19 +3149,28 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     label: "Letterboxd connection",
     section: "trackers",
     tab: "letterboxd",
-    keywords: [
-      "letterboxd",
-      "stremboxd",
-      "watchlist",
-      "diary",
-      "films",
-      "ratings",
-      "friends",
-      "connect",
-      "disconnect",
-      "top 250",
-      "popular",
-    ],
+    anchorTitle: "Connection",
+    keywords: ["letterboxd", "letterbox", "stremboxd", "watchlist", "films", "addon", "connect"],
+  },
+  {
+    label: "Get your address",
+    section: "trackers",
+    tab: "letterboxd",
+    anchorTitle: "Connection",
+    keywords: ["stremboxd.com", "website", "configure"],
+  },
+  {
+    label: "Addon address",
+    section: "trackers",
+    tab: "letterboxd",
+    anchorTitle: "Connection",
+    keywords: ["paste", "manifest", "install", "letterboxd address"],
+  },
+  {
+    label: "Blur reviews by default",
+    section: "trackers",
+    tab: "letterboxd",
+    keywords: ["blur reviews", "spoilers", "film pages", "reveal"],
   },
   {
     label: "Webhooks (Discord / Telegram)",
@@ -4197,104 +4207,6 @@ const SETTINGS_OPTIONS: SettingsOption[] = [
     section: "trackers",
     tab: "simkl",
     keywords: ["disconnect", "unlink", "remove simkl", "stop sync"],
-  },
-  {
-    label: "Enable Letterboxd integration",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Letterboxd",
-    keywords: ["letterboxd", "letterbox", "stremboxd", "enable", "films", "diary", "watchlist"],
-  },
-  {
-    label: "Mode",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Connection",
-    keywords: ["public mode", "full mode", "username only", "password mode", "segmented"],
-  },
-  {
-    label: "Letterboxd username",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Connection",
-    keywords: ["username", "handle", "account name", "letterbox user"],
-  },
-  {
-    label: "Letterboxd password",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Connection",
-    keywords: ["password", "sign in", "2fa", "totp", "two-factor", "full mode"],
-  },
-  {
-    label: "Connect / Verify",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Connection",
-    keywords: ["verify", "connect", "validate", "check catalogs", "public"],
-  },
-  {
-    label: "Connect",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Connection",
-    keywords: ["login", "sign in", "verify & connect", "full login"],
-  },
-  {
-    label: "About Stremboxd",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Connection",
-    keywords: ["stremboxd", "bridge", "configure", "info", "website"],
-  },
-  {
-    label: "Catalogs to show",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Catalogs to show",
-    keywords: [
-      "watchlist",
-      "diary",
-      "liked films",
-      "friends",
-      "recommended for you",
-      "popular this week",
-      "top 250",
-    ],
-  },
-  {
-    label: "Custom lists",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Custom lists",
-    keywords: ["add list", "list url", "remove list", "letterboxd list", "import list", "slug"],
-  },
-  {
-    label: "Show my rating on movie posters",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "On screen",
-    keywords: ["my rating", "poster overlay", "stars", "personal rating"],
-  },
-  {
-    label: "Blur reviews by default",
-    section: "trackers",
-    tab: "letterboxd",
-    keywords: ["blur reviews", "spoilers", "film pages", "reveal"],
-  },
-  {
-    label: "Hidden catalogs",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Hidden catalogs",
-    keywords: ["unhide", "show hidden", "restore catalog", "hidden rows"],
-  },
-  {
-    label: "Disconnect",
-    section: "trackers",
-    tab: "letterboxd",
-    anchorTitle: "Connection",
-    keywords: ["logout", "disconnect", "sign out letterboxd", "unlink", "full mode"],
   },
   {
     label: "Loaf Relay",
@@ -10354,6 +10266,7 @@ export function SettingsNav({
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
   const t = useT();
   const isNew = useSettingsNew();
+  const letterboxd = useLetterboxd();
   const [ownQuery, setOwnQuery] = useState("");
   const hoisted = queryProp !== undefined;
   const query = hoisted ? queryProp : ownQuery;
@@ -10405,11 +10318,7 @@ export function SettingsNav({
     anilist: null,
     mal: null,
     simkl: null,
-    letterboxd: settings.letterboxd.enabled
-      ? settings.letterboxd.mode === "full"
-        ? "FULL"
-        : "ON"
-      : null,
+    letterboxd: letterboxd.isConnected ? "ON" : null,
     trackers: null,
     updates: null,
     relay: relayLive,

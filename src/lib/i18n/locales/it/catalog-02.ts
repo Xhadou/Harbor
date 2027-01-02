@@ -68,8 +68,6 @@ const catalog02: Record<string, string> = {
   Brightness: "Luminosità",
   "Bring in your Stremio library": "Importa la tua raccolta Stremio",
   "Bring the Tissues": "Fazzoletti alla mano",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
-    "Importa in Loaf la lista di visione, il diario, i film che ti piacciono e le liste di Letterboxd tramite il bridge Stremboxd.",
   "Bring your own avatars into the library.": "Importa i tuoi avatar nella raccolta.",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "Ripristina i brevi suggerimenti nell'app che hai ignorato, senza ripetere la procedura di benvenuto.",
@@ -205,7 +203,6 @@ const catalog02: Record<string, string> = {
   Catalog: "Catalogo",
   Catalogs: "Cataloghi",
   "Catalogs & metadata": "Cataloghi e metadati",
-  "Catalogs to show": "Cataloghi da mostrare",
   "Catch stremio:// install links inside Loaf":
     "Intercetta in Loaf i link di installazione stremio://",
   Cause: "Causa",
@@ -524,7 +521,6 @@ const catalog02: Record<string, string> = {
   Conflict: "Conflitto",
   "Congrats! Tap to view your badges.": "Congratulazioni! Tocca per vedere i tuoi badge.",
   Connect: "Collega",
-  "Connect / Verify": "Collega / Verifica",
   "Connect AniList": "Collega AniList",
   "Connect AniList in Loaf on your computer to see your lists here.":
     "Collega AniList in Loaf sul computer per vedere qui le tue liste.",
@@ -710,8 +706,6 @@ const catalog02: Record<string, string> = {
   "Could not remove banner.": "Impossibile rimuovere il banner.",
   "Could not remove photo.": "Impossibile rimuovere la foto.",
   "Could not resolve hostname": "Impossibile risolvere il nome host",
-  "Could not resolve that Letterboxd list URL.":
-    "Impossibile interpretare l'URL della lista Letterboxd.",
   "Could not save. Try again.": "Impossibile salvare. Riprova.",
   "Could not send": "Invio non riuscito",
   "Could not send request.": "Impossibile inviare la richiesta.",

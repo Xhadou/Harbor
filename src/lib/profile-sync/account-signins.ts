@@ -34,7 +34,6 @@ export const SIGNIN_KEYS: readonly string[] = [
   "harbor.mal.session.v1",
   "harbor.anilist.session.v1",
   "harbor.publicmetadb.session.v1",
-  "harbor.letterboxd.session.v1",
   "harbor.lastfm.v1.apiKey",
   "harbor.lastfm.v1.apiSecret",
   "harbor.lastfm.v1.sessionKey",
@@ -252,6 +251,19 @@ registerCredentialItems([], (profileId, item, primary) =>
     return !!own && own !== getSecret(slot(k, primary)) && own !== getSecret(k);
   }),
 );
+
+/**
+ * Removes the active profile's own copy of a sign-in the app no longer makes, and hands it back.
+ * A copy it only borrows from the primary is left. Null before the saved sign-ins are read.
+ */
+export function takeOwnSecret(key: string): string | null {
+  if (!secretsLoaded()) return null;
+  adoptDeviceWide(key);
+  const at = primaryProfileId() ? slot(key, activeProfileId()) : key;
+  const value = getSecret(at);
+  if (value) setSecret(at, null);
+  return value;
+}
 
 /** Moves `from`'s copy of a sign-in to `to`, whose own it replaces (primary-handover.ts). */
 export function handOverSignin(key: string, from: string, to: string): void {

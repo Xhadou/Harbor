@@ -135,8 +135,8 @@ export function LibraryView({ active }: { active: boolean }) {
   }, [tab, pmdbConnected]);
 
   useEffect(() => {
-    if (tab === "letterboxd" && !lb.isActive) setTab("library");
-  }, [tab, lb.isActive]);
+    if (tab === "letterboxd" && lb.ready && !lb.isConnected) setTab("library");
+  }, [tab, lb.ready, lb.isConnected]);
 
   useEffect(() => {
     if (tab === "mal" && !malConnected) setTab("library");
@@ -178,7 +178,7 @@ export function LibraryView({ active }: { active: boolean }) {
             malConnected={malConnected}
             simklConnected={simklConnected}
             pmdbConnected={pmdbConnected}
-            lbConnected={lb.isActive}
+            lbConnected={lb.isConnected}
           />
           {/* One tab's contents fade out over the next one's fading in. */}
           <SoftSwap swapKey={tab}>
@@ -200,7 +200,7 @@ export function LibraryView({ active }: { active: boolean }) {
             {tab === "anilist" && anilistConnected && <AnilistTab />}
             {tab === "simkl" && simklConnected && <SimklTab />}
             {tab === "publicmetadb" && pmdbConnected && <PublicMetaDbTab />}
-            {tab === "letterboxd" && lb.isActive && <LetterboxdTab />}
+            {tab === "letterboxd" && lb.isConnected && <LetterboxdTab />}
             {tab === "mal" && malConnected && <MalTab />}
           </SoftSwap>
         </div>

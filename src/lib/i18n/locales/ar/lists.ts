@@ -1,5 +1,4 @@
 const lists: Record<string, string> = {
-  "Add a list": "إضافة قائمة",
   "Add list": "إضافة قائمة",
   "List URL or ID": "رابط القائمة أو المعرّف",
   "No lists yet": "لا توجد قوائم بعد",

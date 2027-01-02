@@ -99,7 +99,6 @@ const profileFill: Record<string, string> = {
   Rated: "Bewertet",
   "Recent activity": "Letzte Aktivitäten",
   "Remove friend": "Freund entfernen",
-  "Remove rating": "Bewertung entfernen",
   "Removing...": "Wird entfernt...",
   "Review saved": "Rezension gespeichert",
   "Save review": "Rezension speichern",

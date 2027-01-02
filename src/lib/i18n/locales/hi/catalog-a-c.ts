@@ -146,7 +146,6 @@ const catalogAC: Record<string, string> = {
   "About AniList": "AniList के बारे में",
   "About MyAnimeList": "MyAnimeList के बारे में",
   "About Simkl": "Simkl के बारे में",
-  "About Stremboxd": "Stremboxd के बारे में",
   "About Trakt": "Trakt के बारे में",
   "About a minute. Free for personal use.": "लगभग एक मिनट. निजी उपयोग के लिए मुफ़्त.",
   "About avatar packs": "अवतार पैक के बारे में",
@@ -241,7 +240,6 @@ const catalogAC: Record<string, string> = {
     "पहले डिस्प्ले नाम जोड़ें. यही नाम आपकी प्रोफ़ाइल पर दिखाया जाता है.",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "कुछ दोस्त जोड़ें और वे क्या देख रहे हैं, उनकी रेटिंग और पसंदीदा शीर्षक यहाँ दिखाई देंगे।",
-  "Add a list": "एक सूची जोड़ें",
   "Add a playlist": "प्लेलिस्ट जोड़ें",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "किसी और के लिए प्रोफ़ाइल जोड़ें, ताकि हर किसी का अपना देखना जारी रखें सेक्शन, देखने का इतिहास और प्रगति अलग रहे।",
@@ -708,7 +706,6 @@ const catalogAC: Record<string, string> = {
   "Average /10": "औसत /10",
   "Average /5": "औसत /5",
   "Average time": "औसत समय",
-  "Avg ★ {rating}": "औसत ★ {rating}",
   Award: "पुरस्कार",
   "Award Icons": "पुरस्कार आइकन",
   "Award Nominee": "पुरस्कार के लिए नामांकित",
@@ -948,8 +945,6 @@ const catalogAC: Record<string, string> = {
   "Bring friends to {label}": "दोस्तों को {label} पर लाएँ",
   "Bring in your Stremio library": "अपनी Stremio लाइब्रेरी लाएँ",
   "Bring the Tissues": "रूमाल साथ रखें",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
-    "Stremboxd ब्रिज के ज़रिए अपनी Letterboxd वॉचलिस्ट, डायरी, पसंद की गई फ़िल्में और सूचियाँ Loaf में लाएँ।",
   "Bring your own avatars into the library.": "अपने अवतारों को लाइब्रेरी में लाएँ।",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "वेलकम फ़्लो दोबारा चलाए बिना, आपके पहले बंद किए गए छोटे इन-ऐप सुझाव वापस लाता है।",
@@ -1096,7 +1091,6 @@ const catalogAC: Record<string, string> = {
   Catalog: "कैटलॉग",
   Catalogs: "कैटलॉग",
   "Catalogs & metadata": "कैटलॉग और मेटाडेटा",
-  "Catalogs to show": "दिखाए जाने वाले कैटलॉग",
   "Catch stremio:// install links inside Loaf": "Loaf में stremio:// इंस्टॉल लिंक हैंडल करें",
   Cause: "कारण",
   "Celebrated actors": "प्रसिद्ध कलाकार",
@@ -1420,7 +1414,6 @@ const catalogAC: Record<string, string> = {
   Conflict: "टकराव",
   "Congrats! Tap to view your badges.": "बधाई! अपने बैज देखने के लिए टैप करें।",
   Connect: "कनेक्ट करें",
-  "Connect / Verify": "कनेक्ट करें / सत्यापित करें",
   "Connect AniList": "AniList कनेक्ट करें",
   "Connect AniList in Loaf on your computer to see your lists here.":
     "अपनी सूचियाँ यहाँ देखने के लिए अपने कंप्यूटर पर Loaf में AniList कनेक्ट करें।",
@@ -1613,7 +1606,6 @@ const catalogAC: Record<string, string> = {
   "Could not remove banner.": "बैनर हटाया नहीं जा सका।",
   "Could not remove photo.": "फ़ोटो हटाई नहीं जा सकी।",
   "Could not resolve hostname": "होस्टनेम रिज़ॉल्व नहीं हो सका",
-  "Could not resolve that Letterboxd list URL.": "उस Letterboxd लिस्ट के URL को पहचाना नहीं जा सका।",
   "Could not save. Try again.": "सेव नहीं हो सका। फिर कोशिश करें।",
   "Could not send": "भेजा नहीं जा सका",
   "Could not send request.": "अनुरोध भेजा नहीं जा सका।",

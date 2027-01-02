@@ -27,7 +27,6 @@ const catalog01: Record<string, string> = {
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     " ma stronę konfiguracji. Wybierz opcje, a następnie skopiuj podany link instalacyjny i wklej go poniżej, aby zaktualizować dodatek.",
   "(empty body)": "(pusta treść)",
-  "+ Watchlist": "+ Lista do obejrzenia",
   "+15s": "+15 s",
   "+{n} ep": "+{n} odc.",
   "+{n} more": "+{n} więcej",
@@ -253,7 +252,6 @@ const catalog01: Record<string, string> = {
   "About AniList": "AniList - informacje",
   "About MyAnimeList": "Informacje o MyAnimeList",
   "About Simkl": "Simkl - informacje",
-  "About Stremboxd": "O Stremboxd",
   "About Trakt": "Trakt - informacje",
   "About a minute. Free for personal use.": "Około minuty. Bezpłatnie do użytku osobistego.",
   "About avatar packs": "Informacje o pakietach awatarów",
@@ -344,7 +342,6 @@ const catalog01: Record<string, string> = {
     "Najpierw dodaj nazwę wyświetlaną. To nazwa widoczna w Twoim profilu.",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "Dodaj kilka osób do znajomych, a informacje o tym, co oglądają, ich oceny i ulubione pojawią się tutaj.",
-  "Add a list": "Dodaj listę",
   "Add a playlist": "Dodaj playlistę",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "Dodaj profil dla innej osoby, aby każdy miał własną listę Oglądaj dalej, historię oglądania i postęp.",

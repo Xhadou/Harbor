@@ -367,7 +367,6 @@ const catalog08: Record<string, string> = {
     "I sottotitoli con stile (ASS) mantengono caratteri, colori ed effetti originali. Sono i più fedeli alla release.",
   "Styled (ASS) subtitles": "Sottotitoli con stile (ASS)",
   "Sub and Dub": "Sottotitoli e doppiaggio",
-  Submit: "Invia",
   "Submit bug report": "Invia segnalazione di bug",
   "Submit for review": "Invia per la revisione",
   "Submit report": "Invia segnalazione",

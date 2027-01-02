@@ -251,9 +251,6 @@ const catalogJL: Record<string, string> = {
   Letterboxd: "Letterboxd",
   "Letterboxd Reviews": "Letterboxd समीक्षाएँ",
   "Letterboxd connection": "Letterboxd कनेक्शन",
-  "Letterboxd password": "Letterboxd पासवर्ड",
-  "Letterboxd unavailable right now.": "Letterboxd अभी उपलब्ध नहीं है।",
-  "Letterboxd username": "Letterboxd यूज़रनेम",
   "Letterboxd, Trakt, Metacritic, and audience scores.":
     "Letterboxd, Trakt, Metacritic और दर्शकों के स्कोर।",
   Letters: "अक्षर",
@@ -287,7 +284,6 @@ const catalogJL: Record<string, string> = {
   "Lightest, for weaker cards.": "सबसे हल्का, कमज़ोर ग्राफ़िक्स कार्ड के लिए।",
   "Lights Out": "बत्तियाँ बंद",
   "Like list": "सूची पसंद करें",
-  "Liked Films": "पसंद की गई फ़िल्में",
   Likes: "लाइक",
   "Limit reached": "सीमा पूरी हो गई है",
   "Limited Series & Miniseries": "सीमित सीरीज़ और मिनीसीरीज़",
@@ -354,7 +350,6 @@ const catalogJL: Record<string, string> = {
   "Loaded {loaded} of {total} shows...": "{total} में से {loaded} शो लोड हुए...",
   "Loaded {name}": "{name} लोड हुआ",
   Loading: "लोड हो रहा है",
-  "Loading Letterboxd…": "Letterboxd लोड हो रहा है…",
   "Loading channels…": "चैनल लोड हो रहे हैं…",
   "Loading episode details...": "एपिसोड की जानकारी लोड हो रही है...",
   "Loading episodes...": "एपिसोड लोड हो रहे हैं...",
@@ -473,7 +468,6 @@ const catalogJL: Record<string, string> = {
   "lead or co-lead of {n} acclaimed titles": "{n} प्रशंसित शीर्षकों में मुख्य या सह-मुख्य भूमिका",
   "lead roles": "मुख्य भूमिकाएँ",
   left: "बाएँ",
-  "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
   "libmpv did not load, so playback falls back to HTML5 and formats like MKV may refuse to play. On Linux, install your distribution's libmpv package, then restart Loaf.":
     "libmpv लोड नहीं हुआ, इसलिए प्लेबैक के लिए HTML5 का इस्तेमाल होगा और MKV जैसे फ़ॉर्मैट शायद न चलें। Linux पर अपने डिस्ट्रिब्यूशन का libmpv पैकेज इंस्टॉल करें, फिर Loaf को रीस्टार्ट करें।",
   like: "पसंद करें",

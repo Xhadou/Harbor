@@ -407,7 +407,6 @@ const sweepB: Record<string, string> = {
   Conflict: "冲突",
   "Congrats! Tap to view your badges.": "恭喜！点击查看你的徽章。",
   Connect: "连接",
-  "Connect / Verify": "连接/验证",
   "Connect a provider": "连接提供商",
   "Connect a source": "连接来源",
   "Connect AniList": "连接 AniList",
@@ -719,7 +718,6 @@ const sweepB: Record<string, string> = {
   "Diagnostics, manual overrides, things most users never need.":
     "诊断、手动覆盖以及大多数用户用不到的设置。",
   "Diagonal stripes across the fill, retro vibe.": "填充区域采用斜条纹，营造复古氛围。",
-  Diary: "日记",
   "Didn't answer": "未响应",
   "Didn't catch that": "没听清",
   "Died {date}": "逝世于 {date}",
@@ -870,7 +868,6 @@ const sweepB: Record<string, string> = {
   "Edit filter": "编辑筛选条件",
   "Edit Folder Images": "编辑文件夹图片",
   "Edit reminder": "编辑提醒",
-  "Edit row": "编辑行",
   "Edit rule": "编辑规则",
   "Edit the HTML and CSS by hand": "手动编辑 HTML 和 CSS",
   "Editable .json": "可编辑的 .json",
@@ -899,7 +896,6 @@ const sweepB: Record<string, string> = {
   "Enable all": "全部启用",
   "Enable Anime4K": "启用 Anime4K",
   "Enable injected ad skip": "启用注入式广告跳过功能",
-  "Enable Letterboxd integration": "启用 Letterboxd 集成",
   "Enable or disable rule": "启用或禁用规则",
   "Enable SVP": "启用 SVP",
   "Enable this to fetch Arabic descriptions for series and movies when available on TMDB.":

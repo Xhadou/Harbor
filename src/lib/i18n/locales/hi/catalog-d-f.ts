@@ -131,7 +131,6 @@ const catalogDF: Record<string, string> = {
   "Diagnostics, manual overrides, things most users never need.":
     "डायग्नोस्टिक्स, मैन्युअल ओवरराइड और ऐसी चीज़ें जिनकी ज़्यादातर उपयोगकर्ताओं को कभी ज़रूरत नहीं पड़ती।",
   "Diagonal stripes across the fill, retro vibe.": "भराव पर तिरछी धारियाँ, रेट्रो अंदाज़।",
-  Diary: "डायरी",
   "Didn't answer": "जवाब नहीं दिया",
   "Didn't catch that": "समझ नहीं आया",
   "Died {date}": "{date} को निधन",
@@ -402,7 +401,6 @@ const catalogDF: Record<string, string> = {
   "Edit profile": "प्रोफ़ाइल संपादित करें",
   "Edit reminder": "रिमाइंडर संपादित करें",
   "Edit review": "समीक्षा संपादित करें",
-  "Edit row": "पंक्ति संपादित करें",
   "Edit rule": "नियम संपादित करें",
   "Edit the HTML and CSS by hand": "HTML और CSS को हाथ से एडिट करें",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
@@ -440,7 +438,6 @@ const catalogDF: Record<string, string> = {
     "अन्य कार्डों को हल्का गहरा और धुँधला करते हुए पूरे पेज पर चुने गए कार्ड को उभारें।",
   Enable: "चालू करें",
   "Enable Anime4K": "Anime4K सक्षम करें",
-  "Enable Letterboxd integration": "Letterboxd इंटीग्रेशन सक्षम करें",
   "Enable Roku Network Access": "Roku नेटवर्क एक्सेस चालू करें",
   "Enable SVP": "SVP सक्षम करें",
   "Enable TV navigation above to use focus navigation in the player.":

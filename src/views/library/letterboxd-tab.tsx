@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLetterboxd } from "@/lib/stremboxd/provider";
-import { fetchFullModeCatalog, fetchStremboxdCatalog } from "@/lib/stremboxd/client";
-import { stremboxdMetaToMeta } from "@/lib/stremboxd/to-meta";
+import { loadLetterboxdWatchlist } from "@/lib/stremboxd/addon";
 import { useSettings } from "@/lib/settings";
 import { useT } from "@/lib/i18n";
 import {
@@ -21,10 +20,12 @@ export function LetterboxdTab() {
   const lb = useLetterboxd();
   const { settings } = useSettings();
   const [items, setItems] = useState<WatchlistMerged[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [status, setStatus] = useState<"loading" | "ready" | "no-watchlist" | "error">("loading");
+
+  const addon = lb.addons[0];
 
   useEffect(() => {
-    if (!lb.isActive) {
+    if (!addon) {
       setItems([]);
       setStatus("ready");
       return;
@@ -34,33 +35,20 @@ export function LetterboxdTab() {
     setStatus("loading");
     setItems([]);
 
-    async function fetchWatchlist() {
-      const catalogId = "letterboxd-watchlist";
-      const useFull = !!lb.session;
-
-      const page = useFull
-        ? await fetchFullModeCatalog(lb.session!.userId, catalogId, 0)
-        : await fetchStremboxdCatalog(lb.configSegment, catalogId, 0);
-
-      if (cancelled) return;
-
-      const entries: WatchlistMerged[] = page.metas.map((m) => {
-        const meta = stremboxdMetaToMeta(m);
-        return { key: `lb-wl-${meta.id}`, meta, date: null };
+    loadLetterboxdWatchlist(addon)
+      .then((metas) => {
+        if (cancelled) return;
+        setItems((metas ?? []).map((meta) => ({ key: `lb-wl-${meta.id}`, meta, date: null })));
+        setStatus(metas ? "ready" : "no-watchlist");
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("error");
       });
-
-      setItems(entries);
-      setStatus("ready");
-    }
-
-    fetchWatchlist().catch(() => {
-      if (!cancelled) setStatus("error");
-    });
 
     return () => {
       cancelled = true;
     };
-  }, [lb.isActive, lb.session, lb.configSegment]);
+  }, [addon?.transportUrl]);
 
   const [type, setType] = useState<TypeKey>("all");
   const [query, setQuery] = useState("");
@@ -86,6 +74,11 @@ export function LetterboxdTab() {
       {status === "error" && (
         <p className="rounded-lg bg-danger/15 px-3 py-2 text-[12px] text-danger ring-1 ring-danger/30">
           {tr("Couldn't reach Letterboxd. Try refreshing.")}
+        </p>
+      )}
+      {status === "no-watchlist" && (
+        <p className="text-[13px] text-ink-muted">
+          {tr("This Stremboxd address has no watchlist.")}
         </p>
       )}
       {status === "ready" && items.length === 0 && (

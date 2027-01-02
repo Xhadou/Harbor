@@ -7,8 +7,6 @@ import { PickCard } from "@/components/pick-card";
 import { Row, usePosterRow } from "@/components/row";
 import { CustomSourcesRow } from "@/components/custom-sources-row";
 import { TopRankCard } from "@/components/top-rank-card";
-import { LetterboxdRowMenu } from "@/components/letterboxd/letterboxd-row-menu";
-import { useLetterboxd } from "@/lib/stremboxd/provider";
 import { useT } from "@/lib/i18n";
 import { homeRowAddonLabel, type HomeRowCustomization } from "@/lib/home-customization";
 import { SoftDiv } from "@/components/soft-swap";
@@ -82,18 +80,6 @@ function isUnreleased(m: { releaseDate?: string; releaseInfo?: string }): boolea
   return false;
 }
 
-function RowTitle({ row, title }: { row: HomeRow; title: string }) {
-  if (!row.key.startsWith("letterboxd-")) return <>{title}</>;
-  return (
-    <>
-      {title}
-      <span className="ms-1.5 inline-flex items-center gap-1 rounded-full bg-amber-400/10 px-2 py-[2px] text-[10px] font-semibold uppercase tracking-wider text-amber-300/80">
-        Letterboxd
-      </span>
-    </>
-  );
-}
-
 /** The addon a row comes from, in quiet words after its title. */
 export function RowAddonTag({ label }: { label: string | null }) {
   if (!label) return null;
@@ -105,26 +91,6 @@ export function RowAddonTag({ label }: { label: string | null }) {
     >
       {label}
     </SoftDiv>
-  );
-}
-
-function RowTitleExtra({ row }: { row: HomeRow }) {
-  const lb = useLetterboxd();
-  const isLetterboxd = row.key.startsWith("letterboxd-");
-  if (!isLetterboxd) return null;
-  const catalogId = row.key.replace("letterboxd-", "");
-  return (
-    <LetterboxdRowMenu
-      canMoveUp={lb.catalogOrder.indexOf(catalogId) > 0}
-      canMoveDown={
-        lb.catalogOrder.indexOf(catalogId) < lb.catalogOrder.length - 1 &&
-        lb.catalogOrder.indexOf(catalogId) !== -1
-      }
-      hidden={lb.hiddenCatalogs.includes(catalogId)}
-      onMoveUp={() => lb.moveCatalog(catalogId, -1)}
-      onMoveDown={() => lb.moveCatalog(catalogId, 1)}
-      onToggleHidden={() => lb.toggleHidden(catalogId)}
-    />
   );
 }
 
@@ -223,7 +189,6 @@ const CustomizableRow = memo(function CustomizableRow({
   const titleExtra = (
     <>
       <RowAddonTag label={homeRowAddonLabel(row, title, !!customization.addonNames)} />
-      <RowTitleExtra row={row} />
     </>
   );
   const viewAll = row.fetcher
@@ -245,7 +210,7 @@ const CustomizableRow = memo(function CustomizableRow({
     } else if (ranked) {
       rowEl = (
         <Row
-          title={<RowTitle row={row} title={title} />}
+          title={title}
           titleExtra={titleExtra}
           min={180}
           shape="rank"
@@ -261,7 +226,7 @@ const CustomizableRow = memo(function CustomizableRow({
       rowEl = (
         <Row
           {...posterRow}
-          title={<RowTitle row={row} title={title} />}
+          title={title}
           titleExtra={titleExtra}
           scrollKey={`home:${row.key}`}
           onEndReached={row.hasMore ? () => onLoadMore(row.key) : undefined}

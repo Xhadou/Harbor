@@ -106,8 +106,6 @@ const catalog02: Record<string, string> = {
   "Bring friends to {label}": "친구 초대: {label}",
   "Bring in your Stremio library": "Stremio 라이브러리 가져오기",
   "Bring the Tissues": "휴지를 준비하세요",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
-    "Stremboxd 브리지를 통해 Letterboxd 관심 목록, 다이어리, 좋아요 표시한 영화 및 리스트를 Loaf로 가져옵니다.",
   "Bring your own avatars into the library.": "내 아바타를 라이브러리로 가져오세요.",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "환영 절차를 다시 진행하지 않고 닫았던 작은 앱 내 팁을 다시 표시합니다.",
@@ -246,7 +244,6 @@ const catalog02: Record<string, string> = {
   Catalog: "카탈로그",
   Catalogs: "카탈로그",
   "Catalogs & metadata": "카탈로그 및 메타데이터",
-  "Catalogs to show": "표시할 카탈로그",
   "Catch stremio:// install links inside Loaf": "Loaf에서 stremio:// 설치 링크 열기",
   Cause: "원인",
   "Celebrated actors": "주목받은 배우",
@@ -553,7 +550,6 @@ const catalog02: Record<string, string> = {
   Conflict: "충돌",
   "Congrats! Tap to view your badges.": "축하합니다! 탭하여 배지를 확인하세요.",
   Connect: "연결",
-  "Connect / Verify": "연결 / 확인",
   "Connect AniList in Loaf on your computer to see your lists here.":
     "컴퓨터의 Loaf에서 AniList를 연결하면 여기서 목록을 볼 수 있습니다.",
   "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":

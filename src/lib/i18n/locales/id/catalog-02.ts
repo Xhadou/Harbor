@@ -28,7 +28,6 @@ const catalog: Record<string, string> = {
     "Konfirmasikan PIN saat ini, lalu pilih PIN baru.",
   Conflict: "Konflik",
   Connect: "Hubungkan",
-  "Connect / Verify": "Hubungkan / Verifikasi",
   "Connect AniList": "Hubungkan AniList",
   "Connect AniList in Loaf on your computer to see your lists here.":
     "Hubungkan AniList di Loaf pada komputer Anda untuk melihat daftar Anda di sini.",
@@ -204,8 +203,6 @@ const catalog: Record<string, string> = {
   "Could not remove banner.": "Tidak dapat menghapus banner.",
   "Could not remove photo.": "Tidak dapat menghapus foto.",
   "Could not resolve hostname": "Tidak dapat menemukan alamat IP dari nama host",
-  "Could not resolve that Letterboxd list URL.":
-    "Tidak dapat memproses URL daftar Letterboxd tersebut.",
   "Could not save. Try again.": "Tidak dapat menyimpan. Coba lagi.",
   "Could not send": "Tidak dapat mengirim",
   "Could not send request.": "Tidak dapat mengirim permintaan.",
@@ -555,7 +552,6 @@ const catalog: Record<string, string> = {
   "Diagnostics, manual overrides, things most users never need.":
     "Diagnostik, pengaturan manual, dan hal-hal yang hampir tidak pernah dibutuhkan sebagian besar pengguna.",
   "Diagonal stripes across the fill, retro vibe.": "Garis diagonal pada isian, bernuansa retro.",
-  Diary: "Diari",
   "Didn't answer": "Tidak menjawab",
   "Died {date}": "Wafat {date}",
   "Different subtitle version": "Versi subtitle berbeda",
@@ -798,7 +794,6 @@ const catalog: Record<string, string> = {
   "Edit profile": "Edit profil",
   "Edit reminder": "Edit pengingat",
   "Edit review": "Edit ulasan",
-  "Edit row": "Edit baris",
   "Edit rule": "Edit aturan",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
     "Edit profil Anda dan atur ulang sesuka hati: pilih font dan latar belakang, lalu seret kartu ke urutan yang Anda inginkan.",

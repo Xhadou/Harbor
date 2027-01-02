@@ -5,7 +5,6 @@ const lists: Record<string, string> = {
     "{media} de {name}: populares, aclamados y también joyas ocultas.",
   "{media} produced by {name}, ranked from biggest hits to overlooked gems.":
     "{media} producidos por {name}, ordenados desde los mayores éxitos hasta las joyas ignoradas.",
-  "Add a list": "Agregar una lista",
   "Add list": "Agregar lista",
   "Around {min} min": "Alrededor de {min} min",
   "Every saga in one place. Search anything: if it exists, it's here.":

@@ -547,7 +547,6 @@ const catalog: Record<string, string> = {
     "Disembunyikan secara default. Jalur manifes sering memuat kunci API (token debrid, kunci OMDB, dll.) yang tidak ingin Anda perlihatkan kepada orang lain.",
   "Hidden by filter: {reason}": "Disembunyikan oleh filter: {reason}",
   "Hidden card": "Kartu tersembunyi",
-  "Hidden catalogs": "Katalog tersembunyi",
   "Hidden gems": "Permata tersembunyi",
   Hide: "Sembunyikan",
   "Hide HI/SDH": "Sembunyikan HI/SDH",

@@ -26,7 +26,6 @@ const profileFill: Record<string, string> = {
   "Open account settings": "アカウント設定を開く",
   "Write a review": "レビューを書く",
   "Edit review": "レビューを編集",
-  "Remove rating": "評価を削除",
   "Save review": "レビューを保存",
   "Review saved": "レビューを保存しました",
   "Pick a star rating first": "先に星評価を選択してください",

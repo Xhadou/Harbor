@@ -63,7 +63,6 @@ const settings: Record<string, string> = {
   "About AniList": "Über AniList",
   "About MyAnimeList": "Über MyAnimeList",
   "About Simkl": "Über Simkl",
-  "About Stremboxd": "Über Stremboxd",
   "About Trakt": "Über Trakt",
   "About two minutes for the auto-deploy path.":
     "Etwa zwei Minuten für die automatische Bereitstellung.",
@@ -254,8 +253,6 @@ const settings: Record<string, string> = {
   "Box color": "Feldfarbe",
   "Brighten dark movies": "Dunkle Filme aufhellen",
   Brightness: "Helligkeit",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
-    "Importiere deine Letterboxd-Merkliste, dein Tagebuch, deine mit „Gefällt mir“ markierten Filme und deine Listen über die Stremboxd-Brücke in Loaf.",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "Zeigt die kleinen Hinweise in der App wieder an, die du geschlossen hast, ohne die Einführung zu wiederholen.",
   "Browse all releases": "Alle Veröffentlichungen durchsuchen",
@@ -286,7 +283,6 @@ const settings: Record<string, string> = {
     "Begrenze den Speicherplatz, den der Cache verwenden darf. Wird das Limit überschritten, löscht Loaf zuerst die ältesten Dateien. Die Prüfung erfolgt beim Start und beim Schließen von Streams.",
   "Card size": "Kartengröße",
   Cards: "Karten",
-  "Catalogs to show": "Anzuzeigende Kataloge",
   "Catch stremio:// install links inside Loaf": "stremio://-Installationslinks in Loaf abfangen",
   Cause: "Ursache",
   "Change…": "Ändern…",
@@ -372,7 +368,6 @@ const settings: Record<string, string> = {
   "Confirm full reset": "Vollständiges Zurücksetzen bestätigen",
   Conflict: "Konflikt",
   Connect: "Verbinden",
-  "Connect / Verify": "Verbinden / Verifizieren",
   "Connect AniList": "AniList verbinden",
   "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
     "Verbinde Discord oder Telegram, damit Loaf eine Nachricht sendet, wenn etwas, dem du folgst, bald erscheint. Klicke zuerst auf „Testen“, um dir eine Beispielnachricht zu senden.",
@@ -424,8 +419,6 @@ const settings: Record<string, string> = {
   "Could not reach the server within 1.5 seconds. Check the address and that the server machine is online.":
     "Der Server konnte nicht innerhalb von 1,5 Sekunden erreicht werden. Überprüfe die Adresse und ob der Servercomputer online ist.",
   "Could not read that file.": "Diese Datei konnte nicht gelesen werden.",
-  "Could not resolve that Letterboxd list URL.":
-    "Diese Letterboxd-Listen-URL konnte nicht verarbeitet werden.",
   "Could not send:": "Senden fehlgeschlagen:",
   "Could not send: {error}": "Senden fehlgeschlagen: {error}",
   "Couldn't create the profile. {error}": "Profil konnte nicht erstellt werden. {error}",
@@ -529,7 +522,6 @@ const settings: Record<string, string> = {
     "Diagnose, manuelle Anpassungen und Dinge, die die meisten nie brauchen.",
   "Diagonal stripes across the fill, retro vibe.":
     "Diagonale Streifen über der Füllung, im Retro-Stil.",
-  Diary: "Tagebuch",
   Dim: "Abdunkeln",
   "Direct P2P streaming": "Direktes P2P-Streaming",
   "Disable all": "Alle deaktivieren",
@@ -618,7 +610,6 @@ const settings: Record<string, string> = {
   "Elapsed only": "Nur verstrichene Zeit",
   "Embed mpv inside Loaf window": "mpv in das Loaf-Fenster einbetten",
   "Enable Anime4K": "Anime4K aktivieren",
-  "Enable Letterboxd integration": "Letterboxd-Integration aktivieren",
   "Enable SVP": "SVP aktivieren",
   "Enable TV navigation above to use focus navigation in the player.":
     "Aktiviere oben die TV-Navigation, um die Fokusnavigation im Player zu verwenden.",
@@ -846,7 +837,6 @@ const settings: Record<string, string> = {
     "Hero-Karussell, Top 10, Trends, Im Kino und Reihen für einzelne Dienste.",
   "Hero carousel, Top 10, Trending, In Theaters, per-service rails. Addon catalogs append underneath, deduped.":
     "Hero-Karussell, Top 10, Trends, Im Kino und Reihen pro Dienst. Add-on-Kataloge werden darunter angefügt und Duplikate entfernt.",
-  "Hidden catalogs": "Ausgeblendete Kataloge",
   "Hide Live TV": "Live-TV ausblenden",
   "Hide adult content": "Inhalte für Erwachsene ausblenden",
   "Hide anime": "Anime ausblenden",
@@ -1035,8 +1025,6 @@ const settings: Record<string, string> = {
     "Lass deine Discord-Freunde mit Poster und Live-Fortschrittsanzeige sehen, was du gerade ansiehst. Nur auf dem Desktop und ausschließlich über deinen eigenen Discord-Client (kein Loaf-Server ist beteiligt).",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
     "Überlasse deiner Grafikkarte die aufwendige Videodekodierung. Das spart Akku und hält die CPU kühl. „Automatisch“ ist für fast alle die richtige Wahl; wechsle nur, wenn die Wiedergabe fehlerhaft ist oder nicht startet.",
-  "Letterboxd password": "Letterboxd-Passwort",
-  "Letterboxd username": "Letterboxd-Benutzername",
   "Library & metadata": "Mediathek und Metadaten",
   "Library is empty. Nothing to repair.": "Mediathek ist leer. Nichts zu reparieren.",
   "Library, watch progress, and addon collection sync from this account.":
@@ -1044,7 +1032,6 @@ const settings: Record<string, string> = {
   "Lifts shadows so the pitch-black scenes are actually watchable.":
     "Hellt Schatten auf, damit tiefschwarze Szenen tatsächlich erkennbar sind.",
   "Lighter (w300)": "Leichter (w300)",
-  "Liked Films": "Mit „Gefällt mir“ markierte Filme",
   "Live TV": "Live-TV",
   "Live TV reminder": "Live-TV-Erinnerung",
   "Live controller preview": "Live-Vorschau der Steuerung",
@@ -1116,7 +1103,6 @@ const settings: Record<string, string> = {
   "Minimum file size (local scan)": "Mindestdateigröße (lokaler Scan)",
   "Missing TMDB Key": "TMDB-Schlüssel fehlt",
   "Mix surround sound down to stereo": "Surround-Sound auf Stereo heruntermischen",
-  Mode: "Modus",
   Model: "Modell",
   Modern: "Modern",
   "Modern (Spline)": "Modern (Spline)",
@@ -1348,7 +1334,6 @@ const settings: Record<string, string> = {
     "Verbinde Loaf mit einem Streaming-Server auf einem anderen Gerät, etwa dem Stremio-Dienst auf einem Heimserver. P2P-Streams werden dann auf diesem Gerät statt auf diesem Computer heruntergeladen und wiedergegeben.",
   "Pop-up position": "Pop-up-Position",
   Popular: "Beliebt",
-  "Popular This Week": "Diese Woche beliebt",
   "Popular · AIO": "Beliebt · AIO",
   Port: "Port",
   Position: "Position",
@@ -1373,7 +1358,6 @@ const settings: Record<string, string> = {
   Profile: "Profil",
   Profiles: "Profile",
   "Provide a JSON link or paste it directly.": "Gib einen JSON-Link an oder füge ihn direkt ein.",
-  Public: "Öffentlich",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "Im öffentlichen Modus genügt dein Benutzername: Merkliste, mit „Gefällt mir“ markierte Filme, beliebte Titel und die Top 250. Kein Passwort erforderlich.",
   "Punchier color": "Kräftigere Farben",
@@ -1403,7 +1387,6 @@ const settings: Record<string, string> = {
     "GPU-Echtzeitskalierung, die Linien schärft und Farbverläufe in Anime glättet, direkt in den Player von Loaf integriert. Die Ein-Klick-Einrichtung unten lädt die Shader herunter; mehr musst du nicht installieren.",
   "Receive early builds with the newest fixes before they reach the stable release. Betas can be rough around the edges; switch this off to return to stable at the next update.":
     "Erhalte frühe Versionen mit den neuesten Fehlerbehebungen, bevor sie in der stabilen Version erscheinen. Betaversionen können noch Ecken und Kanten haben. Deaktiviere dies, um beim nächsten Update zur stabilen Version zurückzukehren.",
-  "Recommended for You": "Für dich empfohlen",
   "Record GIF": "GIF aufnehmen",
   Recovery: "Wiederherstellung",
   Redeploy: "Erneut bereitstellen",
@@ -1676,7 +1659,6 @@ const settings: Record<string, string> = {
   "Show forum threads and comments from AniList on anime detail pages.":
     "Zeige Forenthreads und Kommentare von AniList auf Anime-Detailseiten.",
   "Show full descriptions": "Vollständige Beschreibungen anzeigen",
-  "Show my rating on movie posters": "Meine Bewertung auf Filmplakaten anzeigen",
   "Show on Discord": "Auf Discord anzeigen",
   "Share the track, artist and album art while music plays, with a Listen in Loaf button.":
     "Teile Titel, Interpret und Albumcover, während Musik läuft, samt einer Schaltfläche „Listen in Loaf“.",
@@ -1970,7 +1952,6 @@ const settings: Record<string, string> = {
   "Tone-mapping curve": "Tone-Mapping-Kurve",
   Top: "Oben",
   "Top 10 ribbon": "Top-10-Banderole",
-  "Top 250": "Top 250",
   "Top bar": "Obere Leiste",
   "Top dock": "Oberes Dock",
   "Top left": "Oben links",
@@ -2031,7 +2012,6 @@ const settings: Record<string, string> = {
     "Deaktiviert aufwendige Skalierung und Effekte, sodass das Video einfach abgespielt wird. Schont deinen Rechner am meisten. Wähle dies, wenn etwas ruckelt oder dein Lüfter laut aufdreht.",
   "Two paths: Loaf handles the deploy for you, or you do it yourself with wrangler.":
     "Zwei Wege: Loaf übernimmt die Bereitstellung für dich oder du erledigst sie selbst mit wrangler.",
-  "Two-factor authentication code": "Code für die Zwei-Faktor-Authentifizierung",
   "Type what you want in plain language and let a model find it. Bring your own API key.":
     "Beschreibe in Alltagssprache, was du suchst, und lass ein Modell danach suchen. Verwende deinen eigenen API-Schlüssel.",
   "Type what you want in plain language and let a model find it. Bring your own OpenRouter key.":
@@ -2095,7 +2075,6 @@ const settings: Record<string, string> = {
     "Verwendest du AIOStreams oder ein anderes Aggregator-Add-on? Dessen eigene Sortierung und Filterung erfolgen innerhalb des Add-ons, bevor Loaf die Ergebnisse erhält. Anschließend wendet Loaf zusätzlich den oben festgelegten Streamfilter und die Ergebnisreihenfolge an. Wenn weniger Ergebnisse als erwartet erscheinen, lass eine Seite großzügig eingestellt: Lockere entweder die internen Filter des Add-ons oder stelle Loafs Streamfilter auf Ausgewogen oder Aus.",
   VOLUME: "LAUTSTÄRKE",
   "Verified status": "Verifizierungsstatus",
-  "Verify & connect": "Verifizieren und verbinden",
   "Verify it works": "Funktion prüfen",
   "View all": "Alle anzeigen",
   "Vocal clarity": "Sprachverständlichkeit",
@@ -2207,7 +2186,6 @@ const settings: Record<string, string> = {
   "You're on the latest build. Earlier builds show up here as new versions ship.":
     "Du verwendest den neuesten Build. Frühere Builds erscheinen hier, sobald neue Versionen veröffentlicht werden.",
   "You're on the latest version.": "Du verwendest die neueste Version.",
-  "Your Letterboxd password": "Dein Letterboxd-Passwort",
   "Your Trakt watchlist": "Deine Trakt-Merkliste",
   "Your Trakt watchlist is empty, nothing to import.":
     "Deine Trakt-Merkliste ist leer. Es gibt nichts zu importieren.",
@@ -2264,7 +2242,6 @@ const settings: Record<string, string> = {
   "jina_...": "jina_...",
   "language. Home filters to it.": "Sprache. Die Startseite filtert danach.",
   "languages. Home filters to these.": "Sprachen. Die Startseite filtert danach.",
-  "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
   "mdblist api key": "API-Schlüssel für mdblist",
   mpv: "mpv",
   "mpv on the desktop app, HTML5 in the browser. The right engine without thinking about it.":

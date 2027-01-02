@@ -312,7 +312,6 @@ const coverage: Record<string, string> = {
   Stay: "Ở lại",
   Streams: "Luồng phát",
   Studio: "Hãng phim",
-  Submit: "Gửi",
   Subtitle: "Phụ đề",
   "Subtitle sync indicator": "Chỉ báo đồng bộ phụ đề",
   Sync: "Đồng bộ",

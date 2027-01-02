@@ -135,5 +135,25 @@ const newStrings: Record<string, string> = {
   "Title pages": "Страницы фильмов и сериалов",
   "Where a subtitle line sits across the width of the video.":
     "Положение строки субтитров по ширине видео.",
+  "This Stremboxd address has no watchlist.":
+    "У этого адреса Stremboxd нет списка «Буду смотреть».",
+  "Open stremboxd.com": "Открыть stremboxd.com",
+  "Letterboxd comes into Loaf as an addon, with an address from stremboxd.com.":
+    "Letterboxd добавляется в Loaf как дополнение — по адресу со stremboxd.com.",
+  "The Stremboxd addon is installed. Change what it shows on stremboxd.com.":
+    "Дополнение Stremboxd установлено. Что оно показывает, меняется на stremboxd.com.",
+  "Get your address": "Получите свой адрес",
+  "Set up what you want on stremboxd.com and copy the address it gives you.":
+    "Настройте всё нужное на stremboxd.com и скопируйте выданный адрес.",
+  "Letterboxd has to be set up again with an address from stremboxd.com.":
+    "Letterboxd нужно настроить заново с адресом со stremboxd.com.",
+  "Addon address": "Адрес дополнения",
+  "Paste the address from stremboxd.com.": "Вставьте адрес со stremboxd.com.",
+  "Your watchlist and lists, as an addon from stremboxd.com.":
+    "Ваш список «Буду смотреть» и подборки — дополнением со stremboxd.com.",
+  "Add Letterboxd as an addon with an address from stremboxd.com.":
+    "Добавьте Letterboxd как дополнение по адресу со stremboxd.com.",
+  "That isn't a Stremboxd address. Copy the address from stremboxd.com.":
+    "Это не адрес Stremboxd. Скопируйте адрес на stremboxd.com.",
 };
 export default newStrings;

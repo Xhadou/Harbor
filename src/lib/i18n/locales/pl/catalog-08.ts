@@ -440,7 +440,6 @@ const catalog08: Record<string, string> = {
     "Materiał nie został jeszcze oficjalnie wydany. Kliknij, aby mimo to go wyszukać na wypadek wcześniejszej premiery.",
   "Not out yet": "Jeszcze bez premiery",
   "Not provided": "Nie podano",
-  "Not rated": "Brak oceny",
   "Not right?": "Coś się nie zgadza?",
   "Not running": "Nie działa",
   "Not set": "Nie ustawiono",

@@ -324,7 +324,6 @@ const catalog04: Record<string, string> = {
   "Hidden by default. Manifest paths often carry API keys (debrid tokens, OMDB keys, etc.) you don't want over a shoulder.":
     "Nascosto per impostazione predefinita. I percorsi dei manifest spesso contengono chiavi API (token debrid, chiavi OMDB e così via) che non vuoi mostrare a chi ti sta vicino.",
   "Hidden by filter: {reason}": "Nascosto dal filtro: {reason}",
-  "Hidden catalogs": "Cataloghi nascosti",
   "Hidden gems": "Gemme nascoste",
   Hide: "Nascondi",
   "Hide HI/SDH": "Nascondi HI/SDH",
@@ -995,9 +994,6 @@ const catalog04: Record<string, string> = {
   Letterboxd: "Letterboxd",
   "Letterboxd Reviews": "Recensioni di Letterboxd",
   "Letterboxd connection": "Connessione a Letterboxd",
-  "Letterboxd password": "Password di Letterboxd",
-  "Letterboxd unavailable right now.": "Letterboxd non è disponibile al momento.",
-  "Letterboxd username": "Nome utente di Letterboxd",
   "Letterboxd, Trakt, Metacritic, and audience scores.":
     "Letterboxd, Trakt, Metacritic e valutazioni del pubblico.",
   Letters: "Lettere",
@@ -1032,7 +1028,6 @@ const catalog04: Record<string, string> = {
   "Lightest, for weaker cards.": "Il più leggero, per le schede meno potenti.",
   "Lights Out": "Buio totale",
   "Like list": "Metti Mi piace alla Lista",
-  "Liked Films": "Film piaciuti",
   Likes: "Mi piace",
   "Limit reached": "Limite raggiunto",
   "Limited Series & Miniseries": "Serie limitate e miniserie",
@@ -1096,7 +1091,6 @@ const catalog04: Record<string, string> = {
   "Loaded {loaded} of {total} shows...": "Caricate {loaded} serie su {total}...",
   "Loaded {name}": "Caricamento completato: {name}",
   Loading: "Caricamento",
-  "Loading Letterboxd…": "Caricamento di Letterboxd…",
   "Loading episode details...": "Caricamento dei dettagli dell'episodio...",
   "Loading episodes...": "Caricamento degli episodi...",
   "Loading favorites from other providers…": "Caricamento dei preferiti da altri provider…",

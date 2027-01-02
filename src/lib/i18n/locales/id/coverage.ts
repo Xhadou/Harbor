@@ -51,7 +51,6 @@ const coverage: Record<string, string> = {
     " membuka halaman penyiapannya di browser bawaan Loaf. Pilih opsi yang Anda inginkan. Saat Anda mengeklik Instal di halaman tersebut, Loaf otomatis menangkap tautannya dan memperbarui addon.",
   "'s setup page. Pick your options, then copy the install link it gives you and paste it below to update the addon.":
     " membuka halaman penyiapannya. Pilih opsi yang Anda inginkan, lalu salin tautan instalasi yang diberikan dan tempel di bawah untuk memperbarui addon.",
-  "+ Watchlist": "+ Daftar tontonan",
   "+{n} ep": "+{n} ep",
   "+{n} more": "+{n} lainnya",
   ", then try again.": ", lalu coba lagi.",
@@ -302,7 +301,6 @@ const coverage: Record<string, string> = {
   "About AniList": "Tentang AniList",
   "About MyAnimeList": "Tentang MyAnimeList",
   "About Simkl": "Tentang Simkl",
-  "About Stremboxd": "Tentang Stremboxd",
   "About Trakt": "Tentang Trakt",
   "About avatar packs": "Tentang paket avatar",
   "About the same": "Kurang lebih sama",
@@ -389,7 +387,6 @@ const coverage: Record<string, string> = {
   "Add a TMDB key to load rankings": "Tambahkan kunci TMDB untuk memuat peringkat",
   "Add a few friends and their watching, ratings, and favorites land here.":
     "Tambahkan beberapa teman agar tontonan, penilaian, dan favorit mereka muncul di sini.",
-  "Add a list": "Tambah daftar",
   "Add a playlist": "Tambah playlist",
   "Add a profile for someone else and everyone keeps their own Continue Watching, watch history, and progress.":
     "Tambahkan profil untuk orang lain agar semua orang memiliki Lanjutkan Menonton, riwayat tontonan, dan progres masing-masing.",

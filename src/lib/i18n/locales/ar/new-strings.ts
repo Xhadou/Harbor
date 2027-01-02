@@ -88,5 +88,24 @@ const newStrings: Record<string, string> = {
   "The stroke or halo drawn behind the letters.": "الحد أو الهالة خلف الحروف.",
   "Title pages": "صفحات العناوين",
   "Where a subtitle line sits across the width of the video.": "موضع سطر الترجمة على عرض الفيديو.",
+  "This Stremboxd address has no watchlist.": "عنوان Stremboxd هذا لا يحتوي على قائمة مشاهدة.",
+  "Open stremboxd.com": "افتح stremboxd.com",
+  "Letterboxd comes into Loaf as an addon, with an address from stremboxd.com.":
+    "يصل Letterboxd إلى Loaf كإضافة، بعنوان من stremboxd.com.",
+  "The Stremboxd addon is installed. Change what it shows on stremboxd.com.":
+    "إضافة Stremboxd مثبتة. غيّر ما تعرضه من stremboxd.com.",
+  "Get your address": "احصل على عنوانك",
+  "Set up what you want on stremboxd.com and copy the address it gives you.":
+    "اضبط ما تريده على stremboxd.com وانسخ العنوان الذي يعطيك إياه.",
+  "Letterboxd has to be set up again with an address from stremboxd.com.":
+    "يجب إعداد Letterboxd من جديد بعنوان من stremboxd.com.",
+  "Addon address": "عنوان الإضافة",
+  "Paste the address from stremboxd.com.": "الصق العنوان المأخوذ من stremboxd.com.",
+  "Your watchlist and lists, as an addon from stremboxd.com.":
+    "قائمة مشاهدتك وقوائمك، كإضافة من stremboxd.com.",
+  "Add Letterboxd as an addon with an address from stremboxd.com.":
+    "أضف Letterboxd كإضافة بعنوان من stremboxd.com.",
+  "That isn't a Stremboxd address. Copy the address from stremboxd.com.":
+    "هذا ليس عنوان Stremboxd. انسخ العنوان من stremboxd.com.",
 };
 export default newStrings;

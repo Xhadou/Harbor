@@ -199,9 +199,6 @@ const uiFallback: Record<string, string> = {
   "20s": "20s",
   "640 × 360. Fastest to start, softest picture.": "640 × 360. Fastest to start, softest picture.",
   "90 seconds": "90 seconds",
-  "A Letterboxd list you added by address.": "A Letterboxd list you added by address.",
-  "A list by {owner}, {n} films.": "A list by {owner}, {n} films.",
-  "A list by {owner}.": "A list by {owner}.",
   "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.":
     "A pack file lists your images with names and sets. Point items at files next to the JSON, at http links, or inline them as data URIs. Hover a set you imported and press Export to write one out.",
   "A pack swaps Loaf's built-in badge art, or adds whole new badges of its own.":
@@ -259,8 +256,6 @@ const uiFallback: Record<string, string> = {
   Bench: "Bench",
   "Both shows direct, debrid, and peer-to-peer results together. Direct/debrid keeps torrents out of the way unless nothing else is available. P2P puts torrents first.":
     "Both shows direct, debrid, and peer-to-peer results together. Direct/debrid keeps torrents out of the way unless nothing else is available. P2P puts torrents first.",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.":
-    "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.",
   "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.":
     "Build a pack in one of these tools, export the JSON, host it as a gist, then paste the raw link below.",
   "Built on": "Built on",
@@ -283,8 +278,6 @@ const uiFallback: Record<string, string> = {
   "Change the shortcut for {name}": "Change the shortcut for {name}",
   "Change your picture": "Change your picture",
   "Charity Navigator": "Charity Navigator",
-  "Checks the username against Stremboxd and turns on the catalogs it finds.":
-    "Checks the username against Stremboxd and turns on the catalogs it finds.",
   "Chips are off, so the row stays bare.": "Chips are off, so the row stays bare.",
   "Choose a file": "Choose a file",
   "Choose source": "Choose source",
@@ -307,7 +300,6 @@ const uiFallback: Record<string, string> = {
     "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Send test to send yourself a sample first.",
   "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.":
     "Connect Jellyfin, Emby, and Plex libraries on this device. Credentials stay in native secret storage. Each server keeps its own refresh schedule, and cached titles stay available while a server is offline.",
-  "Connected. {n} catalogs are available.": "Connected. {n} catalogs are available.",
   "Continue Watching on Home": "Continue Watching on Home",
   "Continue Watching sources": "Continue Watching sources",
   "Copies your badge art and rules to the clipboard as JSON, ready to paste into a gist and share.":
@@ -388,10 +380,6 @@ const uiFallback: Record<string, string> = {
   "Follow a club to pin its fixtures and results": "Follow a club to pin its fixtures and results",
   "Frosts the still image on each unwatched episode in the list.":
     "Frosts the still image on each unwatched episode in the list.",
-  "Full mode is active, so diary, friends activity and your ratings all work.":
-    "Full mode is active, so diary, friends activity and your ratings all work.",
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.":
-    "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.",
   "Full pack format reference: docs/avatar-packs.md in the Loaf repository.":
     "Full pack format reference: docs/avatar-packs.md in the Loaf repository.",
   "Full time": "Full time",
@@ -515,8 +503,6 @@ const uiFallback: Record<string, string> = {
   "Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.":
     "Keeps subtitles visible when the player shrinks into the small floating window. Turn off to hide them there.",
   L: "L",
-  "Letterboxd asked for a second step. Enter the six digit code, then connect again.":
-    "Letterboxd asked for a second step. Enter the six digit code, then connect again.",
   "Licence texts": "Licence texts",
   "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.":
     "This app includes GPL software, so it is distributed under the GNU GPL, version 3 or later, with no warranty. Loaf's own code is under the MIT License.",
@@ -596,8 +582,6 @@ const uiFallback: Record<string, string> = {
     "Opens Stremio's donation page in your browser.",
   "Opens anilist.co in your browser, where you can read what AniList does and make a free account.":
     "Opens anilist.co in your browser, where you can read what AniList does and make a free account.",
-  "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.":
-    "Opens stremboxd.com, the community bridge that reads Letterboxd on Loaf's behalf.",
   "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.":
     "Opens three editors for CSS, JavaScript, and an HTML overlay. Changes apply as you type.",
   "Opens trakt.tv in your browser, where you can read what Trakt does and make a free account.":
@@ -615,8 +599,6 @@ const uiFallback: Record<string, string> = {
     "Paste a link to a png, webp, or svg. Loaf will use it for this badge everywhere streams show format chips.",
   "Paste a stream": "Paste a stream",
   "Paste from clipboard": "Paste from clipboard",
-  "Paste the address of any public Letterboxd list to add it as its own row.":
-    "Paste the address of any public Letterboxd list to add it as its own row.",
   "Paste the page address": "Paste the page address",
   "Pattern to match": "Pattern to match",
   "Peek at a title on hover": "Peek at a title on hover",
@@ -657,8 +639,6 @@ const uiFallback: Record<string, string> = {
   "Previous match": "Previous match",
   "Probes the server's settings endpoint from this device and reports what came back.":
     "Probes the server's settings endpoint from this device and reports what came back.",
-  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.":
-    "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.",
   "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.":
     "Pull every title on your Trakt watchlist into Loaf. Anything already saved is left alone.",
   "Pulls what you have part-watched on Simkl into the row, marked with the Simkl logo. Requires a connected Simkl account.":
@@ -669,8 +649,6 @@ const uiFallback: Record<string, string> = {
     "Puts a small bookmark on posters you have already saved.",
   "Puts the current offset on screen while you nudge subtitle timing with Z or X, so you can see how far you have shifted them.":
     "Puts the current offset on screen while you nudge subtitle timing with Z or X, so you can see how far you have shifted them.",
-  "Puts the score you gave a film in the corner of its poster, wherever Letterboxd has one for you.":
-    "Puts the score you gave a film in the corner of its poster, wherever Letterboxd has one for you.",
   "Read the source, file an issue, or fork it and send a patch.":
     "Read the source, file an issue, or fork it and send a patch.",
   "Reading your environment details…": "Reading your environment details…",
@@ -734,8 +712,6 @@ const uiFallback: Record<string, string> = {
     "Send every title in your Loaf watchlist up to Trakt. Safe to run again, Trakt skips anything it already has.",
   "Send the alert through the Telegram bot set up on the Destinations tab.":
     "Send the alert through the Telegram bot set up on the Destinations tab.",
-  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.":
-    "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.",
   "Set as home team": "Set as home team",
   "Shader files": "Shader files",
   "Shadow strength": "Shadow strength",
@@ -766,7 +742,6 @@ const uiFallback: Record<string, string> = {
     "Sign in once with MyAnimeList. Loaf then updates your episode count as you watch, and never lowers a count you already have.",
   "Sign in once with a short device code. Loaf then marks what you finish as watched and keeps your plan-to-watch list in step.":
     "Sign in once with a short device code. Loaf then marks what you finish as watched and keeps your plan-to-watch list in step.",
-  "Sign in with Full mode to use this catalog.": "Sign in with Full mode to use this catalog.",
   "Sign out of Stremio": "Sign out of Stremio",
   "Signed in": "Signed in",
   "Signed in as {email}. Your library, add-ons and watch history sync with Stremio.":
@@ -781,8 +756,6 @@ const uiFallback: Record<string, string> = {
   "Refresh interval": "Refresh interval",
   "Refresh unit": "Refresh unit",
   "No collections on these servers.": "No collections on these servers.",
-  "Signs in to Letterboxd and unlocks your diary, friends activity and ratings.":
-    "Signs in to Letterboxd and unlocks your diary, friends activity and ratings.",
   "Simkl is a free site for tracking the movies, shows, and anime you watch. Open it to read more or to make an account.":
     "Simkl is a free site for tracking the movies, shows, and anime you watch. Open it to read more or to make an account.",
   "Simkl progress": "Simkl progress",
@@ -844,8 +817,6 @@ const uiFallback: Record<string, string> = {
     "The filled part of the timeline. Default follows your Loaf accent.",
   "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.":
     "The full text of every licence covering software distributed with Loaf. Select any entry to save a copy.",
-  "The handle in your profile address, letterboxd.com/your-name.":
-    "The handle in your profile address, letterboxd.com/your-name.",
   "The principal open source components Loaf is built from.":
     "The principal open source components Loaf is built from.",
   "The release Loaf watches for. Everything else on this page narrows it down.":
@@ -871,8 +842,6 @@ const uiFallback: Record<string, string> = {
     "These are Loaf's own, drawn for Loaf. Take them for a theme, a fork, a mockup, a personal project. Keep the credit on the artists and do not sell the set on its own.",
   "These organisations provide their services to Loaf at no cost.":
     "These organisations provide their services to Loaf at no cost.",
-  "These rows are switched on but hidden from your home page. Choose Show to bring one back.":
-    "These rows are switched on but hidden from your home page. Choose Show to bring one back.",
   "This badge is hidden everywhere streams show format chips.":
     "This badge is hidden everywhere streams show format chips.",
   "This badge uses art you picked instead of Loaf's default.":
@@ -900,8 +869,6 @@ const uiFallback: Record<string, string> = {
     "Turn this off to keep the rule but stop it sending anything for now.",
   "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.":
     "Turn this on and Loaf watches just the Live TV channels you starred. Off means every channel in your playlists.",
-  "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.":
-    "Turning this on adds your Letterboxd catalogs to the home page and a Letterboxd panel to every film page.",
   "Type any release name here to see what Loaf would badge it with.":
     "Type any release name here to see what Loaf would badge it with.",
   "Unavailable while Continue Watching is kept private to each profile, because Simkl progress is shared across every profile on this account.":
@@ -979,7 +946,6 @@ const uiFallback: Record<string, string> = {
   "{n} badges use art you picked instead of Loaf's default.":
     "{n} badges use art you picked instead of Loaf's default.",
   "{n} badges, by {name}": "{n} badges, by {name}",
-  "{n} films.": "{n} films.",
   "{n} followed": "{n} followed",
   "{n} found": "{n} found",
   "{n} images in that pack could not be loaded.": "{n} images in that pack could not be loaded.",

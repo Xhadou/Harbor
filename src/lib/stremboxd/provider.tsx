@@ -1,209 +1,84 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { subscribeInstalled } from "@/lib/addon-store";
+import { gatherCatalogAddons, type Addon } from "@/lib/addons";
+import { useAuth } from "@/lib/auth";
+import { subscribeSecretsReady } from "@/lib/secret-store";
 import { useSettings } from "@/lib/settings";
-import {
-  loginLetterboxd,
-  StremboxdLoginError,
-  updateLetterboxdPreferences,
-  type LetterboxdPreferences,
-} from "./client";
-import { buildStremboxdConfig } from "./settings-helper";
-import { invalidateLetterboxdCache } from "./cache";
-import { getLetterboxdSession, setLetterboxdSession, subscribeLetterboxdSession } from "./session";
-import type { LetterboxdSession } from "./types";
-
-type LoginResult =
-  | { kind: "success"; session: LetterboxdSession }
-  | { kind: "2fa" }
-  | { kind: "error"; message: string };
+import { stremboxdAddons } from "./addon";
+import { retireLetterboxdSignIn } from "./old-sign-in";
 
 type Value = {
-  enabled: boolean;
-  mode: "public" | "full";
+  /** The profile has the Stremboxd addon installed. */
+  isConnected: boolean;
+  /** False until the addons have been looked through once. */
+  ready: boolean;
+  addons: Addon[];
+  /** Known from before; for friends' reviews. */
   username: string;
-  configSegment: string;
-  selectedCatalogs: string[];
-  hiddenCatalogs: string[];
-  catalogOrder: string[];
-  showRatingsOnPosters: boolean;
-  listRefs: Array<{ id: string; name: string; owner?: string; filmCount?: number }>;
-  session: LetterboxdSession | null;
-  isFullConnected: boolean;
-  isActive: boolean;
-  login: (username: string, password: string, totp?: string) => Promise<LoginResult>;
-  disconnect: () => void;
-  toggleHidden: (catalogId: string) => void;
-  moveCatalog: (catalogId: string, delta: -1 | 1) => void;
 };
 
 const Ctx = createContext<Value | null>(null);
 
-// Map our user-facing catalog toggles to the server-side preferences shape.
-function buildServerPreferences(
-  selectedCatalogs: string[],
-  listRefs: Array<{ id: string; name: string; owner?: string; filmCount?: number }>,
-): LetterboxdPreferences {
-  const sel = new Set(selectedCatalogs);
-  return {
-    catalogs: {
-      watchlist: sel.has("letterboxd-watchlist"),
-      diary: sel.has("letterboxd-diary"),
-      friends: sel.has("letterboxd-friends"),
-      popular: sel.has("letterboxd-popular"),
-      top250: sel.has("letterboxd-top250"),
-      likedFilms: sel.has("letterboxd-liked"),
-      recommended: sel.has("letterboxd-recommended"),
-    },
-    ownLists: listRefs.map((r) => r.id),
-    externalLists: [],
-    showActions: true,
-    showRatings: true,
-  };
-}
+const ADDON_EVENTS = [
+  "harbor:addons-changed",
+  "harbor:active-profile-changed",
+  "harbor:nuvio-addons-changed",
+  "harbor:nuvio-profile-changed",
+  "harbor:nuvio-state-changed",
+  "harbor:account-provider-changed",
+];
 
 export function LetterboxdProvider({ children }: { children: ReactNode }) {
   const { settings, update } = useSettings();
+  const { authKey } = useAuth();
   const lb = settings.letterboxd;
-  const [session, setLocalSession] = useState<LetterboxdSession | null>(() =>
-    getLetterboxdSession(),
-  );
+  const [found, setFound] = useState<Addon[] | null>(null);
+  const [secretsRead, setSecretsRead] = useState(0);
 
-  useEffect(
-    () =>
-      subscribeLetterboxdSession(() => {
-        setLocalSession(getLetterboxdSession());
+  useEffect(() => {
+    let gone = false;
+    let generation = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const read = () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        const mine = ++generation;
+        const addons = await gatherCatalogAddons(authKey).catch(() => [] as Addon[]);
+        if (!gone && mine === generation) setFound(stremboxdAddons(addons));
+      });
+    };
+    read();
+    for (const e of ADDON_EVENTS) window.addEventListener(e, read);
+    const stop = subscribeInstalled(read);
+    return () => {
+      gone = true;
+      clearTimeout(timer);
+      for (const e of ADDON_EVENTS) window.removeEventListener(e, read);
+      stop();
+    };
+  }, [authKey]);
+
+  useEffect(() => subscribeSecretsReady(() => setSecretsRead((n) => n + 1)), []);
+
+  // Deferred: on a profile switch the settings follow one render later, and the username must go
+  // into the new profile's.
+  useEffect(() => {
+    const timer = setTimeout(() =>
+      retireLetterboxdSignIn((username) => {
+        if (!lb.username) update({ letterboxd: { ...lb, username } });
       }),
-    [],
-  );
-
-  const login = useCallback(
-    async (username: string, password: string, totp?: string): Promise<LoginResult> => {
-      try {
-        const res = await loginLetterboxd(username, password, totp);
-        const next: LetterboxdSession = {
-          userToken: res.userToken,
-          userId: res.user.id,
-          username: res.user.username,
-          displayName: res.user.displayName,
-          loginAt: Date.now(),
-          lists: res.lists,
-        };
-        setLetterboxdSession(next);
-        const updatedSettings = {
-          ...lb,
-          enabled: true,
-          mode: "full" as const,
-          username: res.user.username,
-        };
-        update({
-          letterboxd: { ...updatedSettings, encodedConfig: buildStremboxdConfig(updatedSettings) },
-        });
-
-        // Sync preferences so the server enables the catalogs the user selected.
-        // Without this, the server may default watchlist/recommended to off.
-        try {
-          const prefs = buildServerPreferences(lb.selectedCatalogs, lb.listRefs);
-          await updateLetterboxdPreferences(next.userToken, prefs);
-          invalidateLetterboxdCache();
-        } catch {
-          /* non-fatal — catalogs may still work via direct requests */
-        }
-
-        return { kind: "success", session: next };
-      } catch (e) {
-        if (e instanceof StremboxdLoginError) {
-          if (e.code === "2FA_REQUIRED") return { kind: "2fa" };
-          if (e.status === 0) return { kind: "error", message: e.message };
-          return { kind: "error", message: e.message };
-        }
-        return {
-          kind: "error",
-          message: e instanceof Error ? e.message : "Could not reach Stremboxd.",
-        };
-      }
-    },
-    [lb, update],
-  );
-
-  // Sync preferences whenever the selected catalogs or lists change while
-  // connected in full mode. This keeps the server-side manifest in sync with
-  // the user's Loaf settings.
-  useEffect(() => {
-    if (!session || lb.mode !== "full") return;
-    const prefs = buildServerPreferences(lb.selectedCatalogs, lb.listRefs);
-    updateLetterboxdPreferences(session.userToken, prefs)
-      .then(() => invalidateLetterboxdCache())
-      .catch(() => {});
-  }, [session, lb.mode, lb.selectedCatalogs, lb.listRefs]);
-
-  const disconnect = useCallback(() => {
-    setLetterboxdSession(null);
-    update({ letterboxd: { ...lb, mode: "public" } });
-  }, [lb, update]);
-
-  const toggleHidden = useCallback(
-    (catalogId: string) => {
-      const hidden = new Set(lb.hiddenCatalogs);
-      if (hidden.has(catalogId)) hidden.delete(catalogId);
-      else hidden.add(catalogId);
-      update({ letterboxd: { ...lb, hiddenCatalogs: [...hidden] } });
-    },
-    [lb, update],
-  );
-
-  const moveCatalog = useCallback(
-    (catalogId: string, delta: -1 | 1) => {
-      const current = lb.catalogOrder.length > 0 ? lb.catalogOrder : lb.selectedCatalogs;
-      const idx = current.indexOf(catalogId);
-      if (idx === -1) return;
-      const swapWith = idx + delta;
-      if (swapWith < 0 || swapWith >= current.length) return;
-      const next = [...current];
-      [next[idx], next[swapWith]] = [next[swapWith]!, next[idx]!];
-      update({ letterboxd: { ...lb, catalogOrder: next } });
-    },
-    [lb, update],
-  );
-
-  const isFullConnected = !!session;
-  const hasPublicIdentity = lb.username.trim().length > 0;
-  const isActive = lb.enabled && (lb.mode === "full" ? isFullConnected : hasPublicIdentity);
-
-  // Rebuild encodedConfig if missing (e.g. after app restart if it wasn't saved)
-  useEffect(() => {
-    if (!lb.enabled) return;
-    if (lb.mode === "public" && lb.username && !lb.encodedConfig) {
-      update({ letterboxd: { ...lb, encodedConfig: buildStremboxdConfig(lb) } });
-    }
-  }, [lb, update]);
+    );
+    return () => clearTimeout(timer);
+  }, [secretsRead, lb, update]);
 
   const value = useMemo<Value>(
     () => ({
-      enabled: lb.enabled,
-      mode: lb.mode,
+      isConnected: !!found?.length,
+      ready: found !== null,
+      addons: found ?? [],
       username: lb.username,
-      configSegment: lb.encodedConfig,
-      selectedCatalogs: lb.selectedCatalogs,
-      hiddenCatalogs: lb.hiddenCatalogs,
-      catalogOrder: lb.catalogOrder,
-      showRatingsOnPosters: lb.showRatingsOnPosters,
-      listRefs: lb.listRefs,
-      session,
-      isFullConnected,
-      isActive,
-      login,
-      disconnect,
-      toggleHidden,
-      moveCatalog,
     }),
-    [lb, session, isFullConnected, isActive, login, disconnect, toggleHidden, moveCatalog],
+    [found, lb.username],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

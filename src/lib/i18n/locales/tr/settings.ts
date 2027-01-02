@@ -83,7 +83,6 @@ const settings: Record<string, string> = {
     "Yaklaşık 200 satır JavaScript'ten oluşur ve bağımlılığı yoktur. Nelerin çalıştığını öğrenmek istiyorsanız dağıtmadan önce okuyun.",
   "About AniList": "AniList hakkında",
   "About Simkl": "Simkl hakkında",
-  "About Stremboxd": "Stremboxd Hakkında",
   "About Trakt": "Trakt hakkında",
   "About avatar packs": "Avatar paketleri hakkında",
   "About two minutes for the auto-deploy path.": "Otomatik dağıtım yolu için yaklaşık iki dakika.",
@@ -315,8 +314,6 @@ const settings: Record<string, string> = {
   "Box color": "Kutu rengi",
   "Brighten dark movies": "Karanlık filmleri aydınlat",
   Brightness: "Parlaklık",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf via the Stremboxd bridge.":
-    "Letterboxd İzleme Listenizi, günlüğünüzü, beğendiğiniz filmleri ve listelerinizi Stremboxd köprüsü üzerinden Loaf'a aktarın.",
   "Bring your own avatars into the library.": "Kendi avatarlarınızı kütüphaneye ekleyin.",
   "Brings back the small in-app tips you've dismissed without redoing the welcome flow.":
     "Karşılama akışını yeniden başlatmadan, kapattığınız küçük uygulama içi ipuçlarını geri getirir.",
@@ -349,7 +346,6 @@ const settings: Record<string, string> = {
   Cards: "Kartlar",
   "Cash straight to people living in extreme poverty, no strings.":
     "Hiçbir koşul olmadan, aşırı yoksulluk içinde yaşayan insanlara doğrudan nakit yardımı.",
-  "Catalogs to show": "Gösterilecek kataloglar",
   "Catch stremio:// install links inside Loaf": "stremio:// yükleme bağlantılarını Loaf'ta aç",
   Cause: "Neden",
   Change: "Değiştir",
@@ -458,7 +454,6 @@ const settings: Record<string, string> = {
   "Confirm clear": "Temizlemeyi onayla",
   "Confirm full reset": "Tam sıfırlamayı onayla",
   Conflict: "Çakışma",
-  "Connect / Verify": "Bağlan / Doğrula",
   "Connect AniList": "AniList'i bağla",
   "Connect Discord or Telegram and Loaf posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
     "Discord veya Telegram'ı bağlayın; takip ettiğiniz bir içerik yayınlanmak üzereyken Loaf mesaj göndersin. Önce kendinize örnek göndermek için Test'e basın.",
@@ -525,7 +520,6 @@ const settings: Record<string, string> = {
     "Bu altyazı parçası okunamadı. Farklı bir altyazı seçip tekrar deneyin.",
   "Could not remove banner.": "Kapak görseli kaldırılamadı.",
   "Could not remove photo.": "Fotoğraf kaldırılamadı.",
-  "Could not resolve that Letterboxd list URL.": "Bu Letterboxd listesinin URL'si çözümlenemedi.",
   "Could not save. Try again.": "Kaydedilemedi. Tekrar deneyin.",
   "Could not send request.": "İstek gönderilemedi.",
   "Could not send:": "Gönderilemedi:",
@@ -646,7 +640,6 @@ const settings: Record<string, string> = {
   "Diagnostics, manual overrides, things most users never need.":
     "Tanılama, elle geçersiz kılma seçenekleri ve çoğu kullanıcının hiç ihtiyaç duymayacağı ayarlar.",
   "Diagonal stripes across the fill, retro vibe.": "Dolgu boyunca çapraz çizgiler, retro bir hava.",
-  Diary: "Günlük",
   "Different subtitle version": "Farklı altyazı sürümü",
   "Direct P2P streaming": "Doğrudan P2P yayını",
   "Disable all": "Tümünü devre dışı bırak",
@@ -748,7 +741,6 @@ const settings: Record<string, string> = {
   "Emphasize the selected card across the page while gently darkening and blurring the other cards.":
     "Diğer kartları hafifçe karartıp bulanıklaştırırken seçili kartı sayfa genelinde öne çıkarın.",
   "Enable Anime4K": "Anime4K'yi etkinleştir",
-  "Enable Letterboxd integration": "Letterboxd entegrasyonunu etkinleştir",
   "Enable SVP": "SVP'yi etkinleştir",
   "Enable TV navigation above to use focus navigation in the player.":
     "Oynatıcıda odakla gezinmeyi kullanmak için yukarıdaki TV ile gezinme seçeneğini etkinleştirin.",
@@ -1067,7 +1059,6 @@ const settings: Record<string, string> = {
   "Hero carousel, Top 10, Trending, In Theaters, per-service rails. Addon catalogs append underneath, deduped.":
     "Öne çıkanlar döngüsü, İlk 10, Trendler, Vizyondakiler ve hizmetlere özel sıralar. Eklenti katalogları yinelenenler kaldırılarak alta eklenir.",
   "Hero stats": "Öne çıkan istatistikler",
-  "Hidden catalogs": "Gizli kataloglar",
   "Hide Live TV": "Canlı TV'yi gizle",
   "Hide adult content": "Yetişkinlere yönelik içerikleri gizle",
   "Hide and skip episodes": "Bölümleri gizle ve atla",
@@ -1329,8 +1320,6 @@ const settings: Record<string, string> = {
     "Discord arkadaşlarınız, içerik afişi ve canlı ilerleme çubuğuyla ne izlediğinizi görebilir. Yalnızca masaüstünde çalışır ve sadece kendi Discord istemciniz kullanılır (hiçbir veri Loaf sunucusuna ulaşmaz).",
   "Let your graphics card do the heavy lifting of decoding video. It saves battery and keeps the CPU cool. Auto is right for almost everyone; only switch if playback looks wrong or won't start.":
     "Video kodunu çözme gibi ağır işleri ekran kartınıza bırakın. Pil tasarrufu sağlar ve CPU'nun serin kalmasına yardımcı olur. Otomatik, neredeyse herkes için uygundur. Yalnızca oynatma hatalı görünürse veya başlamazsa değiştirin.",
-  "Letterboxd password": "Letterboxd parolası",
-  "Letterboxd username": "Letterboxd kullanıcı adı",
   "Library & metadata": "Kütüphane ve meta veriler",
   "Library is empty. Nothing to repair.": "Kitaplık boş. Onarılacak bir şey yok.",
   "Library is everything from Stremio, Trakt, and this device; Hide watched leaves only what you haven't watched yet. History is what you've watched. Local is files on your computer.":
@@ -1352,7 +1341,6 @@ const settings: Record<string, string> = {
     "Gölgeleri açarak zifiri karanlık sahneleri izlenebilir hâle getirir.",
   "Lighter (w300)": "Daha hafif (w300)",
   "Like list": "Listeyi beğen",
-  "Liked Films": "Beğenilen Filmler",
   "Link Letterboxd and the films and lists you keep there show up right here.":
     "Letterboxd'u bağladığınızda orada tuttuğunuz filmler ve listeler tam burada görünür.",
   "Link Simkl and everything you watch shows up right here.":
@@ -1457,7 +1445,6 @@ const settings: Record<string, string> = {
   "Minimum file size (local scan)": "Minimum dosya boyutu (yerel tarama)",
   "Missing TMDB Key": "TMDB Anahtarı Eksik",
   "Mix surround sound down to stereo": "Çevresel sesi stereoya indirge",
-  Mode: "Mod",
   Model: "Model",
   Modern: "Modern",
   "Modern (Spline)": "Modern (Spline)",

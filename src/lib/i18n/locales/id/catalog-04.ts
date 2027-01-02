@@ -412,7 +412,6 @@ const catalog: Record<string, string> = {
   "Popular Anime": "Anime Populer",
   "Popular Movies": "Film Populer",
   "Popular Series": "Serial Populer",
-  "Popular This Week": "Populer Minggu Ini",
   "Popular community addons ranked by the public directory's stars. Install anything else by URL on the Browse tab.":
     "Addon komunitas populer yang diurutkan berdasarkan bintang di direktori publik. Instal addon lainnya melalui URL di tab Jelajahi.",
   "Popular on": "Populer di",
@@ -568,7 +567,6 @@ const catalog: Record<string, string> = {
     "Penyedia mengembalikan halaman web, bukan playlist",
   Provocations: "Provokasi",
   Psychological: "Psikologis",
-  Public: "Publik",
   "Public mode uses just your username: watchlist, liked films, popular and Top 250. No password needed.":
     "Mode publik hanya menggunakan nama pengguna Anda: daftar tontonan, film yang disukai, film populer, dan Top 250. Tidak perlu kata sandi.",
   "Publish a theme, share a list, keep both when you reinstall.":
@@ -660,7 +658,6 @@ const catalog: Record<string, string> = {
   "Rate on SIMKL": "Beri nilai di SIMKL",
   "Rate on stremio-addons.net": "Beri nilai di stremio-addons.net",
   "Rate this build": "Beri nilai build ini",
-  "Rate this film": "Beri nilai film ini",
   Rated: "Dinilai",
   "Rated {r}+": "Rating {r}+",
   Rating: "Rating",
@@ -739,7 +736,6 @@ const catalog: Record<string, string> = {
   "Recently finished": "Baru selesai",
   "Recognized at the {award}.": "Mendapat pengakuan di {award}.",
   Recommended: "Direkomendasikan",
-  "Recommended for You": "Direkomendasikan untuk Anda",
   "Recommended for you": "Direkomendasikan untuk Anda",
   Reconfigure: "Konfigurasi ulang",
   "Reconnecting…": "Menghubungkan kembali…",

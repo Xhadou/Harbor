@@ -288,7 +288,6 @@ const miscB: Record<string, string> = {
     "Üst kapak olmadan sayfa arka planınızın tamamını gösterin.",
   "Letterboxd Reviews": "Letterboxd Yorumları",
   "Letterboxd connection": "Letterboxd bağlantısı",
-  "Letterboxd unavailable right now.": "Letterboxd şu anda kullanılamıyor.",
   "Letterboxd, Trakt, Metacritic, and audience scores.":
     "Letterboxd, Trakt, Metacritic ve izleyici puanları.",
   "Library and addons will sync in once you're past setup.":
@@ -318,7 +317,6 @@ const miscB: Record<string, string> = {
   "Load effect": "Yükleme efekti",
   "Load more comments": "Daha fazla yorum yükle",
   "Load more threads": "Daha fazla konu yükle",
-  "Loading Letterboxd…": "Letterboxd yükleniyor…",
   "Loading friends' reviews…": "Arkadaşların yorumları yükleniyor…",
   "Loading more": "Daha fazlası yükleniyor",
   "Loading more collections...": "Daha fazla koleksiyon yükleniyor...",
@@ -578,7 +576,6 @@ const miscB: Record<string, string> = {
   "Not enough rated work yet": "Henüz yeterince puanlanmış çalışma yok",
   "Not out yet": "Henüz yayımlanmadı",
   "Not quit without long notice": "Uzun bir ihbar süresi vermeden işten ayrılmamayı",
-  "Not rated": "Puanlanmamış",
   "Not set": "Ayarlanmadı",
   "Not share their confidential info": "Şirketin gizli bilgilerini paylaşmamayı",
   "Not the one? Search every source again": "Bu değil mi? Tüm kaynaklarda yeniden ara",
@@ -690,7 +687,6 @@ const miscB: Record<string, string> = {
     "Normal bir tarayıcıda açıp kurulumu orada tamamlayın, ardından geri dönerek yükleme bağlantısını aşağıya yapıştırın.",
   "Open on AniList": "AniList'te aç",
   "Open on IMDb": "IMDb'de aç",
-  "Open on Letterboxd": "Letterboxd'da aç",
   "Open on Trakt": "Trakt'ta aç",
   "Open preview": "Önizlemeyi aç",
   "Open review source": "İncelemenin kaynağını aç",
@@ -1006,7 +1002,6 @@ const miscB: Record<string, string> = {
   Rate: "Puan ver",
   "Rate on SIMKL": "SIMKL'de puanla",
   "Rate this build": "Bu sürümü değerlendirin",
-  "Rate this film": "Bu filme puan ver",
   "Rated {r}+": "Puanı {r}+",
   Rating: "Puan",
   "Ratings count from {movie}+ votes, {tv}+ for TV":

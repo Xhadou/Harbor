@@ -582,7 +582,6 @@ const catalogSU: Record<string, string> = {
   "Show me less like this": "इस तरह का कंटेंट कम दिखाएँ",
   "Show me more like this": "इस तरह का और कंटेंट दिखाएँ",
   "Show more": "और दिखाएँ",
-  "Show my rating on movie posters": "फ़िल्म के पोस्टर पर मेरी रेटिंग दिखाएँ",
   "Show off. [b]bold[/b], [color=gold]color[/color], [youtube]link[/youtube], [img]https://...[/img] and more.":
     "अपना हुनर दिखाएँ। [b]बोल्ड[/b], [color=gold]रंग[/color], [youtube]लिंक[/youtube], [img]https://...[/img] और भी बहुत कुछ।",
   "Show on Discord": "Discord पर दिखाएँ",
@@ -1120,7 +1119,6 @@ const catalogSU: Record<string, string> = {
     "स्टाइल वाले (ASS) सबटाइटल अपने फ़ॉन्ट, रंग और इफ़ेक्ट बनाए रखते हैं। ये रिलीज़ के सबसे करीब होते हैं।",
   "Styled (ASS) subtitles": "स्टाइल वाले (ASS) सबटाइटल",
   "Sub and Dub": "सब और डब",
-  Submit: "सबमिट करें",
   "Submit bug report": "बग रिपोर्ट सबमिट करें",
   "Submit for review": "समीक्षा के लिए सबमिट करें",
   "Submit report": "रिपोर्ट सबमिट करें",
@@ -1927,7 +1925,6 @@ const catalogSU: Record<string, string> = {
   "Top 100 Writer": "शीर्ष 100 लेखक",
   "Top 100 Writers": "शीर्ष 100 लेखक",
   "Top 100 on AniList": "AniList पर शीर्ष 100",
-  "Top 250": "शीर्ष 250",
   "Top Action": "शीर्ष एक्शन",
   "Top Adventure": "शीर्ष एडवेंचर",
   "Top Airing on MAL": "MAL पर प्रसारित हो रहे शीर्ष एनीमे",
@@ -2154,7 +2151,6 @@ const catalogSU: Record<string, string> = {
   "Two pages": "दो पेज",
   "Two paths: Loaf handles the deploy for you, or you do it yourself with wrangler.":
     "दो तरीके हैं: Loaf आपके लिए डिप्लॉयमेंट संभाले, या आप wrangler से इसे ख़ुद करें।",
-  "Two-factor authentication code": "टू-फ़ैक्टर ऑथेंटिकेशन कोड",
   Type: "प्रकार",
   "Type a key on this TV": "इस TV पर कोई कुंजी टाइप करें",
   "Type into the focused field on the display": "डिस्प्ले पर फ़ोकस किए गए फ़ील्ड में टाइप करें",

@@ -308,7 +308,6 @@ const coverage: Record<string, string> = {
   Stay: "البقاء",
   Streams: "البثوث",
   Studio: "الاستوديو",
-  Submit: "إرسال",
   Subtitle: "الترجمة",
   "Subtitle sync indicator": "مؤشر مزامنة الترجمة",
   Sync: "مزامنة",

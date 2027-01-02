@@ -35,13 +35,6 @@ const extra: Record<string, string> = {
   "{name} started watching": "{name} empezó a ver",
   "{title} image viewer": "Visor de imágenes de {title}",
   "{title} overview": "Sinopsis de {title}",
-  "+ Watchlist": "+ Lista de seguimiento",
-  "○ Mark watched": "○ Marcar como visto",
-  "★ {rating} — Change": "★ {rating} - Cambiar",
-  "★ Rate": "★ Calificar",
-  "♡ Like": "♡ Me gusta",
-  "♥ Liked": "♥ Te gusta",
-  "✓ Watched": "✓ Visto",
   "1 episode": "1 episodio",
   "1 episode on disk": "1 episodio en el disco",
   "1 new episode since you last watched":
@@ -145,7 +138,6 @@ const extra: Record<string, string> = {
   "Automatically track what you are playing and save watch progress in real-time.":
     "Registrar automáticamente lo que reproduces y guardar el progreso de visualización en tiempo real.",
   "Average /10": "Promedio /10",
-  "Avg ★ {rating}": "Prom. ★ {rating}",
   "Awards & Recognition": "Premios y reconocimientos",
   "Back {n} seconds": "Retroceder {n} segundos",
   "Back {n}s": "Retroceder {n} s",
@@ -277,7 +269,6 @@ const extra: Record<string, string> = {
   Easy: "Fácil",
   "Edit filter": "Editar filtro",
   "Edit hover style": "Editar estilo al pasar el cursor",
-  "Edit row": "Editar fila",
   "Enable injected ad skip": "Activar omisión de anuncios inyectados",
   "Enable User Ratings": "Activar calificaciones de usuarios",
   "Ends at": "Termina a las",
@@ -395,7 +386,6 @@ const extra: Record<string, string> = {
   "Last updated {ago}": "Última actualización: {ago}",
   "Leave the show?": "¿Salir de la serie?",
   "Letterboxd Reviews": "Reseñas de Letterboxd",
-  "Letterboxd unavailable right now.": "Letterboxd no está disponible en este momento.",
   "Live channel": "Canal en vivo",
   "Live preview": "Vista previa en vivo",
   "Live preview is on. Done and Save both keep what you've picked as your Custom theme. Reset reverts the editor to the saved palette.":
@@ -403,7 +393,6 @@ const extra: Record<string, string> = {
   "Load effect": "Efecto de carga",
   "Load more comments": "Cargar más comentarios",
   "Loading friends' reviews…": "Cargando reseñas de amigos…",
-  "Loading Letterboxd…": "Cargando Letterboxd…",
   "Local library": "Biblioteca local",
   "Lock to season server": "Fijar al servidor de la temporada",
   "Looking for sources…": "Buscando fuentes…",
@@ -464,7 +453,6 @@ const extra: Record<string, string> = {
   nodes: "nodos",
   None: "Ninguno",
   "not downloaded": "no descargado",
-  "Not rated": "Sin calificación",
   "Not the one? Search every source again": "¿No es esa? Vuelve a buscar en todas las fuentes",
   "Nothing here yet!": "¡Aún no hay nada aquí!",
   "Nothing matched this filter. Try another category or change your region in Settings.":
@@ -479,7 +467,6 @@ const extra: Record<string, string> = {
   Open: "Abrir",
   "Open AniList again": "Volver a abrir AniList",
   "Open MyAnimeList again": "Abrir MyAnimeList de nuevo",
-  "Open on Letterboxd": "Abrir en Letterboxd",
   "Open preview": "Abrir vista previa",
   "Open review source": "Abrir fuente de la reseña",
   "Opening AniList...": "Abriendo AniList...",
@@ -540,7 +527,6 @@ const extra: Record<string, string> = {
   "Profile details not available.": "Los detalles del perfil no están disponibles.",
   Profiles: "Perfiles",
   "Rate on SIMKL": "Calificar en SIMKL",
-  "Rate this film": "Calificar esta película",
   Rating: "Calificación",
   "Read full": "Leer completo",
   "Read titles, ids, and any poster/logo/backdrop already saved next to your files. Missing images are filled from TMDB.":
@@ -833,7 +819,6 @@ const extra: Record<string, string> = {
   "With subtitles": "Con subtítulos",
   "Without subtitles": "Sin subtítulos",
   Worse: "Peor",
-  "You ★ {rating}": "Tú ★ {rating}",
   "You're on the latest build. Earlier builds show up here as new versions ship.":
     "Tienes la compilación más reciente. Las compilaciones anteriores aparecerán aquí a medida que se publiquen nuevas versiones.",
   "You've reached the end · {count} titles": "Llegaste al final · {count} títulos",

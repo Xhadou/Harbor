@@ -254,7 +254,6 @@ const catalog06: Record<string, string> = {
     "Domyślnie ukryty. Ścieżki manifestów często zawierają klucze API (tokeny debrid, klucze OMDB itp.), których nie należy ujawniać osobom postronnym.",
   "Hidden by filter: {reason}": "Ukryto przez filtr: {reason}",
   "Hidden card": "Zakryta karta",
-  "Hidden catalogs": "Ukryte katalogi",
   "Hidden gems": "Ukryte perełki",
   Hide: "Ukryj",
   "Hide HI/SDH": "Ukryj HI/SDH",

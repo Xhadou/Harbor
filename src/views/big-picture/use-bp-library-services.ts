@@ -11,9 +11,8 @@ import type { MalListEntry } from "@/lib/mal/types";
 import { useSimkl } from "@/lib/simkl/provider";
 import { getLocalCache, syncWatchlistCache, type SimklCache } from "@/lib/simkl/activities";
 import { SIMKL_STATUS_LABELS } from "@/lib/simkl/list-status";
+import { loadLetterboxdWatchlist } from "@/lib/stremboxd/addon";
 import { useLetterboxd } from "@/lib/stremboxd/provider";
-import { fetchFullModeCatalog, fetchStremboxdCatalog } from "@/lib/stremboxd/client";
-import { stremboxdMetaToMeta } from "@/lib/stremboxd/to-meta";
 import { parseTs } from "@/views/library/shared";
 import type { BpLibEntry, BpLibFeed, BpLibGroup, BpLibStatus } from "./bp-library-types";
 
@@ -213,27 +212,20 @@ function useSimklFeed(enabled: boolean, reload: number): BpLibFeed {
 }
 
 function useLetterboxdFeed(enabled: boolean, reload: number): BpLibFeed {
-  const { session, configSegment } = useLetterboxd();
-  const userId = session?.userId ?? null;
+  const addon = useLetterboxd().addons[0];
   const [entries, setEntries] = useState<BpLibEntry[]>([]);
   const [status, setStatus] = useState<BpLibStatus>("loading");
+  const [noWatchlist, setNoWatchlist] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !addon) return;
     let alive = true;
     setStatus("loading");
-    const page = userId
-      ? fetchFullModeCatalog(userId, "letterboxd-watchlist", 0)
-      : fetchStremboxdCatalog(configSegment, "letterboxd-watchlist", 0);
-    page
-      .then((result) => {
+    loadLetterboxdWatchlist(addon)
+      .then((metas) => {
         if (!alive) return;
-        setEntries(
-          result.metas.map((m) => {
-            const meta = stremboxdMetaToMeta(m);
-            return { key: meta.id, meta, date: null };
-          }),
-        );
+        setEntries((metas ?? []).map((meta) => ({ key: meta.id, meta, date: null })));
+        setNoWatchlist(!metas);
         setStatus("ready");
       })
       .catch(() => {
@@ -242,9 +234,9 @@ function useLetterboxdFeed(enabled: boolean, reload: number): BpLibFeed {
     return () => {
       alive = false;
     };
-  }, [enabled, userId, configSegment, reload]);
+  }, [enabled, addon?.transportUrl, reload]);
 
-  return { entries, status, groups: [] };
+  return { entries, status, groups: [], noWatchlist };
 }
 
 export function useBpServiceFeed(tab: string, reload: number): BpLibFeed {

@@ -64,7 +64,7 @@ test("a slow answer for an earlier request never replaces the latest one's revie
       HoverTooltip: ({ children }: { children: React.ReactNode }) => children,
     },
     "@/lib/stremboxd/provider": {
-      useLetterboxd: () => ({ isActive: true, isFullConnected: false, username: "" }),
+      useLetterboxd: () => ({ isConnected: true, username: "" }),
     },
     "@/lib/stremboxd/client": {
       fetchLetterboxdReviewsDirect: (id: string, _page: number, sort: string) => {

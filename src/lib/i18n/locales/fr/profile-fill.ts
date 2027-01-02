@@ -96,7 +96,6 @@ const profileFill: Record<string, string> = {
     "Notez des films, des séries, des anime et des mangas pour constituer votre historique de notes",
   "Recent activity": "Activité récente",
   "Remove friend": "Supprimer l’ami",
-  "Remove rating": "Supprimer la note",
   "Removing...": "Suppression...",
   "Review saved": "Avis enregistré",
   "Save review": "Enregistrer la critique",

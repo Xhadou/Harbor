@@ -72,14 +72,14 @@ export function useBpLibraryTabs(): Array<{ id: BpLibTab; label: string }> {
     if (anilist.isConnected) out.push({ id: "anilist", label: "AniList" });
     if (mal.isConnected) out.push({ id: "mal", label: "MyAnimeList" });
     if (simkl.isConnected) out.push({ id: "simkl", label: "Simkl" });
-    if (letterboxd.isActive) out.push({ id: "letterboxd", label: "Letterboxd" });
+    if (letterboxd.isConnected) out.push({ id: "letterboxd", label: "Letterboxd" });
     return out;
   }, [
     trakt.isConnected,
     anilist.isConnected,
     mal.isConnected,
     simkl.isConnected,
-    letterboxd.isActive,
+    letterboxd.isConnected,
   ]);
 }
 

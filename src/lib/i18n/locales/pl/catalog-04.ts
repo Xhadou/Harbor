@@ -256,7 +256,6 @@ const catalog04: Record<string, string> = {
   "Diagnostics, manual overrides, things most users never need.":
     "Diagnostyka, ręczne ustawienia i funkcje, których większość użytkowników nigdy nie potrzebuje.",
   "Diagonal stripes across the fill, retro vibe.": "Ukośne paski na wypełnieniu, klimat retro.",
-  Diary: "Dziennik",
   "Didn't answer": "Brak odpowiedzi",
   "Didn't catch that": "Nie udało się rozpoznać",
   "Died {date}": "Data śmierci: {date}",
@@ -515,7 +514,6 @@ const catalog04: Record<string, string> = {
   "Edit profile": "Edytuj profil",
   "Edit reminder": "Edytuj przypomnienie",
   "Edit review": "Edytuj recenzję",
-  "Edit row": "Edytuj wiersz",
   "Edit rule": "Edytuj regułę",
   "Edit the HTML and CSS by hand": "Edytuj HTML i CSS ręcznie",
   "Edit your profile and reorder it your way: pick a font, a background, and drag your cards into the order you like.":
@@ -551,7 +549,6 @@ const catalog04: Record<string, string> = {
     "Wyróżniaj wybraną kartę na całej stronie, delikatnie przyciemniając i rozmywając pozostałe.",
   Enable: "Włącz",
   "Enable Anime4K": "Włącz Anime4K",
-  "Enable Letterboxd integration": "Włącz integrację z Letterboxd",
   "Enable Roku Network Access": "Włącz dostęp sieciowy Roku",
   "Enable SVP": "Włącz SVP",
   "Enable TV navigation above to use focus navigation in the player.":

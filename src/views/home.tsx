@@ -121,8 +121,6 @@ import { removeExternalCwItem, setExternalCwSources, useExternalCw } from "@/lib
 import { useSimkl } from "@/lib/simkl/provider";
 import { useAnilist } from "@/lib/anilist/provider";
 import { loadAnilistWatchedMap } from "@/lib/anilist/watched-map";
-import { useLetterboxd } from "@/lib/stremboxd/provider";
-import { buildLetterboxdHomeRows } from "@/lib/stremboxd/home-rails";
 import type { MediaEntry } from "@/lib/media-list-store";
 import { useLocalWatchlist } from "@/lib/local-watchlist";
 import { useScrollMemory, useHomeResetTick } from "@/lib/view";
@@ -197,7 +195,6 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
   const [russianRows, setRussianRows] = useState<HomeRow[]>([]);
   const [traktRows, setTraktRows] = useState<HomeRow[]>([]);
   const [simklRows, setSimklRows] = useState<HomeRow[]>([]);
-  const [letterboxdRows, setLetterboxdRows] = useState<HomeRow[]>([]);
   const externalCw = useExternalCw(
     isNuvioProvider ||
       (!hideSharedCw &&
@@ -243,7 +240,6 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
   const { isConnected: traktConnected, session: traktSession } = useTrakt();
   const { isConnected: simklConnected } = useSimkl();
   const { isConnected: anilistConnected } = useAnilist();
-  const letterboxd = useLetterboxd();
   const rowsRef = useRef<HomeRow[]>([]);
   const loadingRef = useRef(new Map<string, NonNullable<HomeRow["fetcher"]>>());
   useEffect(() => {
@@ -550,46 +546,6 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
       cancelled = true;
     };
   }, [simklConnected]);
-
-  useEffect(() => {
-    if (!letterboxd.isActive) {
-      setLetterboxdRows([]);
-      return;
-    }
-    if (letterboxd.mode === "full" && !letterboxd.session) {
-      setLetterboxdRows([]);
-      return;
-    }
-    if (letterboxd.mode === "public" && !letterboxd.configSegment) {
-      setLetterboxdRows([]);
-      return;
-    }
-    let cancelled = false;
-    buildLetterboxdHomeRows({
-      configSegment: letterboxd.configSegment,
-      selectedCatalogs: letterboxd.selectedCatalogs,
-      hiddenCatalogs: letterboxd.hiddenCatalogs,
-      catalogOrder: letterboxd.catalogOrder,
-      session: letterboxd.session,
-      listRefs: letterboxd.listRefs,
-    })
-      .then((rs) => {
-        if (!cancelled) setLetterboxdRows(rs);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    letterboxd.isActive,
-    letterboxd.mode,
-    letterboxd.configSegment,
-    letterboxd.selectedCatalogs,
-    letterboxd.hiddenCatalogs,
-    letterboxd.catalogOrder,
-    letterboxd.session,
-    letterboxd.listRefs,
-  ]);
 
   const trackedRef = useRef<Set<string>>(new Set());
   const importedFor = useRef("");
@@ -1052,25 +1008,10 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
   const heroSourceRow = useMemo<HomeRow | null>(() => {
     const key = settings.homeRows.heroSource;
     if (!key) return null;
-    const all = [
-      ...personalRows,
-      ...traktRows,
-      ...simklRows,
-      ...letterboxdRows,
-      ...rows,
-      ...animeRows,
-    ];
+    const all = [...personalRows, ...traktRows, ...simklRows, ...rows, ...animeRows];
     const hit = all.find((r) => r.key === key);
     return hit && hit.metas.some((m) => m.background || m.poster) ? hit : null;
-  }, [
-    settings.homeRows.heroSource,
-    personalRows,
-    traktRows,
-    simklRows,
-    letterboxdRows,
-    rows,
-    animeRows,
-  ]);
+  }, [settings.homeRows.heroSource, personalRows, traktRows, simklRows, rows, animeRows]);
 
   const watchedFlags = useWatchedFlagIds();
   const heroWatched = useMemo(() => {
@@ -1263,7 +1204,6 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
       ...personalRows,
       ...traktRows,
       ...simklRows,
-      ...letterboxdRows,
       ...restRows,
       ...animeRows,
     ],
@@ -1275,7 +1215,6 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
       personalRows,
       traktRows,
       simklRows,
-      letterboxdRows,
       restRows,
       animeRows,
     ],
