@@ -13,6 +13,12 @@ struct HeroView: View {
     var home = false
     /// The page's titles aren't begun from here, so their pages are all it offers (Anime).
     var opens = false
+    /// Its picture runs on behind the rows that follow, which stay where they were.
+    var sinks = false
+
+    /// How far below its own room the picture goes.
+    private var drop: CGFloat { sinks ? (height * 0.3).rounded() : 0 }
+    private var tall: CGFloat { height + drop }
 
     /// One on show beside the current one: how many places to its right, or left.
     private struct Beside: Equatable { var id: String; var place: Int }
@@ -47,7 +53,7 @@ struct HeroView: View {
         let index = index, item = items[index], many = items.count > 1
         ZStack {
             ForEach(slides(item)) { s in
-                HeroSlide(model: model, title: s.title, height: height, nav: nav, trailer: s.place == 0 ? trailer : nil, home: home, opens: opens)
+                HeroSlide(model: model, title: s.title, height: tall, drop: drop, nav: nav, trailer: s.place == 0 ? trailer : nil, home: home, opens: opens)
                     .equatable()
                     .opacity(s.place == 0 || drag != nil ? 1 : reduceMotion ? 0 : 0.42)
                     .offset(x: reduceMotion ? 0 : CGFloat(s.place) * span + (drag ?? 0))
@@ -57,12 +63,12 @@ struct HeroView: View {
                     .transition(side == 0 || reduceMotion ? .opacity : .asymmetric(insertion: .modifier(active: ComesIn(x: CGFloat(side) * span, dim: 0.42), identity: ComesIn(x: 0, dim: 1)), removal: .opacity))
             }
         }
-        .frame(height: height)
+        .frame(height: tall)
         .onChange(of: trailer.showing) { _, on in if home { model.heroPlays = on } }
         .onDisappear { if home { model.heroPlays = false } }
         // A hairline of artwork shows along the bottom edge otherwise; cover it.
         .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1).allowsHitTesting(false) }
-        .contentShape(Rectangle())
+        .contentShape(Above(drop: drop))
         .gesture(press(item))
         .panelMenu {
             if let b = model.browse { TitleMenu(model: model, session: b, title: item, plays: !opens) }
@@ -78,17 +84,18 @@ struct HeroView: View {
                 }
                 // Left is back in every language, as the pictures are dragged.
                 .environment(\.layoutDirection, .leftToRight)
+                .padding(.bottom, drop)
             }
         }
         .overlay(alignment: .bottom) {
             if many {
                 HeroMarkers(count: items.count, at: index, runs: runs, fills: !reduceMotion) { i in turn(to: i, from: i > self.index ? 1 : -1) }
-                    .padding(.bottom, 4)
+                    .padding(.bottom, 4 + drop)
                     .transition(.opacity)
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            if home { TrailerSoundButton(model: model, trailer: trailer, title: item, place: .home).padding(.trailing, 24).padding(.bottom, 20) }
+            if home { TrailerSoundButton(model: model, trailer: trailer, title: item, place: .home).padding(.trailing, 24).padding(.bottom, 20 + drop) }
         }
         .onHover { over = $0 }
         .onScrollVisibilityChange(threshold: 0.1) { inView = $0 }
@@ -112,13 +119,15 @@ struct HeroView: View {
             guard !Task.isCancelled else { left = max(0, left - Date().timeIntervalSince(began)); return }
             turn(to: (self.index + 1) % items.count, from: 1)
         }
+        // Last, so the rows that follow are laid over the picture's foot.
+        .padding(.bottom, -drop)
     }
 
     private struct Turn: Equatable { var id: String; var runs: Bool }
     private struct Ahead: Equatable { var ids: [String]; var pixels: Int? }
     /// What the slides will ask for, once the page's width is known.
     private var ahead: Int? {
-        width > 0 ? Self.picturePixels(width: width + Chrome.shared.inset, height: height, perPoint: displayScale * Chrome.shared.scale, full: look.fullHero) : nil
+        width > 0 ? Self.picturePixels(width: width + Chrome.shared.inset, height: tall, perPoint: displayScale * Chrome.shared.scale, full: look.fullHero) : nil
     }
 
     /// The long side a big picture is decoded at: the screen's own dots where it is shown, so two fit in
@@ -196,6 +205,12 @@ struct HeroView: View {
     }
 }
 
+/// All but a strip along the bottom, where the rows have the pointer.
+private struct Above: Shape {
+    var drop: CGFloat
+    func path(in r: CGRect) -> Path { Path(CGRect(x: r.minX, y: r.minY, width: r.width, height: max(0, r.height - drop))) }
+}
+
 /// A slide coming in from the side.
 private struct ComesIn: ViewModifier {
     let x: CGFloat, dim: Double
@@ -207,6 +222,8 @@ private struct HeroSlide: View, @MainActor Equatable {
     let model: AppModel
     let title: TitleRef
     let height: CGFloat
+    /// How much of that height lies behind the rows that follow.
+    let drop: CGFloat
     let nav: CardNav
     /// The current one's.
     let trailer: BackdropTrailer?
@@ -214,30 +231,38 @@ private struct HeroSlide: View, @MainActor Equatable {
     let opens: Bool
     @Environment(\.cardLook) private var look
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static func == (a: Self, b: Self) -> Bool { a.title == b.title && a.height == b.height && a.trailer === b.trailer && a.home == b.home && a.opens == b.opens }
+    static func == (a: Self, b: Self) -> Bool { a.title == b.title && a.height == b.height && a.drop == b.drop && a.trailer === b.trailer && a.home == b.home && a.opens == b.opens }
 
     var body: some View {
+        // How much of the page's scrolling the picture holds back.
+        let lag = reduceMotion ? 0 : 0.4
         ZStack(alignment: .bottomLeading) {
             ZStack {
-                GeometryReader { g in
-                    let pixels = HeroView.picturePixels(width: g.size.width, height: height, perPoint: displayScale * Chrome.shared.scale, full: look.fullHero)
-                    // RemoteImage takes points and counts two dots to each.
-                    RemoteImage(g.size.width > 0 ? heroArt(title.backdrop, full: look.fullHero) : nil, width: CGFloat(pixels) / 2, height: 0, sharpens: true)
-                        .frame(width: g.size.width, height: height)
-                        .clipped()
+                ZStack {
+                    GeometryReader { g in
+                        let pixels = HeroView.picturePixels(width: g.size.width, height: height, perPoint: displayScale * Chrome.shared.scale, full: look.fullHero)
+                        // RemoteImage takes points and counts two dots to each.
+                        RemoteImage(g.size.width > 0 ? heroArt(title.backdrop, full: look.fullHero) : nil, width: CGFloat(pixels) / 2, height: 0, sharpens: true)
+                            .frame(width: g.size.width, height: height)
+                            .clipped()
+                    }
+                    .frame(height: height)
+                    if let trailer { BackdropReel(trailer: trailer).frame(height: height) }
                 }
-                .frame(height: height)
-                if let trailer { BackdropReel(trailer: trailer).frame(height: height) }
-                HeroShade(strength: look.heroShadow)
+                .visualEffect { picture, place in picture.offset(y: max(0, -place.frame(in: .scrollView(axis: .vertical)).minY) * lag) }
+                HeroShade(curve: drop > 0 ? HeroShade.long : HeroShade.short, strength: look.heroShadow)
             }
             .frame(height: height)
             .clipped()
             .underSidebar()
-            LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)],
+            .allowsHitTesting(false)
+            LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.72), location: 0), .init(color: Theme.canvas.opacity(0.3), location: 0.36), .init(color: .clear, location: 0.64)],
                            startPoint: .leading, endPoint: .trailing)
                 .opacity(look.heroShadow)
                 .underSidebar()
+                .allowsHitTesting(false)
             VStack(alignment: .leading, spacing: 0) {
                 if home { RankPill(model: model, title: title).padding(.bottom, 16).zIndex(1) }
                 TitlePlate(title: title, logoHeight: 96, logoWidth: 320, fontSize: 40, nameWidth: 440)
@@ -263,7 +288,7 @@ private struct HeroSlide: View, @MainActor Equatable {
                 .padding(.top, 16)
             }
             .padding(.horizontal, Theme.pageInset)
-            .padding(.bottom, 44)
+            .padding(.bottom, 44 + drop)
         }
         .frame(height: height)
     }

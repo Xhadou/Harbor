@@ -19,7 +19,7 @@ struct HomeView: View {
                     if viewport.width > 0 {
                         if first { again(sizes).padding(.top, 72) }
                         if hero.isEmpty { PageHeading(title: Place.home.title) } else {
-                            HeroView(model: model, items: hero, height: heroHeight(viewport.height), nav: nav, home: true)
+                            HeroView(model: model, items: hero, height: heroHeight(viewport.height), nav: nav, home: true, sinks: true)
                                 .overlay(alignment: .top) { if first { LinearGradient(colors: [Theme.canvas, Theme.canvas.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 90).underSidebar().allowsHitTesting(false) } }
                                 .overlay(alignment: .topTrailing) { if model.arranging { hidesHero.padding(.top, first ? 24 : 60).padding(.trailing, Theme.pageInset).transition(.opacity) } }
                                 .padding(.bottom, -8).id(HeroView.row)
@@ -164,11 +164,16 @@ struct ContinueRow: View {
 /// A picture going over into the page beneath it. Eased at both ends: a straight ramp shows as a line
 /// where it ends.
 struct HeroShade: View {
+    var curve = Self.short
     var strength = 1.0
-    private static let curve: [(at: Double, dark: Double)] = [(0, 1), (0.03, 0.99), (0.08, 0.95), (0.15, 0.87), (0.24, 0.76), (0.35, 0.63), (0.48, 0.47), (0.62, 0.3), (0.76, 0.15), (0.88, 0.05), (1, 0)]
+    /// For a picture that ends where its page's words begin.
+    static let short: [(at: Double, dark: Double)] = [(0, 1), (0.03, 0.99), (0.08, 0.95), (0.15, 0.87), (0.24, 0.76), (0.35, 0.63), (0.48, 0.47), (0.62, 0.3), (0.76, 0.15), (0.88, 0.05), (1, 0)]
+
+    /// For one that runs on behind the rows: dark there, clear a little way above.
+    static let long: [(at: Double, dark: Double)] = [(0, 1), (0.07, 0.97), (0.14, 0.89), (0.22, 0.74), (0.3, 0.56), (0.4, 0.36), (0.52, 0.18), (0.66, 0.06), (0.8, 0)]
 
     var body: some View {
-        LinearGradient(stops: Self.curve.map { at, dark in
+        LinearGradient(stops: curve.map { at, dark in
             // However faint it is asked for, its foot is the page's own colour.
             let foot = max(0, 1 - at / 0.4)
             return .init(color: Theme.canvas.opacity(dark * (strength + (1 - strength) * foot * foot)), location: at)
