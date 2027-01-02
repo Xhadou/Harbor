@@ -15,6 +15,11 @@ import Testing
         #expect(facts(["credits": ["crew": [["id": 3, "name": "Cy", "job": "Producer"]]]]).credits.isEmpty)
     }
 
+    @Test func theCrewComeWithTheirPhotos() {
+        let f = facts(["created_by": [["id": 9, "name": "Max", "profile_path": "/max.jpg"]], "credits": ["crew": [["id": 1, "name": "Ann", "job": "Director", "profile_path": "/ann.jpg"], ["id": 2, "name": "Bo", "job": "Editor"]]]], kind: "tv")
+        #expect(f.credits.map { $0.people.map(\.photo) } == [[tmdbImage("/ann.jpg", "w185")], [tmdbImage("/max.jpg", "w185")], [nil]])
+    }
+
     @Test func aShowsCrewHasSeveralJobsEach() {
         let f = facts(["created_by": [["id": 9, "name": "Max"]], "aggregate_credits": ["crew": [["id": 2, "name": "Bo", "jobs": [["job": "Producer"], ["job": "Teleplay"]]]]], "credits": ["crew": [["id": 1, "name": "Ann", "job": "Director"]]]], kind: "tv")
         #expect(f.credits.map(\.label) == ["Creator", "Writer", "Producers"])

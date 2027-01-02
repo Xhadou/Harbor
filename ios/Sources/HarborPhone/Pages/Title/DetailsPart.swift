@@ -15,52 +15,71 @@ struct DetailsPart: View {
         if !services.isEmpty, !kid { watchOn(services).transition(.opacity) }
         if !awards.isEmpty || !title.places.isEmpty { honours(awards).transition(.opacity) }
         if title.talk != nil || title.threads != nil || title.letterboxd != nil { talk.transition(.opacity) }
-        let credits = title.extras?.facts?.credits ?? [], names = title.anime?.names(besides: title.ref.name) ?? []
-        if !credits.isEmpty || !title.facts.isEmpty || !names.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                ShelfHead(title: tr("Details"))
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(credits) { c in
-                        Fact(label: Words.current.text(c.label), words: linked(c.people.map { p in (p.name, p.number > 0 && !kid ? .person(PersonRef(number: p.number, name: p.name, photo: nil)) : nil) }))
-                    }
-                    ForEach(title.facts) { l in if let w = words(l.value) { Fact(label: Words.current.text(l.label), words: w) } }
-                    ForEach(names, id: \.label) { n in Fact(label: Words.current.text(n.label), words: linked([(n.text, nil)])) }
-                }
-                .padding(.horizontal, Theme.inset)
-            }
-            .transition(.opacity)
-        }
+        let facts = title.extras?.facts
+        let crew = CrewMember.all(facts?.credits ?? [])
+        if !crew.isEmpty { crewRow(crew).transition(.opacity) }
+        if !(facts?.credits ?? []).isEmpty || !title.facts.isEmpty || !(title.anime?.names(besides: title.ref.name) ?? []).isEmpty { details.transition(.opacity) }
         if !kid, app.browse?.hasKey == false, title.meta != nil {
             Text(tr("With a TMDB key, this page also has photos of the cast, their other work, and titles like this one.")).font(.footnote).foregroundStyle(Theme.inkSubtle).padding(.horizontal, Theme.inset)
         }
     }
 
-    // MARK: Facts
+    // MARK: Who made it, and the facts
 
-    private func linked(_ all: [(text: String, page: Page?)]) -> LinkedWords { LinkedWords(all) }
-
-    private func words(_ v: TitleFacts.Line.Value) -> LinkedWords? {
-        switch v {
-        case .text(let t): LinkedWords([(EpisodeText.date(t.count == 10 && t.dropFirst(4).first == "-" ? "\(t)T00:00:00.000Z" : nil) ?? t, nil)])
-        case .seasons(let n, let episodes): LinkedWords([("\(n) · \(tr("{n} episodes", ["n": episodes]))", nil)])
-        case .votes(let score, let count): LinkedWords([("\(score) · \(tr("{n} votes", ["n": count.formatted(.number.locale(locale))]))", nil)])
-        case .links(let all): LinkedWords(all.map { l in (shown(l), kid ? nil : .list(.filter(l.opens, kind: title.extras?.facts?.kind ?? "movie"))) })
-        case .source(let w): LinkedWords([(TitleLine.joined([w.title, w.authors.joined(separator: " & "), w.year.map(String.init)]), nil)])
-        case .made(let all, _): LinkedWords([(all.joined(separator: " · "), nil)])
-        // Podcasts are for reading beside a film: the Mac's.
-        case .talks: nil
+    private func crewRow(_ crew: [CrewMember]) -> some View {
+        Shelf(tr("Crew"), items: crew) { m in
+            let from = "crew \(title.ref.id)|\(m.id)"
+            Button { Way.shared.open(.person(PersonRef(number: m.number, name: m.name, photo: m.photo)), from: from) } label: { CrewFace(member: m, grows: from) }
+                .buttonStyle(.sinks).disabled(m.number == 0 || kid).accessibilityElement(children: .combine)
         }
     }
 
-    private var locale: Locale { Locale(identifier: Words.current.language) }
-
-    private func shown(_ n: TitleFacts.Line.Link) -> String {
-        switch n.opens {
-        case .genre: GenreNames.shown(n.name)
-        case .country(let iso, _): locale.localizedString(forRegionCode: iso) ?? n.name
-        case .language(let iso, _): locale.localizedString(forLanguageCode: iso).map { $0.prefix(1).uppercased(with: locale) + $0.dropFirst() } ?? n.name
-        default: n.name
+    /// A few facts as tiles, what it is based on, and the way to all the rest.
+    private var details: some View {
+        let tiles = FactTile.all(title.facts, film: title.ref.isMovie)
+        let source = title.facts.lazy.compactMap { if case .source(let w) = $0.value { w } else { nil } }.first
+        return VStack(alignment: .leading, spacing: 12) {
+            ShelfHead(title: tr("Details"))
+            VStack(spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+                    ForEach(tiles) { t in tile(t) }
+                }
+                if let source {
+                    FactCard(label: tr("Based on"), value: source.title, note: TitleLine.joined([source.authors.joined(separator: " & "), source.year.map(String.init)]))
+                }
+                Button { sheet = .details } label: {
+                    HStack(spacing: 6) {
+                        Text(tr("All details"))
+                        Image(systemName: "chevron.forward").font(.footnote.weight(.semibold))
+                    }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, minHeight: 48).contentShape(.rect)
+                }
+                .buttonStyle(.sinks)
+            }
+            .padding(.horizontal, Theme.inset)
         }
+    }
+
+    /// A tile that names one thing with a list of its titles opens it; the others open everything.
+    private func tile(_ t: FactTile) -> some View {
+        var value = "", label = Words.current.text(t.line.label), opens: TitleFilter?
+        switch t.line.value {
+        case .links(let all):
+            if case .country = all.first?.opens, all.count > 1 {
+                value = all.map { if case .country(let iso, _) = $0.opens { iso == "GB" ? "UK" : iso } else { $0.name } }.joined(separator: " · ")
+            } else { value = all.first.map(FactWords.shown) ?? "" }
+            if t.rest > 0, !(all.first.map { if case .country = $0.opens { true } else { false } } ?? false) { value += " +\(t.rest)" }
+            if all.count == 1, !kid { opens = all[0].opens }
+            if t.line.label == "Original language" { label = tr("Language") }
+            if t.line.label == "Networks", all.count == 1 { label = tr("Network") }
+        case .seasons(let n, let episodes): value = "\(n) · \(tr("{n} episodes", ["n": episodes]))"
+        case .text(let w): value = w
+        default: break
+        }
+        return Button {
+            if let opens { app.open(.list(.filter(opens, kind: title.extras?.facts?.kind ?? "movie"))) } else { sheet = .details }
+        } label: { FactCard(label: label, value: value) }
+            .buttonStyle(.sinks).accessibilityElement(children: .combine)
     }
 
     // MARK: Where, and what it won
@@ -130,6 +149,146 @@ struct MoreRow: View {
     }
 }
 
+/// Every credit and every fact, for who wants them all.
+struct DetailsSheet: View {
+    let desk: TitleDesk
+    @Environment(AppModel.self) private var app
+    @Environment(\.dismiss) private var dismiss
+
+    private var title: TitleModel { desk.title }
+    private var kid: Bool { app.active?.kid == true }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(title.extras?.facts?.credits ?? []) { c in
+                        fact(Words.current.text(c.label), LinkedWords(c.people.map { p in (p.name, p.number > 0 && !kid ? .person(PersonRef(number: p.number, name: p.name, photo: p.photo)) : nil) }))
+                    }
+                    ForEach(title.facts) { l in if let w = words(l.value) { fact(Words.current.text(l.label), w) } }
+                    ForEach(title.anime?.names(besides: title.ref.name) ?? [], id: \.label) { n in fact(Words.current.text(n.label), LinkedWords([(n.text, nil)])) }
+                }
+                .padding(.horizontal, Theme.inset).padding(.vertical, 12)
+            }
+            .navigationTitle(tr("Details")).navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(role: .close) { dismiss() } } }
+        }
+    }
+
+    // The sheet goes first: a page opened beneath it would not be seen.
+    private func fact(_ label: String, _ words: LinkedWords) -> some View {
+        Fact(label: label, words: words) { page in dismiss(); app.open(page) }
+    }
+
+    private func words(_ v: TitleFacts.Line.Value) -> LinkedWords? {
+        switch v {
+        case .text(let t): LinkedWords([(EpisodeText.date(t.count == 10 && t.dropFirst(4).first == "-" ? "\(t)T00:00:00.000Z" : nil) ?? t, nil)])
+        case .seasons(let n, let episodes): LinkedWords([("\(n) · \(tr("{n} episodes", ["n": episodes]))", nil)])
+        case .votes(let score, let count): LinkedWords([("\(score) · \(tr("{n} votes", ["n": count.formatted(.number.locale(FactWords.locale))]))", nil)])
+        case .links(let all): LinkedWords(all.map { l in (FactWords.shown(l), kid ? nil : .list(.filter(l.opens, kind: title.extras?.facts?.kind ?? "movie"))) })
+        case .source(let w): LinkedWords([(TitleLine.joined([w.title, w.authors.joined(separator: " & "), w.year.map(String.init)]), nil)])
+        case .made(let all, _): LinkedWords([(all.joined(separator: " · "), nil)])
+        // Podcasts are for reading beside a film: the Mac's.
+        case .talks: nil
+        }
+    }
+}
+
+/// A linked name, in the language of the app where it has one there.
+@MainActor enum FactWords {
+    /// Shows on the black page and on the grey of a title's card alike.
+    static let raised = Color.white.opacity(0.08)
+    static var locale: Locale { Locale(identifier: Words.current.language) }
+
+    static func shown(_ n: TitleFacts.Line.Link) -> String {
+        switch n.opens {
+        case .genre: GenreNames.shown(n.name)
+        case .country(let iso, _): locale.localizedString(forRegionCode: iso) ?? n.name
+        case .language(let iso, _): locale.localizedString(forLanguageCode: iso).map { $0.prefix(1).uppercased(with: locale) + $0.dropFirst() } ?? n.name
+        default: n.name
+        }
+    }
+}
+
+/// Somebody of the crew and what each did.
+struct CrewMember: Identifiable, Hashable {
+    var number: Int
+    var name: String
+    var photo: String?
+    var roles: [String]
+    var id: String { number > 0 ? "\(number)" : name }
+
+    /// Each of them once: who made it first, those who pay for it last.
+    static func all(_ credits: [TitleFacts.Credit]) -> [CrewMember] {
+        let jobs: [([String], String)] = [
+            (["Director", "Directors"], "Director"), (["Creator", "Creators"], "Creator"), (["Writer", "Writers"], "Writer"),
+            (["Cinematography"], "Camera"), (["Music"], "Music"), (["Editor", "Editors"], "Editor"), (["Producers"], "Producer"),
+        ]
+        var out: [CrewMember] = []
+        for (labels, role) in jobs {
+            for p in credits.filter({ labels.contains($0.label) }).flatMap(\.people) {
+                let new = CrewMember(number: p.number, name: p.name, photo: p.photo, roles: [role])
+                if let i = out.firstIndex(where: { $0.id == new.id }) { out[i].roles.append(role) } else { out.append(new) }
+            }
+        }
+        return out
+    }
+}
+
+/// One of the few facts that stand on the page; how many more names its line has.
+struct FactTile: Identifiable {
+    let line: TitleFacts.Line
+    var id: String { line.label }
+    var rest: Int { if case .links(let all) = line.value { all.count - 1 } else { 0 } }
+
+    static func all(_ lines: [TitleFacts.Line], film: Bool) -> [FactTile] {
+        let wanted = film ? ["Studio", "Country", "Original language", "Status"] : ["Networks", "Seasons", "Original language", "Status", "Studio", "Country"]
+        return wanted.compactMap { label in lines.first { $0.label == label }.map(FactTile.init) }.prefix(4).map(\.self)
+    }
+}
+
+private struct CrewFace: View {
+    let member: CrewMember
+    let grows: String
+    @Environment(\.zoom) private var zoom
+    @ScaledMetric(relativeTo: .footnote) private var width: CGFloat = 88
+
+    var body: some View {
+        let w = min(width, 130)
+        VStack(spacing: 6) {
+            Group {
+                // Art has a grey of its own for a missing picture, which is the card's.
+                if let photo = member.photo { Art(url: photo, side: 72, keeps: .top) } else { FactWords.raised.overlay { Image(systemName: "person.fill").font(.title2).foregroundStyle(Theme.inkSubtle) } }
+            }
+            .frame(width: 72, height: 72).clipShape(.circle).growsPage(grows, zoom)
+            VStack(spacing: 2) {
+                Text(member.name).font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
+                Text(member.roles.map { Words.current.text($0) }.joined(separator: ", ")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(2)
+            }
+            .multilineTextAlignment(.center)
+        }
+        .frame(width: w)
+    }
+}
+
+private struct FactCard: View {
+    let label: String
+    let value: String
+    var note: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.footnote).foregroundStyle(Theme.inkMuted)
+            Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2).minimumScaleFactor(0.8)
+            if let note, !note.isEmpty { Text(note).font(.footnote).foregroundStyle(Theme.inkMuted) }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(FactWords.raised, in: .rect(cornerRadius: Theme.card)).contentShape(.rect)
+    }
+}
+
 /// Names after each other, some of which open a page.
 struct LinkedWords {
     let text: AttributedString
@@ -150,7 +309,7 @@ struct LinkedWords {
 private struct Fact: View {
     let label: String
     let words: LinkedWords
-    @Environment(AppModel.self) private var app
+    let open: (Page) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -160,7 +319,7 @@ private struct Fact: View {
         .frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
         .environment(\.openURL, OpenURLAction { url in
             guard let i = Int(url.absoluteString.dropFirst("harbor-page:".count)), words.pages.indices.contains(i), let p = words.pages[i] else { return .discarded }
-            app.open(p)
+            open(p)
             return .handled
         })
     }

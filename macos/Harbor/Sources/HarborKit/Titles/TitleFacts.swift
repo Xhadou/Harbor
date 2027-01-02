@@ -13,6 +13,7 @@ public struct TitleFacts: Hashable, Sendable {
     public struct Named: Hashable, Sendable {
         public var number: Int
         public var name: String
+        public var photo: String? = nil
     }
 
     /// One of Information's lines: words, or names that open their titles.
@@ -77,7 +78,7 @@ public struct TitleFacts: Hashable, Sendable {
         // A series' crew over all its seasons, where there is one; each with several jobs.
         let whole = raw["aggregate_credits"]?["crew"]?.array ?? []
         let crew = (whole.isEmpty ? raw["credits"]?["crew"]?.array ?? [] : whole).compactMap(\.object)
-        func who(_ o: JSON.Object) -> Named? { o.content("name").map { Named(number: o["id"].looseInt ?? 0, name: $0) } }
+        func who(_ o: JSON.Object) -> Named? { o.content("name").map { Named(number: o["id"].looseInt ?? 0, name: $0, photo: o.content("profile_path").map { tmdbImage($0, "w185") }) } }
         func did(_ job: (String) -> Bool) -> [Named] {
             var seen = Set<String>()
             return crew.filter { c in

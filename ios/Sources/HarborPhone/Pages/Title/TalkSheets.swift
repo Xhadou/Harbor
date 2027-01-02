@@ -9,6 +9,7 @@ struct TitleSheetPage: View {
     var body: some View {
         switch sheet {
         case .episodes: EpisodesSheet(desk: desk)
+        case .details: DetailsSheet(desk: desk)
         case .comments: if let t = desk.title.talk { CommentsSheet(talk: t) }
         case .threads: if let t = desk.title.threads { ThreadsSheet(talk: t) }
         case .letterboxd: if let l = desk.title.letterboxd { LetterboxdSheet(film: l) }

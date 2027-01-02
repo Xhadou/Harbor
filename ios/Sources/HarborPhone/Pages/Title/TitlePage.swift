@@ -3,10 +3,11 @@ import SwiftUI
 
 /// What lies over a title's page.
 enum TitleSheet: Identifiable {
-    case episodes, comments, threads, letterboxd, reviews(ReviewsModel, String)
+    case episodes, details, comments, threads, letterboxd, reviews(ReviewsModel, String)
     var id: String {
         switch self {
         case .episodes: "episodes"
+        case .details: "details"
         case .comments: "comments"
         case .threads: "threads"
         case .letterboxd: "letterboxd"
