@@ -66,6 +66,8 @@ import app.harbor.phone.look.Field
 import app.harbor.phone.look.HarborSheet
 import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LazyRow
+import app.harbor.phone.look.LocalRowsReach
+import app.harbor.phone.look.reaches
 import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.LocalPageWidth
 import app.harbor.phone.look.MenuButton
@@ -259,8 +261,9 @@ private fun Strip(state: TitleState, group: Any, items: List<EpisodeItem>, open:
     }
     val scroll = remember(group, state.arrived) { androidx.compose.foundation.lazy.LazyListState(at) }
     val next = next(items, state)
+    val reach = LocalRowsReach.current
     LazyRow(
-        state = scroll, contentPadding = PaddingValues(horizontal = Theme.inset), horizontalArrangement = Arrangement.spacedBy(Theme.gap),
+        Modifier.reaches(reach), scroll, PaddingValues(horizontal = Theme.inset + reach), horizontalArrangement = Arrangement.spacedBy(Theme.gap),
         flingBehavior = rememberSnapFlingBehavior(scroll, SnapPosition.Start),
     ) {
         items(items, { it.video.id }) { e ->

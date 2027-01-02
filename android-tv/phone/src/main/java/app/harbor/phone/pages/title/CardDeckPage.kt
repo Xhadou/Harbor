@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.pager.HorizontalPager
@@ -110,6 +111,7 @@ import app.harbor.phone.look.Art
 import app.harbor.phone.look.HeldButton
 import app.harbor.phone.look.LocalPageWidth
 import app.harbor.phone.look.LocalReduced
+import app.harbor.phone.look.LocalRowsReach
 import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.PosterArt
@@ -131,8 +133,10 @@ import app.harbor.phone.pages.trailers.PlaysTrailer
 import app.harbor.phone.pages.trailers.TrailerBehind
 import app.harbor.phone.pages.trailers.TrailerSign
 import app.harbor.phone.pages.trailers.TrailerSpot
+import app.harbor.phone.pages.trailers.TrailerStage
 import app.harbor.tv.Meta
 import java.util.UUID
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -143,14 +147,12 @@ import kotlinx.coroutines.launch
 
 private val side = 24.dp
 private val round = 30.dp
-/** How far a finger's speed carries on, in seconds. */
-private const val THROWN = 0.2f
 
 /** Where the cards stand on the screen, in pixels. */
 private data class Room(val screen: Size, val card: Rect, val top: Float, val foot: Float)
 
 /**
- * A row's titles as cards over the page: swiped sideways for the next, drawn up into the full view, pulled down to close.
+ * A row's titles as cards over the page: swiped sideways for the next, drawn up as far as one likes towards the full view, pulled down to close.
  * A card grows out of the poster it was opened from and goes back into the one of the title it then shows.
  */
 @Composable
@@ -171,8 +173,8 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
     val reduced = LocalReduced.current
     val scope = rememberCoroutineScope()
     val pager = rememberPagerState(deck.index) { way.deck?.titles?.size ?: deck.titles.size }
-    /** Back from a page that was opened from the full view, it is simply there. */
-    val returns = remember { deck.shown.id.takeIf { deck.full } }
+    /** Back from a page that was opened from a card drawn up, it is simply there, as far up as it was. */
+    val returns = remember { deck.takeIf { it.lift > 0 } }
     /** 0: in the poster. 1: a card. */
     val grown = remember { Animatable(if (returns != null) 1f else 0f) }
     val seen = remember { Animatable(if (returns != null) 0f else 1f) }
@@ -182,8 +184,8 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
     val pulled = remember { mutableFloatStateOf(0f) }
     /** How far it was pulled down as it was let go of: from there it goes. */
     var dropped by remember { mutableFloatStateOf(0f) }
-    /** The middle card is on its way to the full view, or there. */
-    var out by remember { mutableStateOf(returns != null) }
+    /** The middle card is drawn up, and no longer swiped sideways. */
+    var out by remember { mutableStateOf((returns?.lift ?: 0f) > CardLift.NUDGE) }
     var here by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val shown by rememberUpdatedState(deck)
 
@@ -198,7 +200,7 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
             grown.animateTo(1f, opens)
             return@LaunchedEffect
         }
-        // A page was opened from it, or it is the whole screen: there is no poster to go back to.
+        // A page was opened from it, or it is drawn up: it doesn't go back into a poster.
         if (out || way.front?.deck?.row == shown.row) seen.animateTo(0f, quick)
         else {
             origin = here?.let { way.posters.of(shown.row, shown.shown.id, it) }
@@ -223,7 +225,7 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
             val now = way.deck ?: return@collect
             if (!first) feel.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             first = false
-            if (page in now.titles.indices && page != now.index) { way.deck = now.copy(index = page, full = false); out = false; pulled.floatValue = 0f }
+            if (page in now.titles.indices && page != now.index) { way.deck = now.copy(index = page, lift = 0f, full = false); out = false; pulled.floatValue = 0f }
             if (page >= now.titles.size - 3) way.deckSource?.goesOn?.invoke()
         }
     }
@@ -250,15 +252,17 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
             ) { n ->
                 val title = shown.titles.getOrNull(n) ?: return@HorizontalPager
                 val middle = n == pager.currentPage
+                // The ones beside it are ready before they are swiped to.
+                val near = abs(n - pager.currentPage) <= 1
                 fun step(by: Int): Boolean { scope.launch { pager.animateScrollToPage((n + by).coerceIn(0, pager.pageCount - 1)) }; return true }
                 // What stands beside the middle one is only seen: a screen reader goes to it by the card's own actions.
                 Box(Modifier.fillMaxSize().zIndex(if (middle) 1f else 0f).then(if (middle) Modifier else Modifier.clearAndSetSemantics { })) {
-                    key(title.id) { DeckCard(title, middle, room, title.id == returns, landed, pulled, { out = it }, ::step) }
+                    key(title.id) { DeckCard(title, middle, near, room, returns?.takeIf { it.shown.id == title.id }?.lift ?: 0f, landed, pulled, { out = it }, ::step) }
                 }
             }
         }
         // That picture again, asked for as the page asks for it, over the card while it is small: the same file, so nothing changes as the cards go.
-        val small by remember { derivedStateOf { !reduced && origin != null && origin?.picture != CardPicture.Hero && grown.value < 0.7f } }
+        val small by remember { derivedStateOf { !reduced && origin != null && grown.value < 0.7f } }
         if (small) origin?.let { from ->
             val title = shown.titles.getOrNull(pager.currentPage) ?: return@let
             val over = Modifier.layout { m, c ->
@@ -282,10 +286,10 @@ private fun Modifier.grows(grown: () -> Float, card: Rect, dropped: () -> Float,
         val by = grown()
         // Once there, the middle card may widen to the whole screen: nothing is cut then.
         if (by >= 1f && dropped() == 0f) return@graphicsLayer
+        // From below they come as they are, the ones beside it too.
+        val from = origin() ?: return@graphicsLayer
         clip = true
-        shape = Window(window(by), (origin()?.picture ?: CardPicture.Poster).corners(by))
-        // The big picture has words and buttons of its own, which the fading cards leave to be seen.
-        if (origin()?.picture == CardPicture.Hero) alpha = CardLift.faded(by)
+        shape = Window(window(by), from.picture.corners(by))
     }.graphicsLayer {
         val by = grown()
         if (by >= 1f && dropped() == 0f) return@graphicsLayer
@@ -335,8 +339,6 @@ private class Lift(val scroll: ScrollState, private val pulled: androidx.compose
     var rests: (Float) -> Unit = {}
     /** Where the last drag began. */
     var began = 0f
-    /** Thrown, the page stops here. */
-    private var least = 0f
     private var thrown = false
 
     val now: Float get() = scroll.value.toFloat()
@@ -347,12 +349,10 @@ private class Lift(val scroll: ScrollState, private val pulled: androidx.compose
     private fun move(by: Float): Float {
         var left = by
         if (left > 0 && pulled.floatValue > 0) { val t = min(left, pulled.floatValue); pulled.floatValue -= t; left -= t }
-        if (thrown) left = max(left, least - now)
-        val whole = if (thrown) left else by
         left -= scroll.dispatchRawDelta(left)
-        // One that came down from the full view gives a little; the card itself goes with the finger.
-        if (left < 0 && !thrown) { pulled.floatValue -= left * if (began < 1) 1f else 0.35f; left = 0f }
-        return if (thrown) whole - left else by - left
+        // One that was drawn up gives a little; the card itself goes with the finger. Thrown, it stops in its place.
+        if (left < 0 && !thrown) { pulled.floatValue -= left * if (began <= CardLift.NUDGE * density) 1f else 0.35f; left = 0f }
+        return by - left
     }
 
     private val state = ScrollableState(::move)
@@ -361,37 +361,35 @@ private class Lift(val scroll: ScrollState, private val pulled: androidx.compose
     override suspend fun scroll(scrollPriority: MutatePriority, block: suspend ScrollScope.() -> Unit) = state.scroll(scrollPriority, block)
 
     /** To the card (0) or the full view. */
-    suspend fun goes(to: Float, spec: androidx.compose.animation.core.AnimationSpec<Float>) = scroll(MutatePriority.Default) { glide(to, 0f, spec) }
-
-    private suspend fun glide(to: Float, speed: Float, spec: androidx.compose.animation.core.AnimationSpec<Float>) {
-        animate(now, to, speed, spec) { v, _ -> scroll.dispatchRawDelta(v - now) }
+    suspend fun goes(to: Float, spec: androidx.compose.animation.core.AnimationSpec<Float>) = scroll(MutatePriority.Default) {
+        animate(now, to, 0f, spec) { v, _ -> scroll.dispatchRawDelta(v - now) }
         scroll.dispatchRawDelta(to - now)
         rests(to)
     }
 
-    /** What a card does when it is let go. */
+    /** What a card does when it is let go: drawn up, it stays there, or goes on as far as it was thrown. */
     fun letsGo(spec: androidx.compose.animation.core.AnimationSpec<Float>) = object : FlingBehavior {
         override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
             if (pulled.floatValue > 0) {
-                if (CardLift.closes((pulled.floatValue - initialVelocity * THROWN) / density, began)) { close(); return 0f }
+                if (CardLift.closes(pulled.floatValue / density, -initialVelocity / density, began / density)) { close(); return 0f }
                 animate(pulled.floatValue, 0f, -initialVelocity, spec) { v, _ -> pulled.floatValue = max(0f, v) }
                 rests(now)
                 return 0f
             }
-            val rest = CardLift.rest(now + initialVelocity * THROWN, began, rise)
-            if (rest >= rise && now >= rise && began >= rise / 2) {
-                least = rise; thrown = true
-                try { usual?.run { performFling(initialVelocity) } } finally { thrown = false }
-                rests(now)
-            } else glide(if (rest >= rise) rise else 0f, initialVelocity, spec)
+            thrown = true
+            try { usual?.run { performFling(initialVelocity) } } finally { thrown = false }
+            rests(now)
             return 0f
         }
     }
 }
 
-/** One title as a card: its picture, and a panel over its foot that is drawn up over it. Drawn up, the card is the whole screen. */
+/**
+ * One title as a card: its picture, and a panel over its foot that is drawn up over it. Drawn up, the card is the whole screen.
+ * [near]: in the middle or beside it. [rested]: how far it was drawn up when it was last left, in dp.
+ */
 @Composable
-private fun DeckCard(title: Meta, middle: Boolean, room: Room, full: Boolean, landed: Boolean, pulled: androidx.compose.runtime.MutableFloatState, outs: (Boolean) -> Unit, step: (Int) -> Boolean) {
+private fun DeckCard(title: Meta, middle: Boolean, near: Boolean, room: Room, rested: Float, landed: Boolean, pulled: androidx.compose.runtime.MutableFloatState, outs: (Boolean) -> Unit, step: (Int) -> Boolean) {
     val desk = LocalTitles.current
     val cards = LocalCardDesk.current
     val way = LocalWay.current
@@ -399,11 +397,11 @@ private fun DeckCard(title: Meta, middle: Boolean, room: Room, full: Boolean, la
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val remind = LocalLibraryDesk.current?.let { rememberReminderMenu(it.reminders) }
-    var asked by remember { mutableStateOf(full) }
+    var asked by remember { mutableStateOf(rested > 0) }
     // Cards that are only passed ask for nothing.
-    LaunchedEffect(middle) { if (middle && !asked) { delay(250); asked = true } }
+    LaunchedEffect(near, middle) { if (near && !asked) { delay(250); asked = true } }
     // The rest of its page is made once it stands still.
-    var still by remember { mutableStateOf(full) }
+    var still by remember { mutableStateOf(rested > 0) }
     LaunchedEffect(landed) { if (landed) still = true }
     val model = remember(title.id, desk, asked) { if (asked) desk.title(scope, title, null) else null }
     val state = model?.state?.collectAsState()?.value ?: TitleState(title)
@@ -424,12 +422,12 @@ private fun DeckCard(title: Meta, middle: Boolean, room: Room, full: Boolean, la
     // The panel stops below the two buttons at the top.
     val head = room.top + with(density) { 68.dp.toPx() }
     val rise = max(1f, room.card.top + art - head)
-    val scroll = remember { ScrollState(if (full) rise.roundToInt() else 0) }
+    val scroll = remember { ScrollState((rested * density.density).roundToInt()) }
     val lift = remember { Lift(scroll, pulled) }
     val spec = Motion.open.here<Float>()
     lift.rise = rise.roundToInt().toFloat(); lift.density = density.density; lift.usual = ScrollableDefaults.flingBehavior()
     lift.close = way::closeDeck
-    lift.rests = { at -> way.deck?.let { if (it.shown.id == title.id && it.full != at >= lift.rise) way.deck = it.copy(full = at >= lift.rise) } }
+    lift.rests = { at -> way.deck?.let { if (it.shown.id == title.id) way.deck = it.copy(lift = min(at, lift.rise) / density.density, full = at >= lift.rise) } }
     val opened = middle && way.deck?.full == true
     LooksAhead(state, desk, covered || !opened)
     fun goes(up: Boolean) { scope.launch { lift.goes(if (up) lift.rise else 0f, spec) } }
@@ -437,20 +435,21 @@ private fun DeckCard(title: Meta, middle: Boolean, room: Room, full: Boolean, la
     LaunchedEffect(middle) {
         // A card that is swiped away is a card again when it is come back to.
         if (!middle) { scroll.scrollTo(0); return@LaunchedEffect }
-        launch { snapshotFlow { lift.now > 2 }.collect { outs(it) } }
+        launch { snapshotFlow { lift.now > CardLift.NUDGE * density.density }.collect { outs(it) } }
         launch { snapshotFlow { lift.far >= 1 }.drop(1).collect { if (it) feel.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
-        launch { snapshotFlow { CardLift.closes(pulled.floatValue / density.density, lift.began) }.drop(1).collect { if (it) feel.performHapticFeedback(HapticFeedbackType.LongPress) } }
+        launch { snapshotFlow { CardLift.closes(pulled.floatValue / density.density, 0f, lift.began / density.density) }.drop(1).collect { if (it) feel.performHapticFeedback(HapticFeedbackType.LongPress) } }
         // Back was pressed: the way it came.
-        snapshotFlow { way.deck?.full }.drop(1).collectLatest { if (it == false && lift.now > 2) lift.goes(0f, spec) }
+        snapshotFlow { way.deck?.lift }.drop(1).collectLatest { if (it == 0f && lift.now > 2) lift.goes(0f, spec) }
     }
 
     val shown = state.meta
     val failed = state.failed && !state.arrived
     val place = remember { UUID.randomUUID().toString() }
-    val spot = TrailerSpot(place, shown.id)
+    // By the id it was asked for with: its details often come with another one, and would start its trailer over.
+    val spot = TrailerSpot(place, title.id)
     val isOut by remember { derivedStateOf { lift.far >= 1 } }
     val rests by remember { derivedStateOf { pulled.floatValue == 0f && lift.far < 1 } }
-    PlaysTrailer(shown.takeIf { middle && model != null }, spot.takeIf { middle }, 1_000, middle && rests)
+    PlaysTrailer(shown.takeIf { middle && model != null }, spot.takeIf { middle }, 1_000, middle && rests && shown.id !in TrailerStage.ended)
     val surface = Theme.surface
 
     Box(
@@ -510,12 +509,14 @@ private fun DeckCard(title: Meta, middle: Boolean, room: Room, full: Boolean, la
                         }
                     }
                 }
-                CompositionLocalProvider(LocalPageWidth provides with(density) { room.screen.width.toDp() }) {
+                // Its words keep the width they have on the card, so that no line breaks anew as it widens.
+                val words = with(density) { room.card.width.toDp() } + 16.dp; val whole = with(density) { room.screen.width.toDp() }
+                CompositionLocalProvider(LocalPageWidth provides whole, LocalRowsReach provides (whole - words) / 2) {
                     Panel(
-                        title, state, model, episodes, whole = middle && still && model != null && !failed,
+                        title, state, model, episodes, whole = near && still && model != null && !failed,
                         Modifier.fillMaxWidth().heightIn(min = with(density) { (room.screen.height - head).toDp() })
                             .drawBehind { val r = 22.dp.toPx() * lift.far; drawRoundRect(surface, size = Size(size.width, size.height + r), cornerRadius = CornerRadius(r)) }
-                            .padding(bottom = with(density) { room.foot.toDp() } + 110.dp),
+                            .fillMaxWidth().requiredWidth(words).padding(bottom = with(density) { room.foot.toDp() } + 110.dp),
                     )
                 }
             }
@@ -543,7 +544,7 @@ private fun DeckCard(title: Meta, middle: Boolean, room: Room, full: Boolean, la
             Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
         ) {
             // Opened out, it goes back to the card the way it came; on the card, it closes.
-            RoundButton("chevron.down", tr("Close"), size = 44.dp) { if (lift.now > 2) goes(false) else way.closeDeck() }
+            RoundButton("chevron.down", tr("Close"), size = 44.dp) { if (lift.now > CardLift.NUDGE * density.density) goes(false) else way.closeDeck() }
             Spacer(Modifier.weight(1f))
             if (!desk.kid) RoundButton("square.and.arrow.up", tr("Share"), size = 44.dp) { cards.share(shown) }
             AnimatedVisibility(

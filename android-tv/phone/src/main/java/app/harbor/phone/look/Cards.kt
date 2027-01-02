@@ -98,17 +98,17 @@ fun PosterCard(title: Meta, row: String, modifier: Modifier = Modifier, width: D
     }
 }
 
-/** Says where on the screen this picture of a title is, for a card to grow out of it. [seen]: it is the one of its title that is to be seen. */
+/** Says where on the screen this picture of a title is, for a card to grow out of it. */
 @Composable
-fun Modifier.opensCard(title: Meta, deck: DeckSource?, picture: CardPicture = CardPicture.Poster, seen: Boolean = true): Modifier {
+fun Modifier.opensCard(title: Meta, deck: DeckSource?, picture: CardPicture = CardPicture.Poster): Modifier {
     if (deck == null) return this
     val posters = LocalWay.current.posters
     val at = remember { arrayOfNulls<LayoutCoordinates>(1) }
-    DisposableEffect(posters, deck.row, title.id, seen) {
-        at[0]?.takeIf { seen }?.let { posters.put(deck.row, title.id, it, picture) }
+    DisposableEffect(posters, deck.row, title.id) {
+        at[0]?.let { posters.put(deck.row, title.id, it, picture) }
         onDispose { posters.drop(deck.row, title.id, at[0]) }
     }
-    return onPlaced { at[0] = it; if (seen) posters.put(deck.row, title.id, it, picture) }
+    return onPlaced { at[0] = it; posters.put(deck.row, title.id, it, picture) }
 }
 
 /** One of the ten most watched, with its number before it. */

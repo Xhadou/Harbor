@@ -12,12 +12,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
-import kotlin.math.max
 
 /** The titles of a row as cards side by side, and which is in the middle. */
 data class CardDeck(
     val titles: List<Meta>, val index: Int, val row: String,
-    /** Opened out to the full view: so it is again after a page opened from there is left. */
+    /** How far the middle card is drawn up, in dp, at most to the full view: so it is again after a page opened from it is left. */
+    val lift: Float = 0f,
+    /** That far is the full view. */
     val full: Boolean = false,
 ) {
     val shown: Meta get() = titles[index]
@@ -38,29 +39,23 @@ data class CardDeck(
     }
 }
 
-/** How far a card's panel is drawn up over its picture: 0 is the card, `rise` the full view, and past that it scrolls as a page does. */
+/** How a card grows out of its picture, and how it is drawn up and pulled away. */
 object CardLift {
     /** How much of the picture it grows out of lies over a card: all of it while the card is small, so none of its words show through. */
     fun cover(grown: Float): Float = ((0.7f - grown) / 0.4f).coerceIn(0f, 1f)
 
-    /** How solid the cards are over a page's big picture: gone while still large, so its words and theirs are hardly seen at once. */
-    fun faded(grown: Float): Float = ((grown - 0.35f) / 0.45f).coerceIn(0f, 1f)
-
-    /** So far of the way, thrown or dragged, is meant. */
-    private const val PART = 0.2f
+    /** Drawn up no further than this, in dp, it is still a card: it is swiped and pulled down as one. */
+    const val NUDGE = 24f
     /** So far below its place, in dp, the card is let go of. */
-    private const val AWAY = 60f
+    private const val AWAY = 40f
+    /** How far a finger's speed carries on, in seconds: a flick is meant however little way the card had come. */
+    private const val THROWN = 0.12f
 
-    /** Where a drag that `began` there, and would end at `aim`, comes to rest. */
-    fun rest(aim: Float, began: Float, rise: Float): Float = when {
-        began > rise + 1 -> max(aim, rise)
-        began < rise / 2 -> if (aim > rise * PART) rise else 0f
-        aim >= rise -> aim
-        else -> if (aim > rise * (1 - PART)) rise else 0f
-    }
+    /** `pull`: how far below its place it is, in dp. `speed`: how fast it goes down, in dp a second. */
+    fun closes(pull: Float, speed: Float, began: Float): Boolean = began <= NUDGE && pull + speed * THROWN > AWAY
 
-    /** `pull`: how far below its place it is, or would end up, in dp. */
-    fun closes(pull: Float, began: Float): Boolean = began < 1 && pull > AWAY
+    /** Not wholly between `from` and `to`: the row or page scrolls to it while the cards lie over it. */
+    fun unseen(at: Int, size: Int, from: Int, to: Int): Boolean = at < from || at + size > to
 }
 
 /** What a card grows out of, and how round that is above and below. */
@@ -68,8 +63,6 @@ enum class CardPicture(val top: Dp, val bottom: Dp) {
     Poster(Theme.poster, Theme.poster),
     /** The lying picture of a big card, which has words under it. */
     Wide(20.dp, 0.dp),
-    /** The big picture at a page's top, with its words on it: none is laid over the cards for it, they fade into it. */
-    Hero(0.dp, 30.dp),
 }
 
 /** That picture where it stands now. */

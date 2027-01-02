@@ -70,7 +70,6 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
-import app.harbor.phone.base.CardPicture
 import app.harbor.phone.base.DeckSource
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalWay
@@ -231,7 +230,8 @@ private fun HeroSlides(titles: List<Meta>, height: Dp, modifier: Modifier, trail
         else state.animateScrollToPage(next, animationSpec = Move(0.7f + 0.1f * abs(by)).spec())
     }
 
-    // Pressed, it opens its titles' cards, and turns to the one that is shown: that card goes back into it.
+    // Pressed, it opens its titles' cards, and turns to the one that is shown. They come up from below: the big picture is
+    // nearly a card's own size, and grown out of it the two lay across each other.
     val all by rememberUpdatedState(titles)
     val deck = remember(titles.first().id) { DeckSource("hero ${titles.first().id}", { all }) }
     val dealt = way.deck?.takeIf { it.row == deck.row }?.shown?.id
@@ -289,7 +289,7 @@ private fun HeroSlide(title: Meta, height: Dp, slide: Int, deck: DeckSource?, sp
     val hand = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     Banner(
         picture?.url, height,
-        Modifier.growsPage(source, 0.dp).opensCard(title, deck, CardPicture.Hero, seen = !beside)
+        Modifier.growsPage(source, 0.dp)
             .clickable(remember { MutableInteractionSource() }, null, onClickLabel = tr("View details")) { if (deck == null || !way.deals(deck, title.id)) way.open(title, source) },
         or = title.backdrop.takeIf { picture != null }, tall = picture?.tall == true, trailer = spot, beside = beside, aside = { -distance() * width * hand }, foot = if (hangs) Theme.surface else Color.Black, still = still,
     ) {

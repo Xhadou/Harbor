@@ -93,7 +93,7 @@ internal fun LazyListScope.headedWall(
     val (head, rest) = wallHead(items.distinctBy { it.id }, child)
     val deck = DeckSource(id, latest, goesOn.takeIf { going }, changes)
     if (head != null) item("$id|head") { Box(Modifier.follows(18.dp)) { key(head.id) { FeatureCard(head, "$id-head", deck = deck) } } }
-    titleWall(id, rest, across, going = going, stuck = stuck, goesOn = goesOn, deck = deck)
+    titleWall(id, rest, across, going = going, stuck = stuck, goesOn = goesOn, deck = deck, head = head?.id)
 }
 
 @Composable

@@ -73,6 +73,7 @@ import app.harbor.phone.look.Behind
 import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.LocalInFront
+import app.harbor.phone.look.LocalPageList
 import app.harbor.phone.look.LocalPageMoves
 import app.harbor.phone.look.LocalReduced
 import app.harbor.phone.look.Middled
@@ -176,7 +177,7 @@ fun PageFrame(
     Behind(modifier.fillMaxSize().background(Theme.canvas).drawBehind {
         colour?.let { glow -> if (lit > 0f) drawRect(Brush.radialGradient(listOf(glow.copy(alpha = 0.45f * lit.coerceIn(0f, 1f)), Color.Transparent), Offset(size.width / 2, 0f), 320.dp.toPx())) }
     }, {
-        CompositionLocalProvider(LocalPageMoves provides remember(state, pull) { PageMoves(down, pulled) }) {
+        CompositionLocalProvider(LocalPageMoves provides remember(state, pull) { PageMoves(down, pulled) }, LocalPageList provides state) {
             LazyColumn(
                 Modifier.fillMaxSize().then(if (again != null) Modifier.pullToRefresh(asking, pull, threshold = 90.dp) { asking = true; scope.launch { try { again() } finally { asking = false } } } else Modifier)
                     .nestedScroll(moves).imePadding()

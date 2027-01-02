@@ -38,26 +38,34 @@ class CardDeckTest {
         assertEquals("x", deck.takes(emptyList()).shown.id)
     }
 
-    /** A drag that began on the card: a fifth of the way up is meant, and however hard it is thrown it stops at the top of the full view. */
-    @Test fun aCardDrawnUp() {
-        for ((aim, rests) in listOf(60f to 0f, 100f to 400f, 1200f to 400f, -80f to 0f)) assertEquals(rests, CardLift.rest(aim, began = 0f, rise = 400f))
-    }
-
-    /** A drag that began on the full view at its top: back to the card, or on down the page. */
-    @Test fun theFullViewDrawnDown() {
-        for ((aim, rests) in listOf(350f to 400f, 300f to 0f, -200f to 0f, 700f to 700f)) assertEquals(rests, CardLift.rest(aim, began = 400f, rise = 400f))
-    }
-
-    /** Further down the page, going back up stops at its top: another pull takes it to the card. */
-    @Test fun thePageScrolledBackUp() {
-        for ((aim, rests) in listOf(100f to 400f, 1100f to 1100f)) assertEquals(rests, CardLift.rest(aim, began = 900f, rise = 400f))
-    }
-
-    /** Only a pull that began on the card closes it, so one long pull from the full view doesn't go through to the page below. */
+    /**
+     * Only a pull that began on the card closes it, so one long pull from the full view doesn't go through to the page below.
+     * Speeds are in dp a second, and above nothing on the way down.
+     */
     @Test fun onlyACardIsPulledAway() {
-        assertTrue(CardLift.closes(pull = 90f, began = 0f))
-        assertFalse(CardLift.closes(pull = 30f, began = 0f))
-        assertFalse(CardLift.closes(pull = 90f, began = 400f))
+        assertTrue(CardLift.closes(pull = 45f, speed = 0f, began = 0f))
+        assertFalse(CardLift.closes(pull = 30f, speed = 0f, began = 0f))
+        assertFalse(CardLift.closes(pull = 90f, speed = 1_500f, began = 400f))
+    }
+
+    /** Nothing snaps back into place, so a card is often left a hair drawn up: it is still a card to whoever pulls it. */
+    @Test fun aCardBarelyDrawnUpStillCloses() {
+        assertTrue(CardLift.closes(pull = 45f, speed = 0f, began = 20f))
+        assertFalse(CardLift.closes(pull = 45f, speed = 0f, began = 60f))
+    }
+
+    /** A short quick flick: little way pulled at the moment of letting go. Thrown back up, it stays. */
+    @Test fun aCardIsFlickedAway() {
+        assertTrue(CardLift.closes(pull = 15f, speed = 1_560f, began = 0f))
+        assertFalse(CardLift.closes(pull = 15f, speed = 200f, began = 0f))
+        assertFalse(CardLift.closes(pull = 45f, speed = -800f, began = 0f))
+    }
+
+    /** A row follows the cards only to a poster that isn't wholly seen: one that is, stays where it is. */
+    @Test fun theRowComesToAPosterOutOfSight() {
+        assertTrue(CardLift.unseen(at = 350, size = 120, from = -20, to = 400))
+        assertTrue(CardLift.unseen(at = -30, size = 120, from = -20, to = 400))
+        assertFalse(CardLift.unseen(at = 100, size = 120, from = -20, to = 400))
     }
 
     @Test fun theWatchlistCardShowsTheWholeList() {
@@ -97,31 +105,34 @@ class CardDeckTest {
         assertNull(way.deck)
     }
 
-    /** Back goes the way a pull does: from the full view to the card, and from there to the page. */
-    @Test fun backFromTheFullViewIsTheCard() {
+    /** Back goes the way a pull does: from a card that is drawn up to the card, and from there to the page. */
+    @Test fun backFromACardDrawnUpIsTheCard() {
         val way = Way()
         way.deals(source(films("a", "b")), "b")
-        way.deck = way.deck?.copy(full = true)
+        way.deck = way.deck?.copy(lift = 300f, full = true)
         way.back()
+        assertEquals(0f, way.deck?.lift)
         assertEquals(false, way.deck?.full)
         assertEquals("b", way.deck?.shown?.id)
+        way.deck = way.deck?.copy(lift = 20f)
         way.back()
         assertNull(way.deck)
     }
 
-    @Test fun aPageOpenedFromTheFullViewLeadsBackToIt() {
+    /** However far it was drawn up. */
+    @Test fun aPageOpenedFromACardDrawnUpLeadsBackToIt() {
         val way = Way()
         way.deals(source(films("a", "b")), "a")
-        way.deck = way.deck?.copy(full = true)
+        way.deck = way.deck?.copy(lift = 140f)
         way.open(Page.Title(film("z")))
         assertNull(way.deck)
         way.back()
-        assertEquals(true, way.deck?.full)
+        assertEquals(140f, way.deck?.lift)
         assertEquals("r", way.deckSource?.row)
     }
 
-    @Test fun aRowThatGoesOnKeepsTheFullView() {
-        assertTrue(CardDeck.of(films("a", "b"), "b", "r")!!.copy(full = true).takes(films("x", "b")).full)
+    @Test fun aRowThatGoesOnKeepsACardDrawnUp() {
+        assertEquals(140f, CardDeck.of(films("a", "b"), "b", "r")!!.copy(lift = 140f).takes(films("x", "b")).lift)
     }
 
     @Test fun anotherTabHasNoCard() {
@@ -134,11 +145,6 @@ class CardDeckTest {
     /** A small card is all picture, so that none of its words show in it; a large one none of it. */
     @Test fun thePictureOverACard() {
         for ((grown, cover) in listOf(-0.02f to 1f, 0f to 1f, 0.3f to 1f, 0.5f to 0.5f, 0.7f to 0f, 1f to 0f)) assertEquals(cover, CardLift.cover(grown), 0.001f)
-    }
-
-    /** Over the big picture, which has words of its own, they are gone well before they are small. */
-    @Test fun theCardsOverTheBigPicture() {
-        for ((grown, solid) in listOf(0f to 0f, 0.35f to 0f, 0.575f to 0.5f, 0.8f to 1f, 1f to 1f)) assertEquals(solid, CardLift.faded(grown), 0.001f)
     }
 
     /** The big picture of a page turns to the title whose card is shown, the shorter way round. */

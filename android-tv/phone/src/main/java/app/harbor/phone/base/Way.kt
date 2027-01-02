@@ -152,8 +152,8 @@ class Way {
             sources != null -> sources = null
             editing != null -> editing = null
             settings != null -> settings = null
-            // The full view goes back to its card first.
-            deck?.full == true -> deck = deck?.copy(full = false)
+            // One that is drawn up goes back to its card first.
+            (deck?.lift ?: 0f) > CardLift.NUDGE -> deck = deck?.copy(lift = 0f, full = false)
             deck != null -> closeDeck()
             way(tab).isNotEmpty() -> {
                 val left = way(tab).last()
