@@ -100,13 +100,15 @@ fun TitleShelf(id: String, title: String, items: List<Meta>, modifier: Modifier 
  */
 fun LazyListScope.titleWall(
     id: String, items: List<Meta>, across: Int, going: Boolean = false, stuck: Boolean = false, notes: Map<String, String> = emptyMap(),
-    more: (Meta) -> List<MenuItem> = { emptyList() }, goesOn: (() -> Unit)? = null,
+    more: (Meta) -> List<MenuItem> = { emptyList() }, goesOn: (() -> Unit)? = null, deck: DeckSource? = null,
 ) {
     val lines = items.distinctBy { it.id }.chunked(across)
     val last = (lines.size - 4).coerceAtLeast(0)
     val waiting = if (going && !stuck) (if (items.isEmpty()) across * 4 else across) else 0
     items(lines.size, { "$id|${lines[it].first().id}" }, { "wall" }) { n ->
-        WallLine(across, if (n == lines.lastIndex && waiting == 0) Modifier else Modifier.follows(18.dp)) { i -> lines[n].getOrNull(i)?.let { t -> PosterCard(t, id, note = notes[t.id], more = { more(t) }) } }
+        CompositionLocalProvider(LocalOpensDeck provides deck) {
+            WallLine(across, if (n == lines.lastIndex && waiting == 0) Modifier else Modifier.follows(18.dp)) { i -> lines[n].getOrNull(i)?.let { t -> PosterCard(t, id, note = notes[t.id], more = { more(t) }) } }
+        }
         if (n == last && goesOn != null) LaunchedEffect(items.size) { goesOn() }
     }
     items(waiting / across, { "$id|waiting$it" }, { "wait" }) {

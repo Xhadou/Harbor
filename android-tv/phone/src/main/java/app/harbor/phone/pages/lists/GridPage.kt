@@ -23,6 +23,14 @@ import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.LocalMe
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import app.harbor.phone.pages.discover.BrowseDesk
 import app.harbor.phone.pages.discover.LocalBrowseDesk
 import app.harbor.phone.pages.discover.Segments
@@ -56,19 +64,36 @@ private fun Wall(title: String, id: String, grid: GridModel?, note: String? = nu
     val across = wallAcross()
     val state = grid?.state?.collectAsState()?.value
     LaunchedEffect(grid) { grid?.more() }
-    PageFrame(title, note = note, end = end) { gridItems(id, grid, state, across) }
+    PageFrame(title, note = note, end = end, glow = profileGlow()) { gridItems(id, grid, state, across, featured = true) }
 }
 
 /** A grid's titles as a page's items, however it is got: its titles, or why there are none. */
-internal fun LazyListScope.gridItems(id: String, grid: GridModel?, state: TitleGrid.Shown?, across: Int) {
+internal fun LazyListScope.gridItems(id: String, grid: GridModel?, state: TitleGrid.Shown?, across: Int, featured: Boolean = false) {
     val why = state?.failure
     when {
         grid == null || state == null -> titleWall(id, emptyList(), across, going = true)
         why != null && state.items.isEmpty() -> item("failed") { Failed(why.shown()) { grid.more() } }
         state.done && state.items.isEmpty() -> item("empty") { Nothing("film.stack", tr("Nothing here yet."), text = tr("Nothing matches. Try something else.")) }
+        featured -> headedWall(id, state.items, across, { grid.state.value.items }, going = !state.done, stuck = why != null && !state.loading, goesOn = grid::more)
         else -> titleWall(id, state.items, across, going = !state.done, stuck = why != null && !state.loading, goesOn = grid::more)
     }
 }
+
+/** A wall's first title is shown large only where there are posters enough to follow it. */
+internal fun wallHead(items: List<Meta>): Pair<Meta?, List<Meta>> = if (items.size >= 4) items.first() to items.drop(1) else null to items
+
+/** A "see all" wall: its first title large, the rest as posters, each opening the swipeable cards. [latest]: the titles as they are when the cards ask. */
+internal fun LazyListScope.headedWall(
+    id: String, items: List<Meta>, across: Int, latest: () -> List<Meta>, going: Boolean = false, stuck: Boolean = false, goesOn: (() -> Unit)? = null,
+) {
+    val (head, rest) = wallHead(items.distinctBy { it.id })
+    val deck = DeckSource(id, latest, goesOn.takeIf { going })
+    if (head != null) item("$id|head") { Box(Modifier.follows(18.dp)) { key(head.id) { FeatureCard(head, "$id-head", deck = deck) } } }
+    titleWall(id, rest, across, going = going, stuck = stuck, goesOn = goesOn, deck = deck)
+}
+
+@Composable
+private fun profileGlow(): Color? = LocalMe.current?.let { cssColor(it.profile.color) }
 
 /**
  * Everything of a genre, a studio, a network: what stands out in it, in rows, or narrowed to one grid. Films or
@@ -135,7 +160,7 @@ private fun FilteredPage(name: String, filter: TitleFilter, first: String) {
         }
         if (kinds.size > 1) item("kinds") { Segments(kinds.map(::kindShown), kinds.indexOf(kind)) { picked = kinds[it] } }
         if (kinds.isEmpty()) item("none") { Nothing("film.stack", tr("Nothing here yet.")) }
-        else if (grid != null || waits) gridItems(narrowedKey, grid.takeUnless { waits }, shown.takeUnless { waits }, across)
+        else if (grid != null || waits) gridItems(narrowedKey, grid.takeUnless { waits }, shown.takeUnless { waits }, across, featured = true)
         else when (val s = rows?.state) {
             null, BrowsePage.State.Loading -> items(3, { "wait|$it" }) { ShelfWaiting(null) }
             is BrowsePage.State.Failed -> item("failed") { Failed(s.why.shown(), retry = model!!::retry) }
@@ -177,9 +202,9 @@ private fun RowList(model: FeedModel?, rowKey: String, title: String) {
     val state by model.state.collectAsState()
     val row = state.rows.firstOrNull { it.key == rowKey }?.row
     val across = wallAcross()
-    PageFrame(title, note = row?.kicker?.let(RowNames::shown)) {
+    PageFrame(title, note = row?.kicker?.let(RowNames::shown), glow = profileGlow()) {
         if (row == null && state.state != BrowsePage.State.Loading) item("none") { Nothing("film.stack", tr("Nothing here yet.")) }
-        else titleWall("row|$rowKey", row?.items.orEmpty(), across, going = row?.hasMore ?: true, goesOn = { model.more(rowKey) })
+        else headedWall("row|$rowKey", row?.items.orEmpty(), across, { model.state.value.rows.firstOrNull { it.key == rowKey }?.row?.items.orEmpty() }, going = row?.hasMore ?: true, goesOn = { model.more(rowKey) })
     }
 }
 
@@ -221,9 +246,11 @@ private fun HomeList(list: ListPage.Home) {
         }
         list.id == "new-episodes" || list.id.startsWith("continue-") -> {
             val items = if (list.id == "new-episodes") desk.newEpisodes() else desk.continueWatching()
-            PageFrame(list.title, spacing = 16.dp) {
+            PageFrame(list.title, spacing = Theme.gap, glow = profileGlow()) {
                 if (items.isEmpty()) item("none") { Nothing("play.circle", tr("Nothing here yet."), text = tr("Nothing in progress yet. Press Play on something.")) }
-                items(items, { it.source }) { p -> ContinueCard(p, wide, Modifier.padding(horizontal = Theme.inset), menu = { desk.menu(p) }) { desk.resume(p) } }
+                // The first as a card as wide as the page, the rest as lines.
+                items(items.take(1), { it.source }) { p -> ContinueCard(p, wide, Modifier.padding(horizontal = Theme.inset), ratio = 0.54f, menu = { desk.menu(p) }) { desk.resume(p) } }
+                items(items.drop(1), { it.source }) { p -> PlayLine(p, { desk.menu(p) }) { desk.resume(p) } }
             }
         }
         else -> {
@@ -233,10 +260,36 @@ private fun HomeList(list: ListPage.Home) {
             else {
                 val items = desk.home?.state?.value?.content?.rows?.firstOrNull { it.id == list.id }?.items.orEmpty()
                 val across = wallAcross()
-                PageFrame(list.title) {
-                    if (items.isEmpty()) item("none") { Nothing("film.stack", tr("Nothing here yet.")) } else titleWall(key, items, across)
+                PageFrame(list.title, glow = profileGlow()) {
+                    if (items.isEmpty()) item("none") { Nothing("film.stack", tr("Nothing here yet.")) }
+                    else headedWall(key, items, across, { desk.home?.state?.value?.content?.rows?.firstOrNull { it.id == list.id }?.items.orEmpty() })
                 }
             }
         }
+    }
+}
+
+/** One thing part-way, or a new episode, on a line: its picture with how far it is, the name, what is left, and play. */
+@Composable
+private fun PlayLine(item: PlayShown, menu: () -> List<MenuItem>, go: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    Row(
+        Modifier.padding(horizontal = Theme.inset).fillMaxWidth().sinks(press).semantics(mergeDescendants = true) { contentDescription = item.title.name; stateDescription = item.said }
+            .holdMenu(press, items = menu, go = go).background(Theme.surface, Theme.cardShape).padding(8.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+    ) {
+        if (!bigText) Box(Modifier.size(104.dp, 60.dp).clip(RoundedCornerShape(10.dp))) {
+            Art(item.url ?: wideArt(item.title), 104.dp, Modifier.fillMaxSize(), or = item.or)
+            item.progress?.let { part ->
+                Box(Modifier.align(Alignment.BottomStart).padding(6.dp).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.35f), pill)) {
+                    Box(Modifier.fillMaxWidth(part.coerceIn(0f, 1f)).fillMaxHeight().background(Color.White, pill))
+                }
+            }
+        }
+        Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(3.dp)) {
+            Text(item.title.name, style = Type.subheadline.semibold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(item.line, color = Theme.inkMuted, style = Type.caption, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Box(Modifier.size(34.dp).background(Theme.elevated, pill), Alignment.Center) { Symbol(item.symbol, size = 18.dp) }
     }
 }
