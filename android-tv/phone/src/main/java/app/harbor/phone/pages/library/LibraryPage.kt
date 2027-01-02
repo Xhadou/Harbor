@@ -57,7 +57,19 @@ import app.harbor.phone.look.bold
 import app.harbor.phone.look.press
 import app.harbor.phone.look.titleWall
 import app.harbor.phone.look.wallAcross
+import app.harbor.phone.pages.LocalMe
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.look.semibold
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import app.harbor.phone.look.Art
+import app.harbor.phone.look.cssColor
+import app.harbor.phone.look.holdMenu
+import app.harbor.phone.look.sinks
 import app.harbor.tv.Meta
 import java.text.NumberFormat
 import java.util.Locale
@@ -82,22 +94,28 @@ fun LibraryPage() {
     val lines = LibraryLine.lines(desk.places, saved.size, desk.downloads, collections, desk.history(state.library).size, news.unseen.size)
     val across = wallAcross()
 
-    PageFrame(tr("Library"), spacing = 0.dp, again = { desk.model.load().join() }) {
-        items(lines.size, { "line ${lines[it].part}" }) { i ->
-            val l = lines[i]
-            Column {
-                CountRow(symbol(l.part), l.title, l.count) {
-                    way.open(
-                        when (l.part) {
-                            LibraryLine.Part.watchlist -> Page.Entries(LibraryTab.Saved)
-                            LibraryLine.Part.history -> Page.Entries(LibraryTab.History)
-                            LibraryLine.Part.downloads -> Page.Downloads
-                            LibraryLine.Part.collections -> Page.Collections
-                            LibraryLine.Part.calendar -> Page.Calendar
-                        },
-                    )
+    fun go(part: LibraryLine.Part) = way.open(
+        when (part) {
+            LibraryLine.Part.watchlist -> Page.Entries(LibraryTab.Saved)
+            LibraryLine.Part.history -> Page.Entries(LibraryTab.History)
+            LibraryLine.Part.downloads -> Page.Downloads
+            LibraryLine.Part.collections -> Page.Collections
+            LibraryLine.Part.calendar -> Page.Calendar
+        },
+    )
+    val me = LocalMe.current
+    val tiles = lines.filter { it.part != LibraryLine.Part.watchlist }
+
+    PageFrame(tr("Library"), spacing = 0.dp, glow = me?.let { cssColor(it.profile.color) }, again = { desk.model.load().join() }) {
+        // The watchlist as one large card, the other places as tiles two by two; an odd one out takes the width.
+        item("doors") {
+            Column(Modifier.padding(horizontal = Theme.inset), Arrangement.spacedBy(Theme.gap)) {
+                lines.firstOrNull { it.part == LibraryLine.Part.watchlist }?.let { w -> WatchlistCard(w.count ?: 0, shown.take(3)) { go(w.part) } }
+                tiles.chunked(if (bigText) 1 else 2).forEach { row ->
+                    Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(Theme.gap)) {
+                        row.forEach { l -> LibraryTile(l, Modifier.weight(1f).fillMaxHeight()) { go(l.part) } }
+                    }
                 }
-                if (i != lines.lastIndex) Box(Modifier.fillMaxWidth().padding(start = if (bigText) Theme.inset else 60.dp).height(0.5.dp).then(rule))
             }
         }
         if (state.failed && saved.isNotEmpty()) item("kept") { KeptLine { desk.model.load() } }
@@ -123,8 +141,6 @@ fun LibraryPage() {
     }
 }
 
-private val rule: Modifier @Composable get() = Modifier.background(Theme.elevated)
-
 /** Years are only asked for when they sort. */
 @Composable
 fun dated(desk: LibraryDesk, entries: List<LibraryEntry>, sort: LibrarySort): List<LibraryEntry> {
@@ -141,22 +157,55 @@ fun symbol(p: LibraryLine.Part): String = when (p) {
     LibraryLine.Part.calendar -> "calendar"
 }
 
-/** A place to go to, and how much is there. */
+private fun counted(n: Int) = NumberFormat.getIntegerInstance(Locale.forLanguageTag(Words.current.language)).format(n)
+
+/** The watchlist with three of its posters fanned. */
 @Composable
-fun CountRow(symbol: String, title: String, count: Int?, go: () -> Unit) {
-    val number = count?.let { NumberFormat.getIntegerInstance(Locale.forLanguageTag(Words.current.language)).format(it) }
-    val words = @Composable { m: Modifier -> Text(title, m, style = Type.title3) }
-    val box = Modifier.press(to = 0.98f, go = go).fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = Theme.inset)
-        .semantics(mergeDescendants = true) { contentDescription = listOfNotNull(title, number).joinToString(", ") }
-    // The largest words have the width to themselves.
-    if (bigText) Column(box.padding(vertical = 10.dp).clearAndSetSemantics { }, Arrangement.Center) {
-        words(Modifier)
-        if (number != null) Text(number, color = Theme.inkMuted, style = Type.body)
-    } else Row(box, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-        Symbol(symbol, size = with(LocalDensity.current) { 24.sp.toDp() })
-        words(Modifier.weight(1f).clearAndSetSemantics { })
-        if (number != null) Text(number, Modifier.clearAndSetSemantics { }, Theme.inkMuted, style = Type.body)
-        Symbol("chevron.forward", size = 18.dp, tint = Theme.inkSubtle)
+private fun WatchlistCard(count: Int, posters: List<Meta>, go: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    val words = tr("Watchlist")
+    Row(
+        Modifier.fillMaxWidth().sinks(press).semantics(mergeDescendants = true) { contentDescription = "$words, ${counted(count)}" }.holdMenu(press, items = { emptyList() }, go = go)
+            .clip(RoundedCornerShape(20.dp)).background(Theme.surface).heightIn(min = 132.dp).padding(18.dp),
+        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).clearAndSetSemantics { }, Arrangement.spacedBy(4.dp)) {
+            Text(words, style = Type.title2.bold)
+            Text(tr("{n} titles", "n" to count), color = Theme.inkMuted, style = Type.subheadline)
+        }
+        if (!bigText && posters.isNotEmpty()) Box(Modifier.size(130.dp, 104.dp).clearAndSetSemantics { }, Alignment.Center) {
+            posters.withIndex().reversed().forEach { (n, t) ->
+                Art(t.poster, 60.dp, Modifier.graphicsLayer { translationX = (n - 1) * 30.dp.toPx(); translationY = (if (n == 1) -3 else 3).dp.toPx(); rotationZ = (n - 1) * 9f; shadowElevation = 5.dp.toPx(); shape = RoundedCornerShape(8.dp); clip = true }.size(60.dp, 90.dp))
+            }
+        }
+    }
+}
+
+/** A place with its count, large. */
+@Composable
+private fun LibraryTile(line: LibraryLine, modifier: Modifier, go: () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    val note = when (line.part) {
+        LibraryLine.Part.downloads -> tr("on this phone")
+        LibraryLine.Part.collections -> tr("yours")
+        LibraryLine.Part.history -> tr("watched")
+        LibraryLine.Part.calendar -> if (line.count == null) null else tr("new episodes")
+        LibraryLine.Part.watchlist -> null
+    }
+    val title = line.title
+    val number = line.count?.let(::counted)
+    Column(
+        modifier.sinks(press).semantics(mergeDescendants = true) { contentDescription = listOfNotNull(title, number).joinToString(", ") }.holdMenu(press, items = { emptyList() }, go = go)
+            .clip(Theme.cardShape).background(Theme.surface).padding(14.dp),
+        Arrangement.spacedBy(2.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+            // The calendar has a number only when there is news.
+            Text(number ?: "0", Modifier.clearAndSetSemantics { }, if (number == null) Color.Transparent else Theme.ink, Type.largeTitle)
+            Symbol(symbol(line.part), size = 20.dp, tint = Theme.inkMuted)
+        }
+        Text(title, Modifier.clearAndSetSemantics { }, style = Type.subheadline.semibold)
+        Text(note ?: " ", Modifier.clearAndSetSemantics { }, Theme.inkMuted, Type.caption)
     }
 }
 

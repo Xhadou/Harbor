@@ -136,7 +136,7 @@ fun NameTile(
 ) {
     val by = if (bigText) 1.4f else 1f
     val press = remember { MutableInteractionSource() }
-    val room = if (width != null) Modifier.size(width * by, (height ?: (width.value * 9 / 16).roundToInt().dp) * by) else Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+    val room = if (width != null) Modifier.size(width * by, (height ?: (width.value * 9 / 16).roundToInt().dp) * by) else if (height != null) Modifier.fillMaxWidth().height(height * by) else Modifier.fillMaxWidth().aspectRatio(16f / 9f)
     Box(
         modifier.then(room).sinks(press).semantics(mergeDescendants = true) { contentDescription = listOfNotNull(name, note).joinToString(", ") }
             .holdMenu(press, items = more, go = go).growsPage(source, Theme.card).clip(Theme.cardShape),

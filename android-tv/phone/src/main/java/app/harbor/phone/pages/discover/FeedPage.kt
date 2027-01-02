@@ -17,7 +17,9 @@ import androidx.compose.foundation.lazy.items
 import app.harbor.phone.base.*
 import app.harbor.phone.look.*
 import app.harbor.phone.look.Nothing
+import app.harbor.phone.pages.LocalMe
 import app.harbor.phone.pages.PageFrame
+import app.harbor.phone.pages.home.ContinueLead
 import app.harbor.phone.pages.lists.FilterButton
 import app.harbor.phone.pages.lists.FilterOffer
 import app.harbor.phone.pages.lists.FilterSheet
@@ -34,6 +36,7 @@ import app.harbor.tv.Meta
 @Composable
 fun FeedPage(feed: Feed) {
     val desk = LocalBrowseDesk.current
+    val way = LocalWay.current
     val name = when (feed) { Feed.Movies -> tr("Movies"); Feed.Shows -> tr("Shows"); Feed.Anime -> tr("Anime"); Feed.Kids -> tr("Kids") }
     val model = remember(desk, feed) { desk.feed(feed) }
     if (model == null) { PageFrame(name) { item { WaitingPage() } }; return }
@@ -60,24 +63,34 @@ fun FeedPage(feed: Feed) {
     val art = !wall && state.hero.isNotEmpty() && state.state == BrowsePage.State.Ready
     val height = heroHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp)
     val going = if (feed == Feed.Movies) emptyList() else desk.continueWatching(feed)
+    val me = LocalMe.current
+    val shown = shownRows(state.rows, look)
+    val seeAll = if (desk.kid) null else seeAllOf(shown.map { Triple(it.key, it.isTen, hasAll(it)) })
     val across = wallAcross()
     PageFrame(
-        name, art = art, until = height / 2, again = { desk.anew(feed, model) }, note = filter.words().takeIf { !filter.isClear },
+        name, glow = me?.let { cssColor(it.profile.color) }, head = if (art) ({ HeroPager(state.hero, height, inset = true) }) else null, again = { desk.anew(feed, model) }, note = filter.words().takeIf { !filter.isClear },
         end = { if (offers) FilterButton(!filter.isClear) { asks = true } },
     ) {
         if (wall) gridItems(narrowedKey, grid.takeUnless { waits }, narrowed.takeUnless { waits }, across)
         else {
-            if (art) item("hero") { HeroPager(state.hero, height) }
             if (going.isNotEmpty()) item("continue") {
-                val width = CardSize.continues(LocalPageWidth.current)
-                Shelf(if (feed == Feed.Shows) tr("Pick up where you left off") else tr("Continue Watching"), going, { it.source }) { _, p ->
-                    ContinueCard(p, width, menu = { desk.menu(p) }) { desk.resume(p) }
+                val title = if (feed == Feed.Shows) tr("Pick up where you left off") else tr("Continue Watching")
+                if (!desk.kid) ContinueLead(title, going, more = null)
+                else {
+                    val width = CardSize.continues(LocalPageWidth.current)
+                    Shelf(title, going, { it.source }) { _, p -> ContinueCard(p, width, menu = { desk.menu(p) }) { desk.resume(p) } }
                 }
             }
             if (picks.isNotEmpty()) item("picks") { TitleShelf("topPicks", tr("Top Picks for You"), picks) }
             if (state.state == BrowsePage.State.Ready) rowGaps(state.rows, model::retry)
-            items(shownRows(state.rows, look), { "row|" + it.key }) { row ->
-                FeedShelf(row, look.renamed[row.key], model) { title -> ListPage.Row(feed, row.key, title) }
+            items(shown, { "row|" + it.key }) { row ->
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FeedShelf(row, look.renamed[row.key], model) { title -> ListPage.Row(feed, row.key, title) }
+                    if (row.key == seeAll) {
+                        val title = RowNames.called(row, look.renamed[row.key] ?: RowNames.title(row.row))
+                        SeeAllButton(title) { way.open(Page.Grid(ListPage.Row(feed, row.key, title))) }
+                    }
+                }
             }
             when (val s = state.state) {
                 BrowsePage.State.Loading -> items(4, { "wait|$it" }) { ShelfWaiting(null) }
@@ -126,6 +139,12 @@ internal fun shownRows(all: List<FeedModel.Row>, look: PageRows): List<FeedModel
     return mine.ordered(keys).filter { it !in mine.hidden }.mapNotNull { by[it] }
 }
 
+/** The row that has "See all" under it: the first unnumbered one with more to it. Each: key, numbered, has more. */
+internal fun seeAllOf(rows: List<Triple<String, Boolean, Boolean>>): String? = rows.firstOrNull { !it.second && it.third }?.first
+
+/** Whether there is more of it than the row shows. */
+internal fun hasAll(row: FeedModel.Row) = row.key != "awards" && (row.row.hasMore || row.row.items.size > 6)
+
 /** A page's row, or in its place that it couldn't be had. [list]: the page that has it in full. */
 @Composable
 internal fun FeedShelf(row: FeedModel.Row, name: String?, model: FeedModel, list: (title: String) -> ListPage) {
@@ -140,10 +159,12 @@ internal fun FeedShelf(row: FeedModel.Row, name: String?, model: FeedModel, list
             }
         }
     } else {
-        val more: (() -> Unit)? = if (row.key != "awards" && (row.row.hasMore || row.row.items.size > 6)) {
+        val more: (() -> Unit)? = if (hasAll(row)) {
             { way.open(Page.Grid(list(title))) }
         } else null
         val goesOn: (() -> Unit)? = if (row.isTen) null else { { model.more(row.key) } }
-        TitleShelf(row.key, title, row.shown, note = row.row.addon, ranked = row.isTen, more = more, goesOn = goesOn)
+        // The row's titles for the swipeable cards, as they are when asked.
+        val deck = DeckSource(row.key, { model.state.value.rows.firstOrNull { it.key == row.key }?.shown ?: row.shown }, goesOn)
+        TitleShelf(row.key, title, row.shown, note = row.row.addon, ranked = row.isTen, more = more, goesOn = goesOn, deck = deck)
     }
 }

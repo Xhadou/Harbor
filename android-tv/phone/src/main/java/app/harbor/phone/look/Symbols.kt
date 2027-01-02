@@ -112,6 +112,7 @@ object Symbols {
         "key.fill" to { NavigationIcons.metadata },
         "key.slash" to { R.KeyOff },
         "laurel.leading" to { R.EmojiEvents },
+        "trophy.fill" to { R.EmojiEvents },
         "line.3.horizontal" to { NavigationIcons.drag },
         "line.3.horizontal.decrease" to { NavigationIcons.filter },
         "link" to { NavigationIcons.link },
