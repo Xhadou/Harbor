@@ -14,6 +14,8 @@ struct CardDeckPage: View {
     /// On its way up into the full page.
     @State private var grows = false
     @State private var risen = false
+    /// The page's height, as last measured.
+    @State private var tall: CGFloat = 800
 
     private static let side: CGFloat = 24, gap: CGFloat = 10
 
@@ -21,7 +23,6 @@ struct CardDeckPage: View {
         GeometryReader { g in
             let width = g.size.width - Self.side * 2, height = g.size.height, latest = way.deckSource?.titles() ?? deck.titles
             ZStack {
-                Color.black.opacity(0.82 * (1 - Double(min(1, max(0, drag) / (height * 0.6))))).ignoresSafeArea().onTapGesture { close() }.accessibilityHidden(true)
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: Self.gap) {
                         ForEach(deck.titles) { t in
@@ -40,8 +41,11 @@ struct CardDeckPage: View {
                 .simultaneousGesture(pull(height))
             }
             .onChange(of: latest.map(\.id)) { way.deck?.takes(latest) }
+            .onChange(of: height, initial: true) { tall = height }
         }
         .padding(.top, 6).padding(.bottom, 4)
+        // Behind the cards and to the screen's very edges; it thins as they are drawn down.
+        .background { Color.black.opacity(risen ? 0.86 * (1 - Double(min(1, max(0, drag) / (tall * 0.6)))) : 0).ignoresSafeArea().onTapGesture { close() }.accessibilityHidden(true) }
         .onAppear {
             at = deck.shown
             withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { risen = true }

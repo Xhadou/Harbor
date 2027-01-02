@@ -73,6 +73,14 @@ enum DevRun {
                 app.arrive()
             }
             if app.phase == .who, let who = e["HARBOR_DEV_WHO"], let p = app.profiles.first(where: { $0.name == who }) ?? app.profiles.first { app.enter(p) }
+            // `HARBOR_DEV_CARD` deals the swipeable cards of Home's first row of titles.
+            if e["HARBOR_DEV_CARD"] != nil {
+                for _ in 0..<300 where app.home.rows.first(where: \.isTitles) == nil { try? await Task.sleep(for: .milliseconds(100)) }
+                if let r = app.home.rows.first(where: \.isTitles), let first = r.items.first {
+                    try? await Task.sleep(for: .seconds(2))
+                    Way.shared.deals(DeckSource(row: r.id, titles: { r.items }), at: first.id)
+                }
+            }
             let film = e["HARBOR_DEV_PLAY"]?.split(separator: " ", maxSplits: 1).map(String.init) ?? []
             guard let path = film.first ?? e["HARBOR_DEV_OPEN"] else { return }
             for _ in 0..<200 where app.phase != .main || app.browse == nil { try? await Task.sleep(for: .milliseconds(50)) }
