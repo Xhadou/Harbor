@@ -58,22 +58,21 @@ extension Browsing {
         case .trending:
             guard tmdb.hasKey else {
                 let asked: [(type: String, genre: String?)] = [("movie", nil), ("series", nil), ("movie", "Drama"), ("movie", "Comedy")]
-                return await inOrder(asked) { [self] a in shown((try? await cinemeta.top(a.type, genre: a.genre)) ?? []) }
+                return await inOrder(asked) { [self] a in await heroWatchable(shown((try? await cinemeta.top(a.type, genre: a.genre)) ?? [])) }
             }
-            return await inOrder(Array(0..<4)) { [self] i in
+            return await inOrder(Array(0..<3)) { [self] i in
                 let found = switch i {
                 case 0: try? await tmdb.trending("movie")
                 case 1: try? await tmdb.trending("tv")
-                case 2: try? await tmdb.movies("now_playing")
                 default: try? await tmdb.shows("on_the_air")
                 }
-                return (found ?? []).filter { t in
+                return await heroWorthy((found ?? []).filter { t in
                     !t.adult && t.meta.background != nil && (options.homeLanguages.isEmpty || t.language.map(options.homeLanguages.contains) != false)
-                }.map(\.meta)
+                })
             }
         case .trakt, .simkl:
             let l = await tracked(feed == .trakt ? .trakt : .simkl, profile: profile, trackers: trackers, outside: outside)
-            return [l.films, l.shows]
+            return await [heroWatchable(l.films), l.shows]
         }
     }
 
