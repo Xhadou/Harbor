@@ -47,10 +47,43 @@ struct CardDeckTests {
     }
 
     /// Only a pull that began on the card closes it, so one long pull from the full view doesn't go through to the page below.
+    /// The speed is the scroll view's own, in points a millisecond, and below nothing on the way down.
     @Test func onlyACardIsPulledAway() {
-        #expect(CardLift.closes(pull: 90, began: 0))
-        #expect(!CardLift.closes(pull: 30, began: 0))
-        #expect(!CardLift.closes(pull: 90, began: 400))
+        #expect(CardLift.closes(pull: 45, speed: 0, began: 0))
+        #expect(!CardLift.closes(pull: 30, speed: 0, began: 0))
+        #expect(!CardLift.closes(pull: 90, speed: -1.5, began: 400))
+    }
+
+    /// A short quick flick, as a simulator reported them: little way pulled at the moment of letting go.
+    @Test func aCardIsFlickedAway() {
+        #expect(CardLift.closes(pull: 14.7, speed: -1.56, began: 0))
+        #expect(!CardLift.closes(pull: 14.7, speed: -0.2, began: 0))
+        #expect(!CardLift.closes(pull: 4, speed: -1.5, began: 0))
+    }
+
+    /// A row follows the cards only to a poster that isn't wholly seen: one that is, stays where it is.
+    @Test func theRowComesToAPosterOutOfSight() {
+        let window = CGRect(x: 0, y: 0, width: 400, height: 800)
+        #expect(CardLift.unseen(nil, in: window))
+        #expect(CardLift.unseen(CGRect(x: 350, y: 300, width: 120, height: 180), in: window))
+        #expect(!CardLift.unseen(CGRect(x: 100, y: 300, width: 120, height: 180), in: window))
+    }
+
+    /// Cards swiped on to a title far along the row: closed, they need its poster there to go back into.
+    /// Its own way: a deck in the app's would keep every trailer pressed beside this one from opening.
+    @Test func theRowUnderTheCardsComesToTheTitleInTheMiddle() async throws {
+        let titles = (0..<20).map { film("far\($0)") }, deck = DeckSource(row: "far", titles: { titles }), way = Way()
+        let window = System.window?.bounds ?? CGRect(x: 0, y: 0, width: 402, height: 874)
+        let row = ScrollView(.horizontal) { LazyHStack { ForEach(titles) { t in Color.red.frame(width: 120, height: 180).opensCard(t, from: deck) } } }
+        let drawn = Drawn(row.modifier(FollowsCards(row: "far", way: way)), window.size)
+        defer { drawn.leaves() }
+        try await Task.sleep(for: .milliseconds(300))
+        way.deals(deck, at: "far0")
+        try await Task.sleep(for: .milliseconds(100))
+        way.deck?.index = 12
+        try await Task.sleep(for: .milliseconds(600))
+        let frame = Way.shared.posters["far|far12"]?.frame
+        #expect(!CardLift.unseen(frame, in: CGRect(origin: .zero, size: window.size)), "\(String(describing: frame))")
     }
 
     @Test func theWatchlistCardShowsTheWholeList() {
@@ -146,10 +179,5 @@ struct CardDeckTests {
     @Test("A small card is all picture, a large one none of it", arguments: [(0, 1), (0.3, 1), (0.5, 0.5), (0.7, 0), (1, 0), (-0.02, 1)] as [(CGFloat, CGFloat)])
     func thePictureOverACard(grown: CGFloat, cover: CGFloat) {
         #expect(abs(CardLift.cover(grown: grown) - cover) < 0.001)
-    }
-
-    @Test("Cards over the big picture are gone well before they are small", arguments: [(0, 0), (0.35, 0), (0.575, 0.5), (0.8, 1), (1, 1)] as [(CGFloat, CGFloat)])
-    func theCardsOverTheBigPicture(grown: CGFloat, solid: CGFloat) {
-        #expect(abs(CardLift.faded(grown: grown) - solid) < 0.001)
     }
 }

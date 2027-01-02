@@ -77,7 +77,7 @@ struct CardDeckPage: View {
 
     /// That picture again, asked for as the row asks for it: a second drawing of the same file, so nothing changes when the cards go.
     private var cover: Art? {
-        guard let origin, !origin.hero, let t = deck.titles.first(where: { $0.id == (at ?? deck.shown) }) else { return nil }
+        guard let origin, let t = deck.titles.first(where: { $0.id == (at ?? deck.shown) }) else { return nil }
         if origin.wide { return Art(url: Portraits.shared.wide(t, app.browse), or: t.backdrop, side: origin.frame.width, without: t.name) }
         return Art(url: (app.browse?.localArt?.known[t.id] ?? nil) ?? t.poster, or: t.poster, side: origin.frame.height, without: t.name)
     }
@@ -117,11 +117,9 @@ private struct CardGrows: ViewModifier, @MainActor Animatable {
         content
             .scaleEffect(scale, anchor: .topLeading)
             .offset(x: window.minX - card.minX * scale, y: window.minY - card.minY * scale)
-            // The big picture has words and buttons of its own, which the fading cards leave to be seen.
-            .opacity(origin?.hero == true ? Double(CardLift.faded(grown: grown)) : 1)
             // Once there, the middle card may widen to the whole screen: nothing is cut then.
             .mask(alignment: .topLeading) {
-                if settled { Rectangle() } else {
+                if settled || origin == nil { Rectangle() } else {
                     shape.frame(width: window.width, height: max(0, window.height)).offset(x: window.minX, y: window.minY)
                 }
             }
@@ -213,7 +211,7 @@ private struct DeckCard: View {
                 let y = context.geometry.contentOffset.y + context.geometry.contentInsets.top
                 if phase == .interacting { began = max(0, y); held = true }
                 // Let go of far enough below its place, or thrown there.
-                if held, phase != .interacting, CardLift.closes(pull: -y, began: began) { held = false; close() }
+                if held, phase != .interacting, CardLift.closes(pull: -y, speed: context.velocity?.dy ?? 0, began: began) { held = false; close() }
                 if phase == .idle { held = false; if middle { Way.shared.deck?.full = y >= rise - 2 } }
             }
             // The card's own shape: a press beside it isn't a press on it.
@@ -260,7 +258,8 @@ private struct DeckCard: View {
 
     /// What is on the panel. Its words are as wide as the card is.
     private func panel(width: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let words = card.width + 16
+        return VStack(alignment: .leading, spacing: 10) {
             Capsule().fill(Theme.inkSubtle).frame(width: 38, height: 4).frame(maxWidth: .infinity).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(verbatim: ref.name).font(.title2.bold()).foregroundStyle(Theme.ink).lineLimit(2)
@@ -271,13 +270,13 @@ private struct DeckCard: View {
             if let desk { TitleButtons(desk: desk, trailer: false) } else { TitleButtons.room }
             if middle, let desk, !failed {
                 VStack(alignment: .leading, spacing: Theme.rows) { TitleBody(desk: desk, sheet: $sheet) }
-                    .environment(\.pageWidth, width)
+                    .environment(\.pageWidth, words)
             } else {
                 Text(verbatim: title.description ?? "").font(.subheadline).foregroundStyle(Theme.ink.opacity(0.75)).lineLimit(6).padding(.horizontal, Theme.inset)
             }
         }
         .padding(.top, 8).padding(.bottom, 110)
-        .frame(width: width, alignment: .top)
+        .frame(width: words).frame(width: width, alignment: .top)
         .accessibilityAction(named: tr("View details")) { withAnimation(Motion.open) { scroll.scrollTo(y: rise) } }
     }
 

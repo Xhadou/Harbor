@@ -112,12 +112,14 @@ struct GridScroll<Content: View>: View {
                 }
                 .padding(.top, 4).padding(.bottom, 40)
             }
+            .modifier(FollowsCards())
             .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 50 } action: { _, now in withAnimation(Motion.quick) { past = now } }
             .background(alignment: .top) { SearchGlow(colour: app.active?.color).ignoresSafeArea() }
             .background(Theme.canvas).navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: title).font(.headline).lineLimit(1).opacity(past ? 1 : 0).accessibilityHidden(!past) } }
         } else {
             ScrollView { content().padding(.top, 8).padding(.bottom, 40) }
+                .modifier(FollowsCards())
                 .background(Theme.canvas).navigationTitle(title).navigationBarTitleDisplayMode(large ? .large : .inline).navigationSubtitle(note)
         }
     }
@@ -373,6 +375,7 @@ struct FilterPage: View {
             }
             .padding(.top, 4).padding(.bottom, 40)
         }
+        .modifier(FollowsCards())
         .background(alignment: .top) {
             if let head, let art = Portraits.shared.wide(head, session) { Banner(url: art, or: head.backdrop, height: 420, stretches: false) { EmptyView() }.mask { LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom) }.opacity(into ? 0 : 0.45).ignoresSafeArea(edges: .top).transition(.opacity) }
         }

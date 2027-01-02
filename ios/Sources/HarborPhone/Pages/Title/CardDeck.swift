@@ -31,21 +31,19 @@ struct CardOrigin {
     var frame: CGRect
     /// The lying picture of a big card, rounded at the top only; otherwise a poster.
     var wide: Bool
-    /// The big picture at the top of a page, with its words on it: no picture is laid over the cards for it, they fade into it.
-    var hero = false
-    var corners: (top: CGFloat, bottom: CGFloat) { hero ? (0, 30) : wide ? (20, 0) : (Theme.poster, Theme.poster) }
+    var corners: (top: CGFloat, bottom: CGFloat) { wide ? (20, 0) : (Theme.poster, Theme.poster) }
 }
 
 enum CardLift {
-    /// How solid the cards are over the big picture: gone while still large, so its words and theirs are hardly seen at once.
-    static func faded(grown: CGFloat) -> CGFloat { min(1, max(0, (grown - 0.35) / 0.45)) }
     /// How much of that picture lies over the card: all of it while the card is small, so none of its words show through.
     static func cover(grown: CGFloat) -> CGFloat { min(1, max(0, (0.7 - grown) / 0.4)) }
 
     /// So far of the way, thrown or dragged, is meant.
     static let part: CGFloat = 0.2
     /// So far below its place, the card is let go of.
-    static let away: CGFloat = 60
+    static let away: CGFloat = 40
+    /// A flick down, by the speed it is let go at (points a millisecond), is meant however little way it had come.
+    static let flick: CGFloat = 0.5, flickedFrom: CGFloat = 10
 
     /// Where a drag that `began` there, and would end at `aim`, comes to rest.
     static func rest(aim: CGFloat, began: CGFloat, rise: CGFloat) -> CGFloat {
@@ -54,7 +52,10 @@ enum CardLift {
         return aim >= rise ? aim : aim > rise * (1 - part) ? rise : 0
     }
 
-    static func closes(pull: CGFloat, began: CGFloat) -> Bool { began < 1 && pull > away }
+    static func closes(pull: CGFloat, speed: CGFloat, began: CGFloat) -> Bool { began < 1 && (pull > away || pull > flickedFrom && speed < -flick) }
+
+    /// Not wholly on the screen: the row or page scrolls to it while the cards lie over it.
+    static func unseen(_ frame: CGRect?, in window: CGRect) -> Bool { frame.map { !window.contains($0) } ?? true }
 }
 
 /// Where a tap on a card opens the swipeable cards: the row's titles as they are now, and how it goes on.
@@ -72,4 +73,22 @@ extension DeckSource: Hashable {
 
 extension EnvironmentValues {
     @Entry var opensDeck: DeckSource?
+}
+
+/// Lays the scroll view under the cards where their poster can be seen: closed, a card then goes back into it.
+struct FollowsCards: ViewModifier {
+    /// Whose cards; nil for a page that is all one grid.
+    var row: String?
+    var way = Way.shared
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { scroll in
+            content.onChange(of: way.deck?.shown) { was, now in
+                // Not as they open: that poster was just pressed, and stays where it is.
+                guard was != nil, let now, let deck = way.deck, row == nil || row == deck.row,
+                      CardLift.unseen(Way.shared.posters["\(deck.row)|\(now)"]?.frame, in: System.window?.bounds ?? .zero) else { return }
+                scroll.scrollTo(now, anchor: .center)
+            }
+        }
+    }
 }

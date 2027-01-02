@@ -10,11 +10,10 @@ struct MainTabs: View {
     @Environment(\.scenePhase) private var phase
     @State private var after = AfterFilm()
     @State private var editing = false
-    @State private var keyboard = false
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     private var phoneBar: Bool { UIDevice.current.userInterfaceIdiom == .phone && !voiceOver }
-    private var barShows: Bool { phoneBar && !editing && !keyboard }
+    private var barShows: Bool { phoneBar && !editing }
 
     var body: some View {
         let places = Set(app.places)
@@ -27,10 +26,12 @@ struct MainTabs: View {
         .tabBarMinimizeBehavior(.never)
         // The room it takes is made by each page (`ClearsBar`): what is set here never reaches them.
         .environment(\.barShows, barShows)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // The keyboard comes up over it. Hidden on word of the keyboard instead, it stayed hidden when no word came that it had gone.
+        .overlay {
             if barShows {
                 PhoneBar(tabs: [.home] + (places.contains(.discover) ? [.discover] : []) + (places.contains(.library) ? [.library] : []))
                     .padding(.horizontal, 20).padding(.bottom, PhoneBar.drop(over: System.window?.safeAreaInsets.bottom ?? 34))
+                    .frame(maxHeight: .infinity, alignment: .bottom).ignoresSafeArea(.keyboard)
             }
         }
         // No fade on the way in: it begins as the very picture it grows out of, and a faded one shows the page's words through it.
@@ -38,8 +39,6 @@ struct MainTabs: View {
         .overlay { if let deck = way.deck { CardDeckPage(deck: deck).transition(deck.full ? .opacity : .identity) } }
         .animation(Motion.quick, value: way.deck == nil)
         .onPreferenceChange(HidePhoneBar.self) { editing = $0 }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboard = true }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboard = false }
         .onAppear { BarDesk.shared.opens() }
         .onChange(of: way.tab) { BarDesk.shared.opens() }
         .onChange(of: app.heldPlaces) { _, held in way.leave(held) }

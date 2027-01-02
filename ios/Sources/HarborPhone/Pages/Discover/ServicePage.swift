@@ -43,6 +43,7 @@ struct ServicePage: View {
             }
             .padding(.top, 4).padding(.bottom, 40)
         }
+        .modifier(FollowsCards())
         .background(alignment: .top) {
             // The service's own colour, faint, from above its name.
             LinearGradient(colors: [Color(css: service.tint).opacity(0.34), .clear], startPoint: .top, endPoint: .bottom).frame(height: 360).ignoresSafeArea(edges: .top)

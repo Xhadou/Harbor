@@ -258,7 +258,8 @@ private struct HeroSlides: View {
 
     private var deck: DeckSource { let all = titles; return DeckSource(row: "hero \(all.first?.id ?? "")", titles: { all }) }
 
-    /// Its card, as a poster opens; the page itself where cards aren't dealt.
+    /// Its card, up from below: the big picture is nearly the card's own size, and grown out of it the two pages lay across
+    /// each other. The page itself where cards aren't dealt.
     private func view(_ t: TitleRef, from source: String) {
         if !Way.shared.deals(deck, at: t.id) { Way.shared.open(t, from: source) }
     }
@@ -284,10 +285,6 @@ private struct HeroSlides: View {
             .scrollTransition(axis: .horizontal) { c, p in c.opacity(1 - abs(p.value) * 1.6) }
         }
         .contentShape(.rect).growsPage(source, zoom)
-        // Where its card grows out of it: only the slide that is on the screen says so.
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { f in
-            if let window = System.window?.bounds, window.contains(CGPoint(x: f.midX, y: window.midY)) { Way.shared.posters["\(deck.row)|\(t.id)"] = CardOrigin(frame: f, wide: false, hero: true) }
-        }
         .onTapGesture { view(t, from: source) }
         .accessibilityAction(named: tr("View details")) { view(t, from: source) }
     }
