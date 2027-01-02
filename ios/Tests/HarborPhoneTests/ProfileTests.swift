@@ -21,7 +21,8 @@ private final class FaceMemory: FaceKeys {
 @MainActor
 @Suite(.serialized)
 struct ProfileTests {
-    private let app = AppModel()
+    /// Its own: who was on last is kept there, and every suite that goes into a profile writes it in the shared one.
+    private let app = AppModel(store: MemoryStore())
     private let me = Profile(syncId: "t_\(UUID().uuidString)", name: "Me", color: "#60a5fa", isPrimary: true)
     private let child = Profile(syncId: "t_\(UUID().uuidString)", name: "Child", color: "#60a5fa", isPrimary: false, kid: true)
     private let keys = FaceMemory()
@@ -524,7 +525,7 @@ struct ProfileTests {
 
     @Test func aLimitUsedUpStillStandsAfterARestart() async {
         used(1800, app)
-        let next = AppModel()
+        let next = AppModel(store: app.store)
         await isIn(next)
         let curfew = Curfew(next), page = shown(next, curfew)
         #expect(await page.shows { $0.red == 0 })

@@ -506,9 +506,11 @@ struct AwayAndBackTests {
         try await until { p.state.position >= 20 && opened == 1 }
         reset()
         try await until { opened == 2 }
-        let at = p.state.position
+        let at = p.state.position, since = ContinuousClock.now
         try await until { p.state.position > at + 0.3 }
-        #expect(p.state.files == 1 && p.state.position < at + 3 && !p.state.paused)
+        // It goes on from where it was: no further than the time that passed allows, which on a busy machine is seconds.
+        let passed = (ContinuousClock.now - since) / .seconds(1)
+        #expect(p.state.files == 1 && p.state.position < at + passed + 3 && !p.state.paused)
         p.pause()
         try await settled(p, paused: true)
         reset()

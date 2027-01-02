@@ -273,11 +273,13 @@ final class PhoneFetcherTests {
         #expect(try Data(contentsOf: file) == SlowFilm.bytes(0, 4 << 20))
     }
 
+    /// The film holds half way, so that it is still coming when it is stopped, however late this reads.
     @Test func aStoppedOneGoesOnWhereItWasAlsoInANewStart() async throws {
-        let film = try await SlowFilm(), folder = place(), file = folder.appending(path: "film.mkv"), f = fetcher(folder)
+        let film = try await SlowFilm(.init(holds: 2 << 20)), folder = place(), file = folder.appending(path: "film.mkv"), f = fetcher(folder)
         let end = try await until(1 << 20, f.start(.init(id: "1", url: film.address, destination: file))) { f.stop("1") }
         guard case .cancelled(let kept) = end else { Issue.record("not stopped: \(String(describing: end))"); return }
         #expect(kept > 0 && FileManager.default.fileExists(atPath: file.path + ".part"))
+        film.change { $0.holds = nil }
         #expect(try await finish(fetcher(folder).resume("1", file)) == 4 << 20)
         wentOn(film)
         #expect(try Data(contentsOf: file) == SlowFilm.bytes(0, 4 << 20))
