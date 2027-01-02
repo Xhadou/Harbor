@@ -389,6 +389,11 @@ class BrowseSession(
     override suspend fun traktPage(path: String): List<Meta> = traktTitles(path, host.access, browsing)
 
     private val pictures = HashMap<Any, String?>()
+    override suspend fun sagaPictures(id: Long): List<String> {
+        val s = quietly { sagas.saga(id.toInt(), null) } ?: return emptyList()
+        return (listOfNotNull(s.backdrop) + s.parts.mapNotNull { it.background }).distinct().take(3)
+    }
+
     override suspend fun sagaPicture(id: Long, name: String?): String? {
         val key: Any = if (id > 0) id else name ?: return null
         pictures[key]?.let { return it }

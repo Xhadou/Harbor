@@ -1,5 +1,18 @@
 package app.harbor.phone.pages.home
 
+import app.harbor.phone.pages.LocalMe
+import app.harbor.core.home.Because
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -57,6 +70,14 @@ fun homeParts(rows: List<ShelfRow>, hero: Boolean, going: Boolean, episodes: Boo
     return (if (look.continueFirst) again + top else top + again) + rest
 }
 
+/** Continue Watching as one large card and the two before it small. */
+class ContinueSplit(val lead: PlayShown?, val tiles: List<PlayShown>) {
+    companion object { fun of(items: List<PlayShown>) = ContinueSplit(items.firstOrNull(), items.drop(1).take(2)) }
+}
+
+/** The row "See all" stands under: the first that is neither numbered nor about what was watched. */
+fun seeAllAfter(parts: List<HomePart>): String? = parts.filterIsInstance<HomePart.Titles>().firstOrNull { !it.row.ranked && it.id != Because.KEY }?.id
+
 /** A child's Home is the page made for its age. */
 @Composable
 fun HomePage() {
@@ -77,14 +98,17 @@ private fun OwnHome() {
     val look = model?.arrangement ?: HomeArrangement()
     val series = desk.browsing?.tmdb?.hasKey == true && model?.curates == true
     val parts = homeParts(state.content.rows, state.content.hero.isNotEmpty(), going.isNotEmpty(), episodes.isNotEmpty(), look, series)
-    val art = parts.firstOrNull() == HomePart.Hero
+    val hero = parts.firstOrNull() == HomePart.Hero
+    val me = LocalMe.current
+    val seeAll = seeAllAfter(parts)
     val bare = parts.none { it is HomePart.Titles || it is HomePart.Folders }
     val page = LocalConfiguration.current.screenHeightDp.dp
     val height = heroHeight(page)
     val width = LocalPageWidth.current
     val scope = rememberCoroutineScope()
     val again: () -> Unit = { scope.launch { desk.reloadHome() } }
-    PageFrame(tr("nav.home"), art = art, until = height - 230.dp, again = {
+    val big = @Composable { HeroPager(state.content.hero, height, trailers = true, inset = true) }
+    PageFrame(tr("nav.home"), glow = me?.let { cssColor(it.profile.color) }, head = if (hero) big else null, again = {
         desk.browsing?.tmdb?.forget()
         desk.reloadHome()
         // Over when Home stands anew.
@@ -92,18 +116,14 @@ private fun OwnHome() {
         model?.state?.first { !it.loading }
     }) {
         // Under the big picture where there is one, at the top where there is none.
-        if (!art && phone?.app?.update != null) item("update") { UpdateCard(phone.app) }
-        items(parts, { it.id }) { part ->
+        if (phone?.app?.update != null) item("update") { UpdateCard(phone.app) }
+        // The big picture stands with the page's name when it leads, and where the profile put it else.
+        items(parts.filterNot { hero && it == HomePart.Hero }, { it.id }) { part ->
             when (part) {
-                HomePart.Hero -> Column {
-                    HeroPager(state.content.hero, height, trailers = true)
-                    phone?.let { UpdateCard(it.app, Modifier.padding(top = Theme.rows)) }
-                }
+                HomePart.Hero -> big()
                 HomePart.Again -> {
                     val title = tr("Continue Watching")
-                    Shelf(title, going, { it.source }, more = if (going.size > 3) ({ way.open(Page.Grid(ListPage.Home("continue-titles", title))) }) else null) { _, p ->
-                        ContinueCard(p, CardSize.continues(width), menu = { desk.menu(p) }) { desk.resume(p) }
-                    }
+                    ContinueLead(title, going, more = if (going.size > 1) ({ way.open(Page.Grid(ListPage.Home("continue-titles", title))) }) else null)
                 }
                 HomePart.Episodes -> {
                     val title = tr("New Episodes")
@@ -113,7 +133,12 @@ private fun OwnHome() {
                 }
                 is HomePart.Titles -> {
                     val r = part.row
-                    TitleShelf(r.id, r.title, r.items, note = r.addon, ranked = r.ranked, more = { way.open(allOf(r, desk.addons)) }, goesOn = { model?.more(r.id) })
+                    val all = { way.open(allOf(r, desk.addons)) }
+                    if (r.id == Because.KEY) BecauseShelf(r, all)
+                    else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        TitleShelf(r.id, r.title, r.items, note = r.addon, ranked = r.ranked, more = all, goesOn = { model?.more(r.id) })
+                        if (r.id == seeAll) SeeAllButton(r.title, go = all)
+                    }
                 }
                 HomePart.Series -> Sagas()
                 is HomePart.Folders -> Folders(part.row, look)
@@ -139,19 +164,84 @@ internal fun allOf(r: ShelfRow, addons: List<kotlinx.serialization.json.JsonObje
     return Page.Grid(ListPage.Catalogue(c.base, c.type, c.catalogId, c.name))
 }
 
+/** The first of what goes on large, the two after it side by side beneath. */
+@Composable
+internal fun ContinueLead(title: String, items: List<PlayShown>, more: (() -> Unit)?) {
+    val desk = LocalBrowseDesk.current
+    val split = ContinueSplit.of(items)
+    val width = LocalPageWidth.current - Theme.inset * 2
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ShelfHead(title, more = more)
+        Column(Modifier.padding(horizontal = Theme.inset), Arrangement.spacedBy(Theme.gap)) {
+            split.lead?.let { p -> key(p.source) { ContinueCard(p, width, ratio = 0.54f, menu = { desk.menu(p) }) { desk.resume(p) } } }
+            if (split.tiles.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(Theme.gap)) {
+                split.tiles.forEach { p -> key(p.source) { ContinueTile(p, Modifier.weight(1f)) } }
+                if (split.tiles.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContinueTile(item: PlayShown, modifier: Modifier) {
+    val desk = LocalBrowseDesk.current
+    val press = remember { MutableInteractionSource() }
+    Row(
+        modifier.sinks(press).semantics(mergeDescendants = true) { contentDescription = item.title.name; stateDescription = item.said }
+            .holdMenu(press, items = { desk.menu(item) }) { desk.resume(item) }.background(Theme.surface, Theme.cardShape).heightIn(min = 64.dp).padding(6.dp),
+        Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+    ) {
+        if (!bigText) Art(item.url ?: wideArt(item.title), 96.dp, Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)), or = item.or)
+        Column(Modifier.clearAndSetSemantics { }, Arrangement.spacedBy(2.dp)) {
+            Text(item.title.name, style = Type.footnote.bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Fit(item.line, Type.caption, color = Theme.inkMuted, least = 0.8f)
+        }
+    }
+}
+
+/** Home's row about what was watched last: its first title large, the rest as posters. */
+@Composable
+private fun BecauseShelf(r: ShelfRow, more: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ShelfHead(r.title, more = more)
+        r.items.firstOrNull()?.let { first -> key(first.id) { FeatureCard(first, r.id) } }
+        if (r.items.size > 1) TitleShelf("${r.id}-rest", r.title, r.items.drop(1), headless = true)
+    }
+}
+
 @Composable
 private fun Sagas() {
     val desk = LocalBrowseDesk.current
     val way = LocalWay.current
     val width = CardSize.wide(LocalPageWidth.current) * 0.82f
-    Shelf(tr("Collections"), remember { COLLECTIONS_CATALOG.take(30) }, { it.id }, more = { way.open(Page.Collections) }) { _, s ->
-        val from = "series|${s.id}"
-        // Asked for once the card is there to be seen; by its films where TMDB has no picture under this number.
-        val cards = LocalCardDesk.current
-        val saga = SagaRef(s.id, s.name).pictured()
-        val usual by produceState<String?>(null, desk, cards, s.id) { cards.seek(saga); if (cards.wide(saga) == null) value = desk.sagaPicture(s.id) }
-        val picture = cards.wide(saga) ?: usual
-        NameTile(s.name, picture, from, width = width) { way.open(Page.Saga(SagaRef(s.id, s.name, picture)), from) }
+    Shelf(tr("Collections"), remember { COLLECTIONS_CATALOG.take(30) }, { it.id }, more = { way.open(Page.Collections) }) { _, s -> SagaCover(s.id, s.name, width) }
+}
+
+/** A film series as a cover of up to three of its pictures. */
+@Composable
+private fun SagaCover(id: Long, name: String, width: Dp) {
+    val desk = LocalBrowseDesk.current
+    val way = LocalWay.current
+    val from = "series|$id"
+    val cards = LocalCardDesk.current
+    val saga = SagaRef(id, name).pictured()
+    // Asked for once the card is there to be seen; by its films where TMDB has no picture under this number.
+    val found by produceState(emptyList<String>(), desk, cards, id) { cards.seek(saga); value = desk.sagaPictures(id) }
+    val pictures = (listOfNotNull(cards.wide(saga)) + found).distinct().take(3)
+    val height = width * 0.62f
+    val side = width * 0.34f
+    val press = remember { MutableInteractionSource() }
+    Column(
+        Modifier.width(width).sinks(press).semantics(mergeDescendants = true) { contentDescription = name }.holdMenu(press, items = { emptyList() }) { way.open(Page.Saga(SagaRef(id, name, pictures.firstOrNull())), from) },
+        Arrangement.spacedBy(6.dp),
+    ) {
+        Row(Modifier.size(width, height).growsPage(from, Theme.card).clip(Theme.cardShape).background(Theme.surface), Arrangement.spacedBy(2.dp)) {
+            Art(pictures.firstOrNull(), width, Modifier.size(if (pictures.size > 1) width - side - 2.dp else width, height))
+            if (pictures.size > 1) Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                pictures.drop(1).forEach { Art(it, side, Modifier.size(side, if (pictures.size == 2) height else (height - 2.dp) / 2)) }
+            }
+        }
+        Text(name, Modifier.clearAndSetSemantics { }, style = Type.footnote.bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

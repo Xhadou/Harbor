@@ -172,14 +172,14 @@ data class PlayShown(
  * one line of words, and at the line's end what else can be done. Set very large, the line stands under the picture.
  */
 @Composable
-fun ContinueCard(item: PlayShown, width: Dp, modifier: Modifier = Modifier, menu: () -> List<MenuItem>, go: () -> Unit) {
+fun ContinueCard(item: PlayShown, width: Dp, modifier: Modifier = Modifier, ratio: Float = CardSize.CONTINUES_HEIGHT, menu: () -> List<MenuItem>, go: () -> Unit) {
     val big = bigText
     val press = remember { MutableInteractionSource() }
     val shape = Theme.posterShape
     Column(modifier.width(width).sinks(press), Arrangement.spacedBy(4.dp)) {
         Box {
             Box(
-                Modifier.size(width, (width.value * CardSize.CONTINUES_HEIGHT).roundToInt().dp).semantics(mergeDescendants = true) { contentDescription = item.title.name; stateDescription = item.said }
+                Modifier.size(width, (width.value * ratio).roundToInt().dp).semantics(mergeDescendants = true) { contentDescription = item.title.name; stateDescription = item.said }
                     .holdMenu(press, items = menu, go = go).growsPage(item.source).clip(shape).border(0.5.dp, Color.White.copy(alpha = 0.15f), shape),
             ) {
                 Art(item.url ?: wideArt(item.title), width, Modifier.fillMaxSize(), or = item.or, melts = true)

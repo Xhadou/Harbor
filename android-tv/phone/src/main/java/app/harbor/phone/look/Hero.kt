@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
@@ -38,7 +39,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -112,9 +115,11 @@ fun bannerFile(url: String?, tall: Boolean, sidePx: Float): String? {
 @Composable
 fun Banner(
     url: String?, height: Dp, modifier: Modifier = Modifier, or: String? = null, before: String? = null, tall: Boolean = false, trailer: TrailerSpot? = null,
-    beside: Boolean = false, aside: (() -> Float)? = null, words: @Composable BoxScope.() -> Unit,
+    beside: Boolean = false, aside: (() -> Float)? = null, card: Boolean = false, words: @Composable BoxScope.() -> Unit,
 ) {
-    val moves = LocalPageMoves.current
+    val page = LocalPageMoves.current
+    // A card set in from the page goes with it: no reaching up with a pull, and no lying further back.
+    val moves = remember(page, card) { if (card) PageMoves() else page }
     val side = bannerSide(tall, height, LocalPageWidth.current)
     val px = with(LocalDensity.current) { side.toPx() }
     Behind(modifier.fillMaxWidth().height(height), {
@@ -138,8 +143,12 @@ fun Banner(
     }) { Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), Alignment.BottomCenter, content = words) }
 }
 
-/** About two thirds of the page: what comes after it is seen to be there. */
-fun heroHeight(page: Dp): Dp = maxOf(480.dp, (page.value * 0.68f).roundToInt().dp)
+/** Most of the page: what comes after it is seen to be there. */
+fun heroHeight(page: Dp): Dp = maxOf(500.dp, (page.value * 0.72f).roundToInt().dp)
+
+/** An inset big picture: how far it is set in from the page's edges, and how round it is. */
+private val heroEdge = 12.dp
+private val heroCorner = 26.dp
 
 /** Whether the big picture goes on by itself: only while it is seen, left alone, and nobody asked for less. */
 data class HeroTurning(
@@ -160,15 +169,18 @@ fun spoken(): Boolean = LocalContext.current.getSystemService(AccessibilityManag
 
 /** The big picture of a page: a few titles, turned by hand and without an end, and by itself once it was left alone. */
 @Composable
-fun HeroPager(titles: List<Meta>, height: Dp, modifier: Modifier = Modifier, trailers: Boolean = false) {
+fun HeroPager(titles: List<Meta>, height: Dp, modifier: Modifier = Modifier, trailers: Boolean = false, inset: Boolean = false) {
     if (titles.isEmpty()) return
     var front by rememberSaveable { mutableStateOf<String?>(null) }
     // Other titles are another picture, which begins where this one was, if that is still among them.
-    key(titles.map { it.id }) { HeroSlides(titles, height, modifier, trailers, front) { front = it } }
+    val page = LocalPageWidth.current
+    key(titles.map { it.id }) {
+        CompositionLocalProvider(LocalPageWidth provides if (inset) page - heroEdge * 2 else page) { HeroSlides(titles, height, modifier, trailers, inset, front) { front = it } }
+    }
 }
 
 @Composable
-private fun HeroSlides(titles: List<Meta>, height: Dp, modifier: Modifier, trailers: Boolean, front: String?, onFront: (String) -> Unit) {
+private fun HeroSlides(titles: List<Meta>, height: Dp, modifier: Modifier, trailers: Boolean, inset: Boolean, front: String?, onFront: (String) -> Unit) {
     val desk = LocalCardDesk.current
     val moves = LocalPageMoves.current
     val spoken = spoken()
@@ -220,21 +232,21 @@ private fun HeroSlides(titles: List<Meta>, height: Dp, modifier: Modifier, trail
     }
     PlaysTrailer(titles[at], now, 1_500, here && seen && !dragged && !pulled, titles[(at + 1) % count].takeIf { count > 1 })
 
-    Box(modifier.fillMaxWidth().height(height)) {
+    Box(modifier.fillMaxWidth().then(if (inset) Modifier.padding(horizontal = heroEdge).height(height).clip(RoundedCornerShape(heroCorner)) else Modifier.height(height))) {
         HorizontalPager(state, Modifier.fillMaxSize(), beyondViewportPageCount = 1, key = { it }) { slide ->
-            HeroSlide(titles[slide % count], height, slide, spot(slide), beside = slide != state.currentPage) { state.getOffsetDistanceInPages(slide) }
+            HeroSlide(titles[slide % count], height, slide, spot(slide), inset, beside = slide != state.currentPage) { state.getOffsetDistanceInPages(slide) }
         }
-        if (count > 1) HeroDots(count, at, { if (TrailerStage.shows(now)) TrailerStage.done else if (now != null && now.title in TrailerStage.ended || reduced || spoken) 1f else gone.value }, Modifier.align(Alignment.BottomCenter).offset(y = 16.dp)) { i ->
+        if (count > 1) HeroDots(count, at, { if (TrailerStage.shows(now)) TrailerStage.done else if (now != null && now.title in TrailerStage.ended || reduced || spoken) 1f else gone.value }, Modifier.align(Alignment.BottomCenter).offset(y = if (inset) 0.dp else 16.dp)) { i ->
             // The shorter way round.
             val ahead = (i - at + count) % count
             scope.launch { step(if (rounds == 1) i - at else if (ahead * 2 > count) ahead - count else ahead) }
         }
-        TrailerSign(now, Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 25.dp))
+        TrailerSign(now, Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = if (inset) 44.dp else 25.dp))
     }
 }
 
 @Composable
-private fun HeroSlide(title: Meta, height: Dp, slide: Int, spot: TrailerSpot?, beside: Boolean, distance: () -> Float) {
+private fun HeroSlide(title: Meta, height: Dp, slide: Int, spot: TrailerSpot?, card: Boolean, beside: Boolean, distance: () -> Float) {
     val desk = LocalCardDesk.current
     val way = LocalWay.current
     val feel = LocalHapticFeedback.current
@@ -244,7 +256,7 @@ private fun HeroSlide(title: Meta, height: Dp, slide: Int, spot: TrailerSpot?, b
     Banner(
         picture?.url, height,
         Modifier.growsPage(source, 0.dp).clickable(remember { MutableInteractionSource() }, null, onClickLabel = tr("View details")) { way.open(title, source) },
-        or = title.backdrop.takeIf { picture != null }, tall = picture?.tall == true, trailer = spot, beside = beside, aside = { distance() * width },
+        or = title.backdrop.takeIf { picture != null }, tall = picture?.tall == true, trailer = spot, beside = beside, aside = { distance() * width }, card = card,
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = 24.dp).graphicsLayer { alpha = (1 - abs(distance()) * 1.6f).coerceIn(0f, 1f) }, Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
             TitleMark(title, width = 270.dp, height = 100.dp)

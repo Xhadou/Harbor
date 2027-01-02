@@ -56,14 +56,14 @@ private fun Modifier.taller(by: Dp): Modifier = layout { m, c ->
 @Composable
 fun <T> Shelf(
     title: String, items: List<T>, key: (T) -> Any, modifier: Modifier = Modifier, note: String? = null, gap: Dp = Theme.gap, state: LazyListState = rememberLazyListState(),
-    more: (() -> Unit)? = null, goesOn: (() -> Unit)? = null, card: @Composable (Int, T) -> Unit,
+    more: (() -> Unit)? = null, goesOn: (() -> Unit)? = null, headless: Boolean = false, card: @Composable (Int, T) -> Unit,
 ) {
     val each = items.distinctBy(key)
     // Asks for what comes after, as the row's end comes near; also where that card is on screen already.
     val last = if (each.size > 5) each.size - 6 else each.lastIndex
     val soft = softMoves()
     Column(modifier, Arrangement.spacedBy(12.dp)) {
-        ShelfHead(title, note = note, more = more)
+        if (!headless) ShelfHead(title, note = note, more = more)
         LazyRow(
             state = state, contentPadding = PaddingValues(horizontal = Theme.inset), horizontalArrangement = Arrangement.spacedBy(gap),
             flingBehavior = rememberSnapFlingBehavior(state, SnapPosition.Start),
@@ -80,11 +80,11 @@ fun <T> Shelf(
 
 /** A row of titles as every page has it: posters, or the ten most watched with their numbers. */
 @Composable
-fun TitleShelf(id: String, title: String, items: List<Meta>, modifier: Modifier = Modifier, note: String? = null, ranked: Boolean = false, more: (() -> Unit)? = null, goesOn: (() -> Unit)? = null) {
+fun TitleShelf(id: String, title: String, items: List<Meta>, modifier: Modifier = Modifier, note: String? = null, ranked: Boolean = false, more: (() -> Unit)? = null, goesOn: (() -> Unit)? = null, headless: Boolean = false) {
     val desk = LocalCardDesk.current
     val width = CardSize.poster(LocalPageWidth.current)
     val lined = !ranked && desk.tellsWatched && items.any(desk::isWatched)
-    Shelf(title, items, { it.id }, modifier, note, if (ranked) 4.dp else Theme.gap, more = more, goesOn = goesOn) { i, t ->
+    Shelf(title, items, { it.id }, modifier, note, if (ranked) 4.dp else Theme.gap, more = more, goesOn = goesOn, headless = headless) { i, t ->
         if (ranked) RankedCard(t, i + 1, id, width) else PosterCard(t, id, width = width, lined = lined)
     }
 }

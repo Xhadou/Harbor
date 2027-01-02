@@ -113,6 +113,8 @@ fun topRoom(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPaddin
 fun PageFrame(
     title: String, modifier: Modifier = Modifier, state: LazyListState = rememberLazyListState(), art: Boolean = false, until: Dp = 0.dp,
     spacing: Dp = Theme.rows, again: (suspend () -> Unit)? = null, note: String? = null, end: @Composable RowScope.() -> Unit = {}, bare: Boolean = false, glow: Color? = null,
+    /** What stands with the large name, in one piece of the list: a big picture measured from the top. */
+    head: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val way = LocalWay.current
@@ -167,9 +169,12 @@ fun PageFrame(
             ) {
                 softly(soft, spacing) {
                     if (!art && !bare) item("name") {
-                        Column(Modifier.fillMaxWidth().padding(start = Theme.inset, end = Theme.inset, bottom = if (spacing < 12.dp) 12.dp - spacing else 0.dp), Arrangement.spacedBy(2.dp)) {
-                            Text(title, Modifier.semantics { heading() }, style = Type.largeTitle, maxLines = if (bigText) 4 else 2, overflow = TextOverflow.Ellipsis)
-                            if (note != null) Text(note, color = Theme.inkMuted, style = Type.subheadline)
+                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(start = Theme.inset, end = Theme.inset, bottom = if (spacing < 12.dp) 12.dp - spacing else 0.dp), Arrangement.spacedBy(2.dp)) {
+                                Text(title, Modifier.semantics { heading() }, style = Type.largeTitle, maxLines = if (bigText) 4 else 2, overflow = TextOverflow.Ellipsis)
+                                if (note != null) Text(note, color = Theme.inkMuted, style = Type.subheadline)
+                            }
+                            head?.invoke()
                         }
                     }
                     content()

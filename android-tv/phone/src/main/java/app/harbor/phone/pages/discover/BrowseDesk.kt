@@ -44,6 +44,8 @@ open class BrowseDesk {
     open fun menu(item: PlayShown): List<MenuItem> = emptyList()
     /** A lying picture of a film series, for its tile on Home. */
     open suspend fun sagaPicture(id: Long, name: String? = null): String? = null
+    /** Up to three pictures of a film series: its own, then its films'. */
+    open suspend fun sagaPictures(id: Long): List<String> = emptyList()
     open fun newEpisodes(): List<PlayShown> = emptyList()
     /** Discover's own rows of the day; null until a profile is in. */
     open fun discover(): FeedModel? = null
