@@ -4,5 +4,5 @@ package app.harbor.core.home
  * HomeRows.kt; these are the rules for where they stand. */
 
 object LaterHome {
-    fun isLater(id: String): Boolean = id == MyList.ROW || listOf("arabic-", "russian-", "anime-").any { id.startsWith(it) }
+    fun isLater(id: String): Boolean = id == MyList.ROW || listOf("arabic-", "russian-", "anime-", "because-").any { id.startsWith(it) }
 }

@@ -68,7 +68,8 @@ data class HomeContent(
         mapOf(
             "hero" to JsonArray(hero.map(::json)),
             "rows" to JsonArray(
-                rows.filter { !it.isFolders }.map { r ->
+                // What was watched last is another by the next launch.
+                rows.filter { !it.isFolders && it.id != Because.KEY }.map { r ->
                     JsonObject(
                         listOfNotNull(
                             "id" to JsonPrimitive(r.id), "title" to JsonPrimitive(r.title), r.addon?.let { "addon" to JsonPrimitive(it) },
@@ -148,6 +149,8 @@ class HomeModel(
     private val trackerRows: suspend () -> List<ShelfRow> = { emptyList() },
     /** The collections the profile put on Home, `collection-<id>` each. */
     private val collections: () -> List<ShelfRow> = { emptyList() },
+    /** The row about what was watched last, as last read. */
+    private val because: () -> ShelfRow? = { null },
 ) {
     data class State(
         val content: HomeContent = HomeContent(),
@@ -281,7 +284,7 @@ class HomeModel(
         val tracked = quietly { trackerRows() }.orEmpty()
         val list = MyList(store.string(MyList.key(profile))).titles
         val watchlist = if (list.isEmpty()) emptyList() else listOf(ShelfRow(MyList.ROW, tr("My Watchlist"), items = list, whole = true))
-        return collections() + watchlist + tracked
+        return collections() + watchlist + tracked + listOfNotNull(because())
     }
 
     private fun folders(look: HomeArrangement) = look.sources.map { ShelfRow(it.key, it.title, type = ShelfRow.FOLDERS, folders = it.folders) }
@@ -367,7 +370,7 @@ class HomeModel(
             val items = row.items.filter(fits).distinctBy { it.id }
             if (items.isEmpty()) null else row.copy(items = items, ranked = (key in look.numerals || row.ranked && key.startsWith("collection-")) && items.size >= 10)
         }
-        return finished(i, rows, look).map { r ->
+        return Because.place(finished(i, rows, look), look).map { r ->
             val after = grown[r.id].takeUnless { r.ranked } ?: return@map r
             r.copy(items = (r.items + after.filter(fits)).distinctBy { it.id }.take(MOST_TITLES))
         }

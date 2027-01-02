@@ -1,5 +1,11 @@
 package app.harbor.phone.pages.home
 
+import app.harbor.core.home.ShelfRow
+import app.harbor.core.home.Because
+import app.harbor.core.browse.heldBy
+import app.harbor.core.browse.cards
+import app.harbor.core.browse.byImdb
+import app.harbor.core.base.tr
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,6 +94,8 @@ interface BrowseHost {
     fun going(feed: Feed?): List<PlayShown> = emptyList()
     /** What was seen to its end, the newest first, with its name. */
     fun finished(): List<Meta> = emptyList()
+    /** What was watched or begun, the newest first. */
+    fun history(): List<Meta> = emptyList()
     fun newEpisodes(): List<PlayShown> = emptyList()
     fun resume(item: PlayShown) {}
     fun menu(item: PlayShown): List<MenuItem> = emptyList()
@@ -118,7 +126,7 @@ class BrowseSession(
     private val sagas = Sagas(browsing.tmdb, browsing.isKid, gate::allowed)
 
     override val home = HomeModel(
-        scope, store, catalogs, client, { heroLists(it, host.access, fetch) }, trackerRows = { rows.shelves(inputs.settings) + films.map { ShelfRow(it.id, it.name, "Letterboxd", items = it.items, whole = true) } }, collections = ::shelves,
+        scope, store, catalogs, client, { heroLists(it, host.access, fetch) }, trackerRows = { rows.shelves(inputs.settings) + films.map { ShelfRow(it.id, it.name, "Letterboxd", items = it.items, whole = true) } }, collections = ::shelves, because = { because },
     )
 
     /** Goes up with a change to what is kept on this phone, so that a page showing it is drawn anew. */
@@ -149,6 +157,7 @@ class BrowseSession(
                 tracking = scope.launch { if (next.films != was.films) delay(700); trackers() }
             }
         }
+        if (next.look != was.look) readBecause()
         if (next.anime != was.anime) feeds[Feed.Anime]?.let(::leadAnime)
         if (AnimeTuning.from(next.settings) != AnimeTuning.from(was.settings)) opened?.let { (visit, hero) -> loadPicks(visit, hero) }
         if (was.addons != null && next.addons != was.addons) feeds[Feed.Anime]?.let { f -> f.follow(loader(Feed.Anime)) }
@@ -159,6 +168,63 @@ class BrowseSession(
         inputs = next
         next.addons?.let { known = it }
         load()
+        becauseFor = null
+        readBecause()
+    }
+
+    // ------------------------------------------------------------ what was watched last
+
+    private var because: ShelfRow? = null
+    private var becauseAbout: Meta? = null
+    /** What the row was read for; anything of it changing, it is read again. */
+    private var becauseFor: List<Any>? = null
+    private var reasoning: Job? = null
+
+    /** What is like the title watched last, by TMDB. Without a key, for a child or on the classic Home there is none. */
+    fun readBecause() {
+        if (kid || !browsing.tmdb.hasKey || !home.curates) return
+        val held = host.held
+        val seeds = Because.seeds(host.history()) { it.heldBy(held) }
+        // What a PIN holds leaves at once, not when the next answer is in.
+        because?.let { row ->
+            val items = row.items.filterNot { it.heldBy(held) }
+            val next = row.copy(items = items).takeUnless { items.isEmpty() || becauseAbout?.heldBy(held) == true }
+            if (next != row) { because = next; home.ownChanged() }
+        }
+        val asked = listOf(seeds.map { it.id }, held)
+        if (asked == becauseFor) return
+        becauseFor = asked
+        reasoning?.cancel()
+        reasoning = scope.launch {
+            var answered = seeds.isEmpty()
+            var row: ShelfRow? = null
+            var about: Meta? = null
+            for (seed in seeds) {
+                val liked = quietly { likeThis(seed) } ?: continue
+                answered = true
+                val picks = Because.picks(liked, seed.id, { inputs.seen.has(it) }) { it.heldBy(held) }
+                if (picks.isEmpty()) continue
+                row = ShelfRow(Because.KEY, tr("Because you watched {title}", "title" to seed.name), type = picks.first().type, items = picks, whole = true)
+                about = seed
+                break
+            }
+            // Nobody could be asked: what stands is left, and it is asked for again at the next change.
+            if (!answered) { becauseFor = null; return@launch }
+            because = row
+            becauseAbout = about
+            home.ownChanged()
+        }
+    }
+
+    /** TMDB's recommendations for a title; none for one it has no number for (an anime list's own). */
+    private suspend fun likeThis(seed: Meta): List<Meta>? {
+        val kind = if (seed.type == "movie") "movie" else "tv"
+        val number = when {
+            seed.id.startsWith("tmdb:") -> seed.id.substringAfterLast(':').toIntOrNull()
+            seed.id.startsWith("tt") -> browsing.tmdb.byImdb(seed.id, seed.type)?.number
+            else -> null
+        } ?: return null
+        return browsing.allowed(browsing.shown(browsing.tmdb.titles("$kind/$number/recommendations", kind).cards()))
     }
 
     private var following: Job? = null
@@ -172,6 +238,7 @@ class BrowseSession(
         if (following != null) return
         following = scope.launch {
             home.state.first { it.settled }
+            readBecause()
             launch { trackers() }
             launch { warm() }
             if (options.homeLanguages.isNotEmpty() && browsing.tmdb.hasKey) launch { learnLanguages() }
@@ -276,6 +343,7 @@ class BrowseSession(
     fun ownChanged() {
         turn++
         if (kid) return
+        readBecause()
         home.ownChanged()
         // Made anew when it is next gone to: a row that was taken off isn't in it then.
         feeds.keys.removeAll { it != Feed.Kids }

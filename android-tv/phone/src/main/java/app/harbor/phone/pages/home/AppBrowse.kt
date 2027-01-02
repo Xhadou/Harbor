@@ -108,12 +108,16 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         val kept = app.vault.privatePlaces(profile) + app.accountHistory
         val places = kept + app.continueWatching
         finished = finishedOf(kept, app::watchedPoint)
+        watchedLast = historyOf(places)
         val all = marks.movies + marks.episodes.map { it.substringBefore('|') } + places.map { it._id }
         return SeenTitles(all + ids.others(all), places.map { it.name }.filterTo(HashSet()) { it.isNotBlank() })
     }
 
     @Volatile private var finished = emptyList<Meta>()
     override fun finished(): List<Meta> = if (here) finished else emptyList()
+
+    @Volatile private var watchedLast = emptyList<Meta>()
+    override fun history(): List<Meta> = if (here) watchedLast else emptyList()
 
     /** The model opens the profile's marks to answer: once for all films asked about together. What it said holds until something changes. */
     private inner class Films {
@@ -291,11 +295,15 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
             snapshotFlow { listOf(app.continueWatching, app.saved, marked, app.accountHistory) }.collectLatest {
                 delay(300)
                 seen = withContext(Dispatchers.Default) { whatWasSeen() }
+                // A title watched again changes what came last, though not what was seen.
+                keeper.session?.readBecause()
             }
         }
         mine.scope.launch {
             snapshotFlow { app.continueWatching to gate() }.collectLatest { (all, gate) -> forChild = if (gate == null) emptySet() else gate.allowedItems(all).mapTo(HashSet()) { it._id } }
         }
+        // A lock put on or lifted changes what the row may be about.
+        mine.scope.launch { snapshotFlow { held }.drop(1).collect { keeper.session?.readBecause() } }
         // The page comes first.
         mine.scope.launch { snapshotFlow { app.continueWatching }.collectLatest { delay(500); episodes = app.episodeNames(it) } }
         // The network is back: only what couldn't be had is asked for again.
@@ -314,3 +322,8 @@ internal fun finishedOf(places: List<LibItem>, point: (String) -> Double?): List
         val s = i.state ?: return@filter false
         s.flaggedWatched > 0 || s.timesWatched > 0 || s.duration > 0 && s.timeOffset.toDouble() / s.duration >= (point(i._id) ?: 0.9)
     }.sortedByDescending { it.state?.lastWatched?.ifBlank { null } ?: it._mtime }.map { Meta(id = it._id, type = it.type, name = it.name) }
+
+/** What was watched or begun, the newest first. */
+internal fun historyOf(places: List<LibItem>): List<Meta> =
+    places.filter { i -> i.state?.let { it.timeOffset > 0 || it.flaggedWatched > 0 || it.timesWatched > 0 || !it.lastWatched.isNullOrBlank() } == true }
+        .sortedByDescending { it.state?.lastWatched?.ifBlank { null } ?: it._mtime }.distinctBy { it._id }.map { Meta(id = it._id, type = it.type, name = it.name) }
