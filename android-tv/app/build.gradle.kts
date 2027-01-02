@@ -13,8 +13,8 @@ android {
         minSdk = 28
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 38
-        versionName = "0.16.0"
+        versionCode = 39
+        versionName = "0.16.1"
     }
 
     // In-app updates only install over an APK signed with the same key, so every
