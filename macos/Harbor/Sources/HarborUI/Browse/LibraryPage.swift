@@ -97,7 +97,7 @@ struct LibraryPage: View {
                         let sizes = CardSizes(width: viewport.width, windowWidth: windowWidth)
                         let _ = (shape.columns = byEpisode ? sizes.wideColumns : sizes.columns)
                         if hasBanner {
-                            HeroView(model: model, items: banner, height: Self.bannerHeight(viewport.height), nav: nav).id("banner")
+                            HeroView(model: model, items: banner, height: Self.bannerHeight(viewport.height), nav: nav, sinks: true).id("banner")
                                 .padding(.bottom, -28)
                                 .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : -24)))
                         }

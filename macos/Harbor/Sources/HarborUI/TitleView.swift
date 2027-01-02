@@ -198,26 +198,36 @@ struct TitleView: View {
     private func hero(_ proxy: ScrollViewProxy) -> some View {
         let height = max(CGFloat(600).fitted, viewport.height * 0.78).rounded()
         let t = title.ref
+        // The picture runs on behind the story and what follows, which stay where they were.
+        let drop = heroDrop(height), tall = height + drop
         return ZStack(alignment: .bottomLeading) {
             ZStack {
-                // A wash of the poster's colours until the picture is there, and no longer: so large a blur is dear.
-                if !painted {
-                    RemoteImage(t.poster, width: 200, height: 300)
-                        .frame(minWidth: 0, maxWidth: .infinity).frame(height: height)
-                        .blur(radius: 48).opacity(0.6).clipped()
+                ZStack {
+                    // A wash of the poster's colours until the picture is there, and no longer: so large a blur is dear.
+                    if !painted {
+                        RemoteImage(t.poster, width: 200, height: 300)
+                            .frame(minWidth: 0, maxWidth: .infinity).frame(height: tall)
+                            .blur(radius: 48).opacity(0.6).clipped()
+                    }
+                    RemoteImage(heroArt(seasonArt ?? pictures.now ?? t.backdrop, full: model.flag("heroFullQuality")), width: Self.backdropWidth, height: tall) { Task { try? await Task.sleep(for: .milliseconds(400)); painted = true } }
+                        .frame(minWidth: 0, maxWidth: .infinity).frame(height: tall).clipped()
+                        .id(seasonArt ?? pictures.now ?? "").transition(.opacity)
+                        .task(id: active && !trailer.showing && !reduceMotion && seasonArt == nil ? pictures.all : []) { if active, !trailer.showing, !reduceMotion, seasonArt == nil { await pictures.turn() } }
+                    BackdropReel(trailer: trailer).frame(height: tall)
                 }
-                RemoteImage(heroArt(seasonArt ?? pictures.now ?? t.backdrop, full: model.flag("heroFullQuality")), width: Self.backdropWidth, height: height) { Task { try? await Task.sleep(for: .milliseconds(400)); painted = true } }
-                    .frame(minWidth: 0, maxWidth: .infinity).frame(height: height).clipped()
-                    .id(seasonArt ?? pictures.now ?? "").transition(.opacity)
-                    .task(id: active && !trailer.showing && !reduceMotion && seasonArt == nil ? pictures.all : []) { if active, !trailer.showing, !reduceMotion, seasonArt == nil { await pictures.turn() } }
-                BackdropReel(trailer: trailer).frame(height: height)
-                HeroShade()
+                .heldBack(still: reduceMotion)
+                HeroShade(curve: HeroShade.long)
+                // Here, so that it goes as far down as the picture does.
+                HeroSideShade()
             }
-            .frame(height: height)
+            .frame(height: tall)
             .clipped()
+            // A hairline of artwork shows along the bottom edge otherwise; cover it.
+            .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1) }
             .underSidebar()
-            LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)],
-                           startPoint: .leading, endPoint: .trailing)
+            .allowsHitTesting(false)
+            .padding(.bottom, -drop)
+            Color.clear.contentShape(Rectangle())
                 .modifier(FilmMenu(model: model, session: title.ref.isMovie ? session : nil, title: t))
                 .underSidebar()
             VStack(alignment: .leading, spacing: 0) {
@@ -247,8 +257,6 @@ struct TitleView: View {
             .padding(.bottom, CGFloat(56).fitted)
         }
         .frame(height: height)
-        // A hairline of artwork shows along the bottom edge otherwise; cover it.
-        .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1).allowsHitTesting(false) }
         .overlay(alignment: .bottomTrailing) {
             TrailerSoundButton(model: model, trailer: trailer, title: t, place: .title).padding(.trailing, Theme.pageInset).padding(.bottom, 56)
         }

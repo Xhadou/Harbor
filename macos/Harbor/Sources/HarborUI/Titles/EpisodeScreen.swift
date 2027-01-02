@@ -6,6 +6,7 @@ struct EpisodeScreen: View {
     let model: AppModel
     let session: BrowseSession
     let active: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var it: EpisodeModel
     @State private var nav = CardNav()
     @State private var viewport: CGSize = .zero
@@ -107,15 +108,21 @@ struct EpisodeScreen: View {
 
     private var hero: some View {
         let height = max(CGFloat(560).fitted, viewport.height * 0.78).rounded(), v = it.ref.video
+        let drop = heroDrop(height), tall = height + drop
         return ZStack(alignment: .bottomLeading) {
-            RemoteImage(it.art, width: TitleView.backdropWidth, height: height)
-                .frame(minWidth: 0, maxWidth: .infinity).frame(height: height)
+            RemoteImage(it.art, width: TitleView.backdropWidth, height: tall)
+                .frame(minWidth: 0, maxWidth: .infinity).frame(height: tall)
                 .hidden(veiled, radius: 26).clipped()
+                .heldBack(still: reduceMotion)
                 .overlay {
-                    HeroShade()
+                    HeroShade(curve: HeroShade.long)
+                    HeroSideShade()
                 }
+                .clipped()
+                .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1) }
                 .underSidebar()
-            LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.85), location: 0), .init(color: Theme.canvas.opacity(0.35), location: 0.5), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing).underSidebar()
+                .allowsHitTesting(false)
+                .padding(.bottom, -drop)
             VStack(alignment: .leading, spacing: 0) {
                 Text(it.ref.title.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.inkMuted).lineLimit(1).padding(.bottom, 10)
                 Text(it.name).font(.system(size: CGFloat(52).fitted, weight: .bold)).foregroundStyle(Theme.ink).lineLimit(3).minimumScaleFactor(0.7).frame(maxWidth: 860, alignment: .leading)
@@ -146,7 +153,6 @@ struct EpisodeScreen: View {
             .padding(.horizontal, Theme.pageInset).padding(.bottom, CGFloat(40).fitted)
         }
         .frame(height: height)
-        .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1).allowsHitTesting(false) }
         .id("top")
     }
 

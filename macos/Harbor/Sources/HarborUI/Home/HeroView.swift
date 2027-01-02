@@ -17,7 +17,7 @@ struct HeroView: View {
     var sinks = false
 
     /// How far below its own room the picture goes.
-    private var drop: CGFloat { sinks ? (height * 0.3).rounded() : 0 }
+    private var drop: CGFloat { sinks ? heroDrop(height) : 0 }
     private var tall: CGFloat { height + drop }
 
     /// One on show beside the current one: how many places to its right, or left.
@@ -236,8 +236,6 @@ private struct HeroSlide: View, @MainActor Equatable {
     static func == (a: Self, b: Self) -> Bool { a.title == b.title && a.height == b.height && a.drop == b.drop && a.trailer === b.trailer && a.home == b.home && a.opens == b.opens }
 
     var body: some View {
-        // How much of the page's scrolling the picture holds back.
-        let lag = reduceMotion ? 0 : 0.4
         ZStack(alignment: .bottomLeading) {
             ZStack {
                 ZStack {
@@ -251,15 +249,14 @@ private struct HeroSlide: View, @MainActor Equatable {
                     .frame(height: height)
                     if let trailer { BackdropReel(trailer: trailer).frame(height: height) }
                 }
-                .visualEffect { picture, place in picture.offset(y: max(0, -place.frame(in: .scrollView(axis: .vertical)).minY) * lag) }
+                .heldBack(still: reduceMotion)
                 HeroShade(curve: drop > 0 ? HeroShade.long : HeroShade.short, strength: look.heroShadow)
             }
             .frame(height: height)
             .clipped()
             .underSidebar()
             .allowsHitTesting(false)
-            LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.72), location: 0), .init(color: Theme.canvas.opacity(0.3), location: 0.36), .init(color: .clear, location: 0.64)],
-                           startPoint: .leading, endPoint: .trailing)
+            HeroSideShade()
                 .opacity(look.heroShadow)
                 .underSidebar()
                 .allowsHitTesting(false)

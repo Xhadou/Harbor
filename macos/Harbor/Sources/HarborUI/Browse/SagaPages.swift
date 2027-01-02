@@ -255,18 +255,23 @@ struct ArtHead<Actions: View>: View {
     var text: String?
     @ViewBuilder let actions: () -> Actions
     @Environment(\.windowWidth) private var windowWidth
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var noLogo = false
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             ZStack {
-                RemoteImage(art, width: 1280, height: 480).frame(minWidth: 0, maxWidth: .infinity).frame(height: 460).scaleEffect(soft ? 1.25 : 1).blur(radius: soft ? 60 : 0).clipped()
-                HeroShade()
+                RemoteImage(art, width: 1280, height: 600).frame(minWidth: 0, maxWidth: .infinity).frame(height: 460 + heroDrop(460)).scaleEffect(soft ? 1.25 : 1).blur(radius: soft ? 60 : 0).clipped()
+                    .heldBack(still: reduceMotion)
+                HeroShade(curve: HeroShade.long)
+                LinearGradient(colors: [Theme.canvas.opacity(0.75), .clear], startPoint: .leading, endPoint: .trailing)
             }
-            .frame(height: 460)
+            .frame(height: 460 + heroDrop(460))
             .clipped()
+            .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1) }
             .underSidebar()
-            LinearGradient(colors: [Theme.canvas.opacity(0.75), .clear], startPoint: .leading, endPoint: .trailing).underSidebar()
+            .allowsHitTesting(false)
+            .padding(.bottom, -heroDrop(460))
             HStack(alignment: .bottom, spacing: 28) {
             if let poster, windowWidth >= 860 {
                 RemoteImage(poster, width: 160, height: 240).frame(width: 160, height: 240).clipShape(.rect(cornerRadius: Theme.cardRadius)).shadow(color: .black.opacity(0.5), radius: 24, y: 14)
@@ -286,6 +291,5 @@ struct ArtHead<Actions: View>: View {
             .padding(.bottom, 32)
         }
         .frame(height: 460)
-        .overlay(alignment: .bottom) { Theme.canvas.frame(height: 3).offset(y: 1).allowsHitTesting(false) }
     }
 }

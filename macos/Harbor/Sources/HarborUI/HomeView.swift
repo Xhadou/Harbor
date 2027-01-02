@@ -181,6 +181,25 @@ struct HeroShade: View {
     }
 }
 
+/// A big picture shaded on the side its words are on.
+struct HeroSideShade: View {
+    var body: some View {
+        LinearGradient(stops: [.init(color: Theme.canvas.opacity(0.72), location: 0), .init(color: Theme.canvas.opacity(0.3), location: 0.36), .init(color: .clear, location: 0.64)],
+                       startPoint: .leading, endPoint: .trailing)
+    }
+}
+
+/// How far below its own room a big picture goes, behind what follows it.
+func heroDrop(_ height: CGFloat) -> CGFloat { (height * 0.3).rounded() }
+
+extension View {
+    /// Goes up more slowly than the page it is on.
+    func heldBack(still: Bool) -> some View {
+        let lag = still ? 0 : 0.4
+        return visualEffect { picture, place in picture.offset(y: max(0, -place.frame(in: .scrollView(axis: .vertical)).minY) * lag) }
+    }
+}
+
 /// A button on artwork that the arrow keys reach like a card.
 struct ArtAction: View {
     let id: CardID
