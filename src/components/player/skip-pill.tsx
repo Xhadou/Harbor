@@ -370,8 +370,8 @@ function UpNextCard({
             className="absolute inset-x-0 bottom-0 z-30 h-[3.5px] overflow-hidden bg-white/20"
           >
             <div
-              className="h-full rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.95)] transition-[width] duration-150 ease-linear"
-              style={{ width: `${progress * 100}%` }}
+              className="h-full rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.95)] origin-left transition-transform duration-200 ease-linear motion-reduce:transition-none"
+              style={{ transform: `scaleX(${progress})` }}
             />
           </div>
         )}

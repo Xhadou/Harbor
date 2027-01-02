@@ -1,4 +1,12 @@
-import { ChevronDown, Loader2, X } from "lucide-react";
+import {
+  ArrowDownToLine,
+  Check,
+  ChevronDown,
+  Loader2,
+  RotateCw,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import {
   closeUpdatePanel,
@@ -62,7 +70,7 @@ export function UpdateCard({ u, done }: { u: UpdateState; done: UpdateState["jus
             type="button"
             onClick={done ? dismissJustUpdated : closeUpdatePanel}
             aria-label={t(status === "downloading" ? "chrome.minimize" : "common.close")}
-            className="absolute end-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white"
+            className="absolute end-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/30 text-white/90 transition-colors hover:bg-black/55 hover:text-white active:bg-black/70"
           >
             {status === "downloading" ? <ChevronDown size={16} /> : <X size={16} />}
           </button>
@@ -192,21 +200,27 @@ function Actions({ u, done }: { u: UpdateState; done: boolean }) {
   if (done)
     return (
       <Row>
-        <Primary onClick={dismissJustUpdated}>{t("Done")}</Primary>
+        <Primary icon={Check} onClick={dismissJustUpdated}>
+          {t("Done")}
+        </Primary>
       </Row>
     );
   if (u.status === "available")
     return (
       <Row>
         <Ghost onClick={dismissUpdate}>{t("update.later")}</Ghost>
-        <Primary onClick={() => void downloadUpdate()}>{t("update.download")}</Primary>
+        <Primary icon={ArrowDownToLine} onClick={() => void downloadUpdate()}>
+          {t("update.download")}
+        </Primary>
       </Row>
     );
   if (u.status === "downloaded")
     return (
       <Row>
         <Ghost onClick={dismissUpdate}>{t("update.later")}</Ghost>
-        <Primary onClick={() => void installUpdate()}>{t("update.installRestart")}</Primary>
+        <Primary icon={RotateCw} onClick={() => void installUpdate()}>
+          {t("update.installRestart")}
+        </Primary>
       </Row>
     );
   if (u.status !== "error") return null;
@@ -216,9 +230,11 @@ function Actions({ u, done }: { u: UpdateState; done: boolean }) {
       <Row>
         <Ghost onClick={closeUpdatePanel}>{t("common.close")}</Ghost>
         {installer ? (
-          <Primary onClick={() => void openManualDownload()}>{t("Download installer")}</Primary>
+          <Primary icon={ArrowDownToLine} onClick={() => void openManualDownload()}>
+            {t("Download installer")}
+          </Primary>
         ) : (
-          <Primary onClick={() => void retryUpdate()} busy={u.retrying}>
+          <Primary icon={RotateCw} onClick={() => void retryUpdate()} busy={u.retrying}>
             {t("Retry")}
           </Primary>
         )}
@@ -237,28 +253,32 @@ function Actions({ u, done }: { u: UpdateState; done: boolean }) {
 }
 
 export function Row({ children }: { children: ReactNode }) {
-  return <div className="flex items-center gap-2">{children}</div>;
+  return <div className="flex flex-wrap items-center justify-end gap-2 pt-1">{children}</div>;
 }
 
 export function Primary({
   children,
   onClick,
   busy,
-  fill = "bg-accent",
+  icon: Icon,
 }: {
   children: ReactNode;
   onClick: () => void;
   busy?: boolean;
-  fill?: "bg-accent" | "bg-ink";
+  icon?: LucideIcon;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={busy}
-      className={`flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl ${fill} px-4 text-[14px] font-semibold text-canvas transition-[filter] hover:brightness-105`}
+      className="flex min-h-9 items-center justify-center gap-2 rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-canvas transition-opacity hover:opacity-90 active:opacity-75 disabled:opacity-60"
     >
-      {busy && <Loader2 size={15} className="animate-spin" />}
+      {busy ? (
+        <Loader2 size={15} className="animate-spin" />
+      ) : (
+        Icon && <Icon size={15} strokeWidth={2.4} aria-hidden />
+      )}
       {children}
     </button>
   );
@@ -269,7 +289,7 @@ export function Ghost({ children, onClick }: { children: ReactNode; onClick: () 
     <button
       type="button"
       onClick={onClick}
-      className="flex h-10 items-center whitespace-nowrap rounded-xl px-4 text-[14px] font-medium text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+      className="flex min-h-9 items-center rounded-full border border-ink/10 bg-ink/[0.08] px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-ink/15 active:bg-ink/20"
     >
       {children}
     </button>

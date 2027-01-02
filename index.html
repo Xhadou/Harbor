@@ -81,6 +81,30 @@
           harborBootBreathe 3600ms ease-in-out infinite,
           harborBootGlow 3600ms ease-in-out infinite;
       }
+      #harbor-boot.word {
+        background: #000;
+        transition: opacity 540ms ease-in-out 80ms;
+      }
+      #harbor-boot.word > svg {
+        width: min(260px, 58vw);
+        transform-origin: center;
+        animation: none;
+        transition:
+          opacity 320ms ease-in-out,
+          transform 320ms ease-in-out;
+      }
+      #harbor-boot.word.gone > svg {
+        opacity: 0;
+        transform: scale(0.975);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #harbor-boot.word {
+          transition-delay: 0s;
+        }
+        #harbor-boot.word.gone > svg {
+          transform: none;
+        }
+      }
       @keyframes harborBootBreathe {
         0%,
         100% {
@@ -182,6 +206,19 @@
     </div>
     <div id="root" inert data-startup-hidden></div>
     <script>
+      // Match the first frame before the Windows bundle loads.
+      try {
+        var platform =
+          window.__TAURI_OS_PLUGIN_INTERNALS__?.platform ?? localStorage.getItem("dev.os");
+        if (platform === "windows") {
+          var boot = document.getElementById("harbor-boot");
+          boot.classList.add("word");
+          boot.innerHTML =
+            '<svg viewBox="0 -106 336 106" aria-hidden="true">' +
+            '<path fill="#f5f5f7" d="M168 -72C140 -72 123 -52 123 -17Q123 0 139 0H197Q213 0 213 -17C213 -52 196 -72 168 -72Z"/>' +
+            '<path fill="#000"/></svg>';
+        }
+      } catch (e) {}
       // Paint the saved poster before React or the animation player loads.
       try {
         var art = JSON.parse(localStorage.getItem("harbor.custom-artwork.v1") || "{}").launch;
@@ -202,6 +239,7 @@
           poster.alt = "";
           poster.style.cssText = "width:100%;height:100%;object-fit:contain";
           custom.appendChild(poster);
+          mark.parentElement.classList.remove("word");
           mark.after(custom);
           mark.style.display = "none";
         }
