@@ -7,6 +7,9 @@ struct SearchField: View {
     var writes: FocusState<Bool>.Binding
     let prompt: String
     let done: () -> Void
+    /// Whether the way out stands beside it. Changed with an animation, as it moves the field's end.
+    let open: Bool
+    var cancel: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 10) {
@@ -22,12 +25,26 @@ struct SearchField: View {
             .padding(.horizontal, 14).frame(minHeight: 48)
             .background(Color.white.opacity(0.11), in: .capsule).overlay { Capsule().strokeBorder(.white.opacity(0.14), lineWidth: 0.5) }
             .contentShape(.capsule).onTapGesture { writes.wrappedValue = true }
-            if writes.wrappedValue || !text.isEmpty {
-                Button(tr("common.cancel")) { text = ""; writes.wrappedValue = false }
+            if open {
+                Button(tr("common.cancel")) { text = ""; writes.wrappedValue = false; cancel() }
                     .font(.subheadline).foregroundStyle(Theme.ink).frame(minHeight: 44).buttonStyle(.plain)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
         .padding(.horizontal, Theme.inset)
+    }
+}
+
+/// A first page's large name and who is watching, drawn as part of the page so that it can leave with an animation.
+struct SearchHead: View {
+    var body: some View {
+        HStack {
+            Text(tr("Search")).font(.largeTitle.bold()).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            // The button keeps room for the system's bar, which isn't here.
+            MeButton().padding(.trailing, -(PageNames.beyond - 10))
+        }
+        .frame(minHeight: 44).padding(.horizontal, Theme.inset)
     }
 }
 

@@ -31,10 +31,14 @@ struct CardOrigin {
     var frame: CGRect
     /// The lying picture of a big card, rounded at the top only; otherwise a poster.
     var wide: Bool
-    var corners: (top: CGFloat, bottom: CGFloat) { wide ? (20, 0) : (Theme.poster, Theme.poster) }
+    /// The big picture at the top of a page, with its words on it: no picture is laid over the cards for it, they fade into it.
+    var hero = false
+    var corners: (top: CGFloat, bottom: CGFloat) { hero ? (0, 30) : wide ? (20, 0) : (Theme.poster, Theme.poster) }
 }
 
 enum CardLift {
+    /// How solid the cards are over the big picture: gone while still large, so its words and theirs are hardly seen at once.
+    static func faded(grown: CGFloat) -> CGFloat { min(1, max(0, (grown - 0.35) / 0.45)) }
     /// How much of that picture lies over the card: all of it while the card is small, so none of its words show through.
     static func cover(grown: CGFloat) -> CGFloat { min(1, max(0, (0.7 - grown) / 0.4)) }
 

@@ -21,6 +21,8 @@ private struct SearchView: View {
     @State private var pictures: KindPictures?
     @State private var way = Way.shared
     @FocusState private var writes: Bool
+    /// Written into, or holding words. Kept beside the focus so that the page can move to it, which the focus by itself doesn't.
+    @State private var open = false
     @Environment(AppModel.self) private var app
 
     private var scopes: [SearchScope] { SearchScope.offered(Set(app.places), kid: session.isKid, people: session.hasKey) }
@@ -37,10 +39,10 @@ private struct SearchView: View {
     }
 
     var body: some View {
-        let list = list, asking = search.asking, writing = writes || !search.text.isEmpty
+        let list = list, asking = search.asking
         let lists = trending.under(rules)
         let top = SearchTrending.mix(movies: lists.movies, shows: lists.shows, scope: resting.within(scopes), locked: app.heldPlaces)
-        let offered = writing ? scopes : SearchTrending.pills(scopes, movies: lists.movies, shows: lists.shows, locked: app.heldPlaces)
+        let offered = open ? scopes : SearchTrending.pills(scopes, movies: lists.movies, shows: lists.shows, locked: app.heldPlaces)
         ScrollViewReader { reader in
             List {
                 if search.links.link != nil { LinkCard(desk: search.links).plainLine().transition(.opacity) }
@@ -49,20 +51,18 @@ private struct SearchView: View {
             }
             .listStyle(.plain).scrollContentBackground(.hidden).environment(\.defaultMinListRowHeight, 1).scrollDismissesKeyboard(.immediately)
             .background {
-                Theme.canvas.overlay(alignment: .top) { SearchGlow(colour: app.active?.color).opacity(writing ? 0 : 1) }.ignoresSafeArea()
+                Theme.canvas.overlay(alignment: .top) { SearchGlow(colour: app.active?.color).opacity(open ? 0 : 1) }.ignoresSafeArea()
             }
             .overlay { if asking, search.links.link == nil, list.isEmpty { empty.transition(.opacity) } }
             .animation(Motion.quick, value: list).animation(Motion.quick, value: scope)
-            .animation(Motion.quick, value: top).animation(Motion.quick, value: writing)
+            .animation(Motion.quick, value: top)
             .navigationTitle(tr("Search")).toolbarTitleDisplayMode(.inlineLarge)
-            // While it is written the field has the top of the page to itself.
-            .toolbarVisibility(writing ? .hidden : .visible, for: .navigationBar)
-            .safeAreaBar(edge: .top, spacing: 0) {
-                VStack(spacing: 10) {
-                    SearchField(text: $search.text, writes: $writes, prompt: prompt(top), done: remember)
-                    if !offered.isEmpty { ScopePills(scopes: offered, on: writing ? $scope : $resting) }
-                }
-                .padding(.bottom, 8)
+            // The title row is the page's own: the system's bar comes and goes on its own time, across the field.
+            .toolbarVisibility(.hidden, for: .navigationBar)
+            .safeAreaBar(edge: .top, spacing: 0) { head(top, offered: offered) }
+            .onChange(of: writes || !search.text.isEmpty, initial: true) { was, now in
+                // Come back to with words in it, it is simply open.
+                if was == now { open = now } else { withAnimation(Motion.open) { open = now } }
             }
             .onChange(of: way.wantsKeys, initial: true) {
                 guard way.wantsKeys else { return }
@@ -81,6 +81,17 @@ private struct SearchView: View {
             .onChange(of: scopes) { _, now in scope = scope.within(now); resting = resting.within(now) }
             .sensoryFeedback(.selection, trigger: scope)
         }
+    }
+
+    private func head(_ top: [TitleRef], offered: [SearchScope]) -> some View {
+        VStack(spacing: 10) {
+            // While it is written the field has the top of the page to itself.
+            // Gone before the field has reached its place, and back once the field has left it.
+            if !open { SearchHead().transition(.asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.18).delay(0.16)), removal: .opacity.animation(.easeOut(duration: 0.09)))) }
+            SearchField(text: $search.text, writes: $writes, prompt: prompt(top), done: remember, open: open)
+            if !offered.isEmpty { ScopePills(scopes: offered, on: open ? $scope : $resting) }
+        }
+        .padding(.bottom, 8)
     }
 
     private func remember() { if app.keepsSearches { search.remember() } }

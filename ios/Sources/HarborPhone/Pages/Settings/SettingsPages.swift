@@ -25,26 +25,40 @@ private struct RootPage: View {
     @State private var update: UpdateNotice?
 
     var body: some View {
-        Group {
+        ZStack {
             if door.searching {
                 List {
                     if query.isEmpty { SettingsBeforeSearch(pick: { query = $0 }, go: Found.go) }
                     else { Found(query: query) }
                 }
-                    .settingsList()
-                    .searchable(text: $query, isPresented: $door.searching, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search settings"))
+                    .settingsList().scrollDismissesKeyboard(.immediately)
                     // Asked for by the button, so the keyboard comes with the field.
-                    .searchFocused($typing).onAppear { typing = true }
-            } else { HubPage(update: update) }
+                    .onAppear { typing = true }
+                    .transition(.opacity)
+            } else { HubPage(update: update).transition(.opacity) }
         }
         .navigationTitle(tr("nav.settings")).navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) { Text(door.searching ? tr("nav.settings") : "").font(.headline) }
-            ToolbarItem(placement: .topBarLeading) { Button { app.closeSettings() } label: { Image(systemName: "chevron.backward") }.accessibilityLabel(tr("Back")) }
-            if !door.searching { ToolbarItem(placement: .topBarTrailing) { Button { door.searching = true } label: { Image(systemName: "magnifyingglass") }.accessibilityLabel(tr("Search settings")) } }
+        // The row at the top is the page's own: the system's bar and field come and go on their own time.
+        .toolbarVisibility(.hidden, for: .navigationBar)
+        .safeAreaBar(edge: .top, spacing: 0) {
+            ZStack {
+                if door.searching {
+                    SearchField(text: $query, writes: $typing, prompt: tr("Search settings"), done: {}, open: true) { search(false) }
+                        // Out of the button that asked for it.
+                        .transition(.scale(scale: 0.12, anchor: .trailing).combined(with: .opacity))
+                } else {
+                    HStack {
+                        circle("chevron.backward", tr("Back")) { app.closeSettings() }
+                        Spacer(minLength: 0)
+                        circle("magnifyingglass", tr("Search settings")) { search(true) }
+                    }
+                    .overlay { Text(tr("nav.settings")).font(.headline).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader) }
+                    .padding(.horizontal, 16).transition(.opacity)
+                }
+            }
+            .frame(minHeight: 48).padding(.bottom, 8)
         }
         .onChange(of: door.searching) { _, on in if !on { query = "" } }
-        .animation(Motion.quick, value: door.searching)
         .animation(Motion.quick, value: update?.newer)
         .task {
             guard update == nil else { return }
@@ -53,6 +67,16 @@ private struct RootPage: View {
             // On its own: Settings closed again soon must not cost the day's answer.
             Task { await u.look() }
         }
+    }
+
+    private func circle(_ symbol: String, _ label: String, _ press: @escaping () -> Void) -> some View {
+        Button(action: press) { Image(systemName: symbol).font(.headline).foregroundStyle(Theme.ink).frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle).contentShape(.circle) }
+            .accessibilityLabel(label)
+    }
+
+    private func search(_ on: Bool) {
+        if !on { typing = false }
+        withAnimation(Motion.open) { door.searching = on }
     }
 }
 

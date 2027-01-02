@@ -77,7 +77,7 @@ struct CardDeckPage: View {
 
     /// That picture again, asked for as the row asks for it: a second drawing of the same file, so nothing changes when the cards go.
     private var cover: Art? {
-        guard let origin, let t = deck.titles.first(where: { $0.id == (at ?? deck.shown) }) else { return nil }
+        guard let origin, !origin.hero, let t = deck.titles.first(where: { $0.id == (at ?? deck.shown) }) else { return nil }
         if origin.wide { return Art(url: Portraits.shared.wide(t, app.browse), or: t.backdrop, side: origin.frame.width, without: t.name) }
         return Art(url: (app.browse?.localArt?.known[t.id] ?? nil) ?? t.poster, or: t.poster, side: origin.frame.height, without: t.name)
     }
@@ -117,6 +117,8 @@ private struct CardGrows: ViewModifier, @MainActor Animatable {
         content
             .scaleEffect(scale, anchor: .topLeading)
             .offset(x: window.minX - card.minX * scale, y: window.minY - card.minY * scale)
+            // The big picture has words and buttons of its own, which the fading cards leave to be seen.
+            .opacity(origin?.hero == true ? Double(CardLift.faded(grown: grown)) : 1)
             // Once there, the middle card may widen to the whole screen: nothing is cut then.
             .mask(alignment: .topLeading) {
                 if settled { Rectangle() } else {

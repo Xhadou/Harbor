@@ -147,4 +147,9 @@ struct CardDeckTests {
     func thePictureOverACard(grown: CGFloat, cover: CGFloat) {
         #expect(abs(CardLift.cover(grown: grown) - cover) < 0.001)
     }
+
+    @Test("Cards over the big picture are gone well before they are small", arguments: [(0, 0), (0.35, 0), (0.575, 0.5), (0.8, 1), (1, 1)] as [(CGFloat, CGFloat)])
+    func theCardsOverTheBigPicture(grown: CGFloat, solid: CGFloat) {
+        #expect(abs(CardLift.faded(grown: grown) - solid) < 0.001)
+    }
 }
