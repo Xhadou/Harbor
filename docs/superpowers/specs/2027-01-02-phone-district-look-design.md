@@ -47,6 +47,12 @@ Mockups (approved 2027-01-02): `.superpowers/brainstorm/85686-1798875478/content
   watched before it is tried (a few at most). PIN locks apply, and a child profile does not get it. It can be hidden
   or moved with Home's other rows.
 
+## Movies, Shows and Anime
+
+The same treatment as Home: the rounded hero, the large Continue Watching card with two tiles, ranked numbers and
+"See all", and a tap on their title rows opens the swipeable card. A child's pages get the hero; their rows and taps
+stay as they are.
+
 ## Discover
 
 - Large title and glow. The place tiles become uneven: Movies tall, Shows and Anime stacked beside it, Collections
@@ -74,7 +80,7 @@ Mockups (approved 2027-01-02): `.superpowers/brainstorm/85686-1798875478/content
 
 ## Swipeable cards
 
-**Where a tap opens a card:** title rows and the "Because you watched" row on Home, rows on Discover, and poster "see all" pages
+**Where a tap opens a card:** title rows and the "Because you watched" row on Home, title rows on Movies, Shows, Anime and Discover, and poster "see all" pages
 (rows, catalogues and filtered grids). Everywhere else is unchanged: the hero and Search, Library, History,
 Collections and "More Like This" open the title page; Continue Watching plays.
 
