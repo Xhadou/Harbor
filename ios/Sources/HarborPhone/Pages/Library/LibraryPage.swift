@@ -24,10 +24,12 @@ private struct LibraryHome: View {
     var body: some View {
         let saved = session.savedEntries, view = view, _ = learnt
         let shown = view.groups(session.dated(saved, by: view.sort), clock: session.browsing.clock).flatMap(\.items).map { TitleRef($0.item) }
+        // The card is of the whole list, whatever the wall below is narrowed to.
+        let posters = view.everything.groups(session.dated(saved, by: view.sort), clock: session.browsing.clock).flatMap(\.items).prefix(3).map { TitleRef($0.item) }
         let lines = LibraryLine.lines(places: Set(app.places), saved: saved.count, downloads: app.extras.downloads.items.count, collections: session.mine.count, history: session.historyEntries.count, news: app.extras.reminders.unseen.count)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                doors(lines, posters: Array(shown.prefix(3)))
+                doors(lines, posters: posters)
                 if session.libraryState == .failed, !saved.isEmpty { KeptLine { Task { await session.loadLibrary() } }.padding(.horizontal, Theme.inset).padding(.top, 14).transition(.opacity) }
                 VStack(spacing: 0) { recent(saved, shown, view) }.padding(.top, 26)
             }

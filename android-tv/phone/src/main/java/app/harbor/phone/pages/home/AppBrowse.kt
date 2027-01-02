@@ -304,6 +304,8 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         }
         // A lock put on or lifted changes what the row may be about.
         mine.scope.launch { snapshotFlow { held }.drop(1).collect { keeper.session?.readBecause() } }
+        // One that couldn't be read for want of a network is asked for again when it is back.
+        mine.scope.launch { snapshotFlow { Reach.returns }.drop(1).collect { keeper.session?.readBecause() } }
         // The page comes first.
         mine.scope.launch { snapshotFlow { app.continueWatching }.collectLatest { delay(500); episodes = app.episodeNames(it) } }
         // The network is back: only what couldn't be had is asked for again.

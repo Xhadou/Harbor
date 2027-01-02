@@ -67,7 +67,9 @@ import app.harbor.core.base.Words
 import app.harbor.core.base.tr
 import app.harbor.core.titles.TitleState
 import app.harbor.phone.base.CardDeck
+import app.harbor.phone.base.AsksAgain
 import app.harbor.phone.base.CardDrag
+import app.harbor.phone.look.HeldButton
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
@@ -211,6 +213,7 @@ private fun DeckCard(title: Meta, middle: Boolean, rests: Boolean, close: () -> 
         if (model == null || covered) return@LaunchedEffect
         if (model.state.value.loaded) model.refresh() else model.load()
     }
+    AsksAgain(state.failed) { model?.start() }
     val episodes = remember(model) { model?.takeIf { title.type != "movie" }?.let { desk.episodes(scope, it) } }
     LaunchedEffect(episodes) { episodes?.open() }
     LaunchedEffect(title.id) { cards.learn(title) }
@@ -257,7 +260,11 @@ private fun DeckCard(title: Meta, middle: Boolean, rests: Boolean, close: () -> 
                     Buttons(state, model, episodes, trailer = false)
                     Text(shown.description ?: title.description.orEmpty(), Modifier.weight(1f, fill = false).padding(horizontal = Theme.inset), Theme.ink.copy(alpha = 0.75f), Type.subheadline, overflow = TextOverflow.Ellipsis)
                 }
-                Box(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).padding(top = 8.dp, bottom = 14.dp)) { PlayButton(state, model) }
+                Box(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).padding(top = 8.dp, bottom = 14.dp)) {
+                    // A show whose details couldn't be had has no episode to play: it is asked for again.
+                    if (title.type != "movie" && state.failed && !state.arrived) HeldButton(tr("Try again"), "arrow.clockwise", { emptyList() }) { model?.start() }
+                    else PlayButton(state, model)
+                }
             }
         }
     }

@@ -36,6 +36,20 @@ struct CardDeckTests {
     @Test func flickDownCloses() { #expect(CardDrag.end(moved: CGSize(width: 5, height: 60), predicted: CGSize(width: 5, height: 400), height: 800) == .close) }
     @Test func smallDragStays() { #expect(CardDrag.end(moved: CGSize(width: 0, height: 60), predicted: CGSize(width: 0, height: 90), height: 800) == .stay) }
 
+    /// Drawn far and then flicked the other way: it is meant to stay.
+    @Test(arguments: [(400.0, 250.0), (-300.0, -150.0)]) func aFlickBackTakesItBack(moved: Double, predicted: Double) {
+        #expect(CardDrag.end(moved: CGSize(width: 0, height: moved), predicted: CGSize(width: 0, height: predicted), height: 800) == .stay)
+    }
+
+    /// A finger that shifts a little as it lifts takes nothing back.
+    @Test func aSmallShiftOnLiftingStillCloses() { #expect(CardDrag.end(moved: CGSize(width: 0, height: 300), predicted: CGSize(width: 0, height: 285), height: 800) == .close) }
+
+    @Test func theWatchlistCardShowsTheWholeList() {
+        var view = LibraryView()
+        view.kind = .movie; view.hideWatched = true
+        #expect(!view.everything.isNarrowed)
+    }
+
     @Test func lockClosesTheDeck() {
         let way = Way()
         way.deals(source(films("a", "b")), at: "a")

@@ -42,6 +42,8 @@ enum BecauseRow {
         var who: String, seeds: [String], held: Set<Place>, words: String, key: String
         /// Home's rows are read, and this one is among them: read anew, they come without it.
         var loaded: Bool, standing: Bool
+        /// With the network back, one that couldn't be read is asked for again.
+        var online = true
         /// What decides what is in it.
         var same: [String] { [who, words, key] + seeds + held.map(\.rawValue).sorted() }
     }
@@ -54,7 +56,7 @@ enum BecauseRow {
         guard let b = app.browse, !b.isKid, b.hasKey, app.curatesHome, let key = b.tmdbKey, let who = app.active?.syncId else { return nil }
         let held = app.heldTitles
         return Asked(who: who, seeds: Because.seeds(b.library.history, held: held).map(\.id), held: held, words: Words.current.language, key: key,
-                     loaded: !app.allRows.isEmpty, standing: app.allRows.contains { $0.id == Because.key })
+                     loaded: !app.allRows.isEmpty, standing: app.allRows.contains { $0.id == Because.key }, online: Reach.shared.on)
     }
 
     /// The row as it may be shown now.

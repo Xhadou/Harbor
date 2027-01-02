@@ -9,6 +9,8 @@ struct CardDeckPage: View {
     @State private var way = Way.shared
     @State private var at: String?
     @State private var drag: CGFloat = 0
+    /// A finger is drawing the cards up or down. A sideways swipe taking over ends that without a word.
+    @GestureState private var held = false
     /// Pulled far enough for letting go to do something.
     @State private var armed = false
     /// On its way up into the full page.
@@ -40,7 +42,8 @@ struct CardDeckPage: View {
                 .offset(y: drag + (risen || reduceMotion ? 0 : height * 0.4)).opacity(risen ? 1 : 0)
                 .simultaneousGesture(pull(height))
             }
-            .onChange(of: latest.map(\.id)) { way.deck?.takes(latest) }
+            // The one in the middle may have left the row; the one in its place is the middle then.
+            .onChange(of: latest.map(\.id)) { way.deck?.takes(latest); if let shown = way.deck?.shown, shown != at { at = shown } }
             .onChange(of: height, initial: true) { tall = height }
         }
         .padding(.top, 6).padding(.bottom, 4)
@@ -55,6 +58,11 @@ struct CardDeckPage: View {
             way.deck?.index = i
             if i >= (way.deck?.titles.count ?? 0) - 3 { way.deckSource?.goesOn?() }
         }
+        .onChange(of: held) { _, on in
+            guard !on, risen, !grows, drag != 0 else { return }
+            armed = false
+            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { drag = 0 }
+        }
         .sensoryFeedback(.selection, trigger: at) { old, new in old != nil && old != new }
         .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, on in on }
         .accessibilityAddTraits(.isModal).accessibilityAction(.escape) { close() }
@@ -62,6 +70,7 @@ struct CardDeckPage: View {
 
     private func pull(_ height: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 12)
+            .updating($held) { _, on, _ in on = true }
             .onChanged { v in
                 guard abs(v.translation.height) > abs(v.translation.width) else { return }
                 drag = v.translation.height < 0 ? v.translation.height * 0.35 : v.translation.height
@@ -110,6 +119,7 @@ private struct DeckCard: View {
     @State private var place = UUID()
     @State private var opens = false
 
+    private var failed: Bool { desk?.title.failed == true && desk?.title.meta == nil }
     private var spot: TrailerStage.Spot { .init(place: place, title: title.id) }
     private var ref: TitleRef { desk?.title.ref ?? title }
 
@@ -133,7 +143,11 @@ private struct DeckCard: View {
                 if let desk { TitleButtons(desk: desk, trailer: false) } else { TitleButtons.room }
                 Text(verbatim: desk?.title.story ?? title.description ?? "").font(.subheadline).foregroundStyle(Theme.ink.opacity(0.75))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.horizontal, Theme.inset).clipped()
-                play.padding(.horizontal, Theme.inset).padding(.bottom, 14)
+                Group {
+                    // A show whose details couldn't be had has no episode to play: it is asked for again.
+                    if !title.isMovie, let desk, failed { MainButton(tr("Try again"), symbol: "arrow.clockwise") { desk.retry(app) } } else { play }
+                }
+                .padding(.horizontal, Theme.inset).padding(.bottom, 14)
             }
             .padding(.top, 8)
         }
@@ -148,6 +162,7 @@ private struct DeckCard: View {
             if desk == nil { desk = TitleDesk(title) }
             desk?.open(app)
         }
+        .onChange(of: Reach.shared.on) { _, on in if on, middle, failed { desk?.retry(app) } }
         .playsTrailer(middle ? title : nil, in: middle ? spot : nil, after: .seconds(1), rests: middle, card: true) { await desk?.trailerIds(app) ?? [] }
     }
 

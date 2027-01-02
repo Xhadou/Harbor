@@ -36,11 +36,14 @@ object CardDrag {
     enum class End { Open, Close, Stay }
     /** So much of the height, dragged or flicked, is meant. */
     private const val PART = 0.18f
+    /** So much of the height, flicked the other way, takes a drag back. Less is a finger shifting as it lifts. */
+    private const val BACK = 0.05f
 
     /** `dx`, `dy`: how far it moved; `ahead`: where it would end up at the speed it was let go with. */
     fun end(dx: Float, dy: Float, ahead: Float, height: Float): End {
         if (abs(dy) <= abs(dx)) return End.Stay
         val enough = height * PART
+        if ((if (dy < 0) ahead - dy else dy - ahead) >= height * BACK) return End.Stay
         return when {
             dy < 0 -> if (min(dy, ahead) < -enough) End.Open else End.Stay
             max(dy, ahead) > enough -> End.Close

@@ -1,5 +1,7 @@
 package app.harbor.phone
 
+import app.harbor.core.library.LibraryKind
+import app.harbor.core.library.LibraryView
 import app.harbor.phone.base.CardDeck
 import app.harbor.phone.base.CardDrag
 import app.harbor.phone.base.DeckSource
@@ -9,6 +11,7 @@ import app.harbor.phone.base.Way
 import app.harbor.phone.base.forViewer
 import app.harbor.tv.Meta
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -39,6 +42,17 @@ class CardDeckTest {
         assertEquals(CardDrag.End.Open, CardDrag.end(10f, -200f, -210f, 800f))
         assertEquals(CardDrag.End.Close, CardDrag.end(5f, 60f, 400f, 800f))
         assertEquals(CardDrag.End.Stay, CardDrag.end(0f, 60f, 90f, 800f))
+    }
+
+    /** Drawn far and then flicked the other way: it is meant to stay. A finger that only shifts as it lifts takes nothing back. */
+    @Test fun aFlickBackTakesItBack() {
+        assertEquals(CardDrag.End.Stay, CardDrag.end(0f, 400f, 250f, 800f))
+        assertEquals(CardDrag.End.Stay, CardDrag.end(0f, -300f, -150f, 800f))
+        assertEquals(CardDrag.End.Close, CardDrag.end(0f, 300f, 285f, 800f))
+    }
+
+    @Test fun theWatchlistCardShowsTheWholeList() {
+        assertFalse(LibraryView(kind = LibraryKind.movie, hideWatched = true).everything.isNarrowed)
     }
 
     @Test fun lockClosesTheDeck() {

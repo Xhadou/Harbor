@@ -130,6 +130,9 @@ data class LibraryView(
     /** Something is left out. */
     val isNarrowed: Boolean get() = hideWatched || kind != LibraryKind.all
 
+    /** The same order with nothing left out. */
+    val everything: LibraryView get() = copy(kind = LibraryKind.all, hideWatched = false)
+
     fun shows(e: LibraryEntry): Boolean {
         if (hideWatched && e.started) return false
         if (kind != LibraryKind.all && e.isMovie != (kind == LibraryKind.movie)) return false

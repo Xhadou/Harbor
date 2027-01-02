@@ -22,6 +22,8 @@ struct LibraryLine: Equatable, Identifiable {
 extension LibraryView {
     /// Something is left out.
     var isNarrowed: Bool { hideWatched || kind != .all }
+    /// The same list with nothing left out.
+    var everything: LibraryView { var v = self; v.kind = .all; v.hideWatched = false; return v }
 }
 
 /// Where a title's history is kept, and so where it is removed from.

@@ -29,9 +29,13 @@ enum CardDrag {
     /// So much of the height, dragged or flicked, is meant.
     static let part: CGFloat = 0.18
 
+    /// So much of the height, on the way back as it is let go, takes the drag back.
+    static let back: CGFloat = 0.05
+
     static func end(moved: CGSize, predicted: CGSize, height: CGFloat) -> End {
         guard abs(moved.height) > abs(moved.width) else { return .stay }
         let enough = height * part
+        guard abs(moved.height) - predicted.height * (moved.height < 0 ? -1 : 1) < height * back else { return .stay }
         if moved.height < 0 { return min(moved.height, predicted.height) < -enough ? .open : .stay }
         return max(moved.height, predicted.height) > enough ? .close : .stay
     }

@@ -90,6 +90,8 @@ fun LibraryPage() {
     val view = state.view.copy(sort = LibraryView.of(desk.settings).sort, byDate = false, text = "")
     val dated = dated(desk, saved, view.sort)
     val shown = view.groups(dated).flatMap { it.items }.map { it.title }
+    // The card is of the whole list, whatever the wall below is narrowed to.
+    val posters = view.everything.groups(dated).flatMap { it.items }.take(3).map { it.title }
     val collections = remember(desk, desk.collectionsVersion) { desk.collections.all.size }
     val lines = LibraryLine.lines(desk.places, saved.size, desk.downloads, collections, desk.history(state.library).size, news.unseen.size)
     val across = wallAcross()
@@ -110,7 +112,7 @@ fun LibraryPage() {
         // The watchlist as one large card, the other places as tiles two by two; an odd one out takes the width.
         item("doors") {
             Column(Modifier.padding(horizontal = Theme.inset), Arrangement.spacedBy(Theme.gap)) {
-                lines.firstOrNull { it.part == LibraryLine.Part.watchlist }?.let { w -> WatchlistCard(w.count ?: 0, shown.take(3)) { go(w.part) } }
+                lines.firstOrNull { it.part == LibraryLine.Part.watchlist }?.let { w -> WatchlistCard(w.count ?: 0, posters) { go(w.part) } }
                 tiles.chunked(if (bigText) 1 else 2).forEach { row ->
                     Row(Modifier.height(IntrinsicSize.Max), Arrangement.spacedBy(Theme.gap)) {
                         row.forEach { l -> LibraryTile(l, Modifier.weight(1f).fillMaxHeight()) { go(l.part) } }
