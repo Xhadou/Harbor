@@ -72,6 +72,7 @@ import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.LocalInFront
 import app.harbor.phone.look.LocalPageMoves
 import app.harbor.phone.look.Middled
+import app.harbor.phone.look.Fit
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.PageMoves
 import app.harbor.phone.look.RoundButton
@@ -106,7 +107,8 @@ fun topRoom(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPaddin
  * A page: its large name (or, with [art], a picture to the top edge that the page's first item draws), what is
  * on it down a list, the way back at its upper start and what it can do at its upper end. The name comes into
  * the bar once the large one, or [until] of the picture, has gone under the clock. [again]: what a pull down
- * asks anew. [spacing] stands between the items.
+ * asks anew. [spacing] stands between the items. With [art] and [head] the picture is the [head], and the
+ * name stands over it, level with the controls.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -164,10 +166,22 @@ fun PageFrame(
         CompositionLocalProvider(LocalPageMoves provides remember(state, pull) { PageMoves(down, pulled) }) {
             LazyColumn(
                 Modifier.fillMaxSize().then(if (again != null) Modifier.pullToRefresh(asking, pull, threshold = 90.dp) { asking = true; scope.launch { try { again() } finally { asking = false } } } else Modifier)
-                    .nestedScroll(moves).imePadding().graphicsLayer { translationY = pulled() },
+                    .nestedScroll(moves).imePadding()
+                    // A hanging picture gets taller instead, and the rest goes down with its foot.
+                    .graphicsLayer { translationY = if (art && head != null) 0f else pulled() },
                 state, PaddingValues(top = if (art) 0.dp else if (bare) top - topBar + 8.dp else top, bottom = LocalBarRoom.current + (40.dp - spacing).coerceAtLeast(0.dp)),
             ) {
-                softly(soft, spacing) {
+                if (art && head != null) softly(soft, spacing) {
+                    item("name") {
+                        Box {
+                            head()
+                            if (!bare) Box(Modifier.fillMaxWidth().padding(top = top - topBar, start = if (step == null) Theme.inset else 76.dp, end = 120.dp).height(topBar), Alignment.CenterStart) {
+                                Fit(title, Type.largeTitle, Modifier.semantics { heading() }, Theme.ink, least = 0.5f)
+                            }
+                        }
+                    }
+                }
+                softly(soft, spacing, down = if (art && head != null) pulled else null) {
                     if (!art && !bare) item("name") {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(start = Theme.inset, end = Theme.inset, bottom = if (spacing < 12.dp) 12.dp - spacing else 0.dp), Arrangement.spacedBy(2.dp)) {

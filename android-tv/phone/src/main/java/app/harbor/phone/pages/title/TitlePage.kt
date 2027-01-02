@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.core.titles.AnimeDetails
 import app.harbor.core.titles.EpisodesModel
 import app.harbor.core.titles.ReleaseDates
 import app.harbor.core.titles.TitleModel
@@ -49,6 +50,7 @@ import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.SagaRef
+import app.harbor.phone.base.Way
 import app.harbor.phone.base.rememberReminderMenu
 import app.harbor.phone.look.ActLabel
 import app.harbor.phone.look.Banner
@@ -107,13 +109,7 @@ fun TitlePage(title: Meta, resume: String?) {
     LaunchedEffect(episodes) { if (!desk.kid) episodes?.open() }
     val failedMark = episodes?.state?.collectAsState()?.value?.unsaved == true
     LaunchedEffect(failedMark) { if (failedMark) unsaved() }
-    // Whoever stands on the page a moment is likely to press Play.
-    val next = state.opening?.episode
-    LaunchedEffect(model, state.loaded, next?.id, covered) {
-        if (!state.loaded || state.refused || covered || !state.isMovie && next == null) return@LaunchedEffect
-        delay(700)
-        desk.lookAhead(request(state, desk, next))
-    }
+    LooksAhead(state, desk, covered)
 
     val shown = state.meta
     val failed = state.failed && !state.arrived
@@ -148,24 +144,42 @@ fun TitlePage(title: Meta, resume: String?) {
             item("failed") { Nothing("wifi.exclamationmark", tr("Couldn't load this title."), Modifier.padding(top = 20.dp), action = tr("Try again")) { model?.start() } }
             return@PageFrame
         }
-        if (shown.description.orEmpty().isNotBlank() || !state.arrived && !state.isMovie || desk.scores(state).isNotEmpty()) item("story") { Story(state) }
-        if (model != null && episodes != null && !state.isMovie) item("episodes") { EpisodesPart(model, episodes, state) }
-        if (state.extras?.cast.orEmpty().isNotEmpty()) item("cast") { CastPart(state) }
-        animeCharacters(anime)
-        state.series?.let { series ->
-            item("series") {
-                Shelf(
-                    series.name, series.parts, { it.id },
-                    more = if (desk.kid) null else ({ way.open(Page.Saga(SagaRef(series.id, series.name, series.backdrop, series.parts.size))) }),
-                ) { _, m -> PosterCard(m, "series ${shown.id}", width = CardSize.poster(LocalPageWidth.current)) }
-            }
+        for ((id, part) in titleParts(state, model, episodes, anime, desk, way)) item(id) { part() }
+    }
+}
+
+/** Everything under a title's buttons, in its order. */
+internal fun titleParts(state: TitleState, model: TitleModel?, episodes: EpisodesModel?, anime: AnimeDetails?, desk: TitleDesk, way: Way): List<Pair<String, @Composable () -> Unit>> = buildList {
+    val shown = state.meta
+    fun part(id: String, what: @Composable () -> Unit) { add(id to what) }
+    if (shown.description.orEmpty().isNotBlank() || !state.arrived && !state.isMovie || desk.scores(state).isNotEmpty()) part("story") { Story(state) }
+    if (model != null && episodes != null && !state.isMovie) part("episodes") { EpisodesPart(model, episodes, state) }
+    if (state.extras?.cast.orEmpty().isNotEmpty()) part("cast") { CastPart(state) }
+    anime?.characters.orEmpty().let { all -> if (all.isNotEmpty()) part("characters") { AnimeCharacters(all) } }
+    state.series?.let { series ->
+        part("series") {
+            Shelf(
+                series.name, series.parts, { it.id },
+                more = if (desk.kid) null else ({ way.open(Page.Saga(SagaRef(series.id, series.name, series.backdrop, series.parts.size))) }),
+            ) { _, m -> PosterCard(m, "series ${shown.id}", width = CardSize.poster(LocalPageWidth.current)) }
         }
-        val related = state.extras?.related.orEmpty()
-        if (related.isNotEmpty()) item("related") {
-            Shelf(if (desk.kid) tr("More to explore") else tr("More like this"), related, { it.id }) { _, m -> PosterCard(m, "like ${shown.id}", width = CardSize.poster(LocalPageWidth.current)) }
-        }
-        animeRelated(anime, shown.id)
-        item("details") { DetailsPart(state) }
+    }
+    val related = state.extras?.related.orEmpty()
+    if (related.isNotEmpty()) part("related") {
+        Shelf(if (desk.kid) tr("More to explore") else tr("More like this"), related, { it.id }) { _, m -> PosterCard(m, "like ${shown.id}", width = CardSize.poster(LocalPageWidth.current)) }
+    }
+    anime?.related.orEmpty().distinctBy { it.meta.id }.let { all -> if (all.isNotEmpty()) part("relatedAnime") { AnimeRelated(all, shown.id) } }
+    part("details") { DetailsPart(state) }
+}
+
+/** Whoever stands on the page a moment is likely to press Play: what that needs is had ahead of it. */
+@Composable
+internal fun LooksAhead(state: TitleState, desk: TitleDesk, covered: Boolean) {
+    val next = state.opening?.episode
+    LaunchedEffect(desk, state.loaded, next?.id, covered) {
+        if (!state.loaded || state.refused || covered || !state.isMovie && next == null) return@LaunchedEffect
+        delay(700)
+        desk.lookAhead(request(state, desk, next))
     }
 }
 

@@ -55,7 +55,7 @@ fun FeatureCard(title: Meta, row: String, modifier: Modifier = Modifier, deck: D
             val deals = deck?.forViewer(desk.kid)
             if (deals == null || !way.deals(deals, title.id)) way.open(title, source)
         }) {
-            Art(wideArt(title), width, Modifier.size(width, width * 0.56f), or = title.background, without = title.name)
+            Art(wideArt(title), width, Modifier.size(width, width * 0.56f).opensCard(title, deck?.forViewer(desk.kid)), or = title.background, without = title.name)
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp), Arrangement.spacedBy(4.dp)) {
                 Text(title.name, style = Type.title3.bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val facts = listOfNotNull(

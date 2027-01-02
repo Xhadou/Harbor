@@ -62,14 +62,15 @@ fun FeedPage(feed: Feed) {
     val picks = if (feed == Feed.Anime) desk.picks?.collectAsState()?.value.orEmpty() else emptyList()
     LaunchedEffect(desk, state.state == BrowsePage.State.Ready) { if (feed == Feed.Anime && state.state == BrowsePage.State.Ready) desk.loadPicks(visit, state.hero) }
     val art = !wall && state.hero.isNotEmpty() && state.state == BrowsePage.State.Ready
-    val height = heroHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp)
+    val tall = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
+    val height = heroHeight(tall)
     val going = if (feed == Feed.Movies) emptyList() else desk.continueWatching(feed)
     val me = LocalMe.current
     val shown = shownRows(state.rows, look)
     val seeAll = if (desk.kid) null else seeAllOf(shown.map { Triple(it.key, it.isTen, hasAll(it)) })
     val across = wallAcross()
     PageFrame(
-        name, glow = me?.let { cssColor(it.profile.color) }, head = if (art) ({ HeroPager(state.hero, height, inset = true) }) else null, again = { desk.anew(feed, model) }, note = filter.words().takeIf { !filter.isClear },
+        name, glow = me?.let { cssColor(it.profile.color) }, art = art, until = tall * 0.22f, head = if (art) ({ HeroPager(state.hero, height, hangs = true) }) else null, again = { desk.anew(feed, model) }, note = filter.words().takeIf { !filter.isClear },
         end = { if (offers) FilterButton(!filter.isClear) { asks = true } },
     ) {
         if (wall) gridItems(narrowedKey, grid.takeUnless { waits }, narrowed.takeUnless { waits }, across)

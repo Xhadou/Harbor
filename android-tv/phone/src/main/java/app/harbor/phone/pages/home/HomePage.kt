@@ -108,8 +108,8 @@ private fun OwnHome() {
     val width = LocalPageWidth.current
     val scope = rememberCoroutineScope()
     val again: () -> Unit = { scope.launch { desk.reloadHome() } }
-    val big = @Composable { HeroPager(state.content.hero, height, trailers = true, inset = true) }
-    PageFrame(tr("nav.home"), glow = me?.let { cssColor(it.profile.color) }, head = if (hero) big else null, again = {
+    val big = @Composable { HeroPager(state.content.hero, height, trailers = true, hangs = true, still = !hero) }
+    PageFrame(tr("nav.home"), glow = me?.let { cssColor(it.profile.color) }, art = hero, until = page * 0.22f, head = if (hero) big else null, again = {
         desk.browsing?.tmdb?.forget()
         desk.reloadHome()
         // Over when Home stands anew.

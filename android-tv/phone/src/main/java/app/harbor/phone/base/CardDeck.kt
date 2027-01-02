@@ -1,18 +1,22 @@
 package app.harbor.phone.base
 
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
 import app.harbor.tv.Meta
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
-import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.min
 
 /** The titles of a row as cards side by side, and which is in the middle. */
-data class CardDeck(val titles: List<Meta>, val index: Int, val row: String) {
+data class CardDeck(
+    val titles: List<Meta>, val index: Int, val row: String,
+    /** Opened out to the full view: so it is again after a page opened from there is left. */
+    val full: Boolean = false,
+) {
     val shown: Meta get() = titles[index]
 
     /** The row has changed: the title in the middle stays there, if it is still in it. */
@@ -31,24 +35,37 @@ data class CardDeck(val titles: List<Meta>, val index: Int, val row: String) {
     }
 }
 
-/** What a card does when it is let go after a drag. */
-object CardDrag {
-    enum class End { Open, Close, Stay }
-    /** So much of the height, dragged or flicked, is meant. */
-    private const val PART = 0.18f
-    /** So much of the height, flicked the other way, takes a drag back. Less is a finger shifting as it lifts. */
-    private const val BACK = 0.05f
+/** How far a card's panel is drawn up over its picture: 0 is the card, `rise` the full view, and past that it scrolls as a page does. */
+object CardLift {
+    /** So far of the way, thrown or dragged, is meant. */
+    private const val PART = 0.2f
+    /** So far below its place, in dp, the card is let go of. */
+    private const val AWAY = 60f
 
-    /** `dx`, `dy`: how far it moved; `ahead`: where it would end up at the speed it was let go with. */
-    fun end(dx: Float, dy: Float, ahead: Float, height: Float): End {
-        if (abs(dy) <= abs(dx)) return End.Stay
-        val enough = height * PART
-        if ((if (dy < 0) ahead - dy else dy - ahead) >= height * BACK) return End.Stay
-        return when {
-            dy < 0 -> if (min(dy, ahead) < -enough) End.Open else End.Stay
-            max(dy, ahead) > enough -> End.Close
-            else -> End.Stay
-        }
+    /** Where a drag that `began` there, and would end at `aim`, comes to rest. */
+    fun rest(aim: Float, began: Float, rise: Float): Float = when {
+        began > rise + 1 -> max(aim, rise)
+        began < rise / 2 -> if (aim > rise * PART) rise else 0f
+        aim >= rise -> aim
+        else -> if (aim > rise * (1 - PART)) rise else 0f
+    }
+
+    /** `pull`: how far below its place it is, or would end up, in dp. */
+    fun closes(pull: Float, began: Float): Boolean = began < 1 && pull > AWAY
+}
+
+/** Where each poster that opens cards is on the screen, by row and title: a card grows out of its own and goes back into it. */
+class Posters {
+    private val at = HashMap<String, LayoutCoordinates>()
+
+    fun put(row: String, id: String, place: LayoutCoordinates) { at["$row|$id"] = place }
+    fun drop(row: String, id: String, place: LayoutCoordinates?) { if (at["$row|$id"] === place) at.remove("$row|$id") }
+
+    /** Null where it isn't to be seen. */
+    fun of(row: String, id: String, within: LayoutCoordinates): Rect? {
+        val it = at["$row|$id"]?.takeIf { it.isAttached && within.isAttached } ?: return null
+        val rect = within.localBoundingBoxOf(it, clipBounds = false)
+        return rect.takeIf { r -> r.width > 0 && r.overlaps(Rect(0f, 0f, within.size.width.toFloat(), within.size.height.toFloat())) }
     }
 }
 

@@ -41,6 +41,7 @@ class Way {
     var deck by mutableStateOf<CardDeck?>(null)
     var deckSource: DeckSource? = null
         private set
+    val posters = Posters()
 
     /** False where the title isn't among the row's any more. */
     fun deals(source: DeckSource, id: String): Boolean {
@@ -151,6 +152,8 @@ class Way {
             sources != null -> sources = null
             editing != null -> editing = null
             settings != null -> settings = null
+            // The full view goes back to its card first.
+            deck?.full == true -> deck = deck?.copy(full = false)
             deck != null -> closeDeck()
             way(tab).isNotEmpty() -> {
                 val left = way(tab).last()

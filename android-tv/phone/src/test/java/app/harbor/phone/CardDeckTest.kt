@@ -3,7 +3,7 @@ package app.harbor.phone
 import app.harbor.core.library.LibraryKind
 import app.harbor.core.library.LibraryView
 import app.harbor.phone.base.CardDeck
-import app.harbor.phone.base.CardDrag
+import app.harbor.phone.base.CardLift
 import app.harbor.phone.base.DeckSource
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.PhoneTab
@@ -37,18 +37,26 @@ class CardDeckTest {
         assertEquals("x", deck.takes(emptyList()).shown.id)
     }
 
-    @Test fun dragsMeanWhatTheySay() {
-        assertEquals(CardDrag.End.Stay, CardDrag.end(300f, 200f, 400f, 800f))
-        assertEquals(CardDrag.End.Open, CardDrag.end(10f, -200f, -210f, 800f))
-        assertEquals(CardDrag.End.Close, CardDrag.end(5f, 60f, 400f, 800f))
-        assertEquals(CardDrag.End.Stay, CardDrag.end(0f, 60f, 90f, 800f))
+    /** A drag that began on the card: a fifth of the way up is meant, and however hard it is thrown it stops at the top of the full view. */
+    @Test fun aCardDrawnUp() {
+        for ((aim, rests) in listOf(60f to 0f, 100f to 400f, 1200f to 400f, -80f to 0f)) assertEquals(rests, CardLift.rest(aim, began = 0f, rise = 400f))
     }
 
-    /** Drawn far and then flicked the other way: it is meant to stay. A finger that only shifts as it lifts takes nothing back. */
-    @Test fun aFlickBackTakesItBack() {
-        assertEquals(CardDrag.End.Stay, CardDrag.end(0f, 400f, 250f, 800f))
-        assertEquals(CardDrag.End.Stay, CardDrag.end(0f, -300f, -150f, 800f))
-        assertEquals(CardDrag.End.Close, CardDrag.end(0f, 300f, 285f, 800f))
+    /** A drag that began on the full view at its top: back to the card, or on down the page. */
+    @Test fun theFullViewDrawnDown() {
+        for ((aim, rests) in listOf(350f to 400f, 300f to 0f, -200f to 0f, 700f to 700f)) assertEquals(rests, CardLift.rest(aim, began = 400f, rise = 400f))
+    }
+
+    /** Further down the page, going back up stops at its top: another pull takes it to the card. */
+    @Test fun thePageScrolledBackUp() {
+        for ((aim, rests) in listOf(100f to 400f, 1100f to 1100f)) assertEquals(rests, CardLift.rest(aim, began = 900f, rise = 400f))
+    }
+
+    /** Only a pull that began on the card closes it, so one long pull from the full view doesn't go through to the page below. */
+    @Test fun onlyACardIsPulledAway() {
+        assertTrue(CardLift.closes(pull = 90f, began = 0f))
+        assertFalse(CardLift.closes(pull = 30f, began = 0f))
+        assertFalse(CardLift.closes(pull = 90f, began = 400f))
     }
 
     @Test fun theWatchlistCardShowsTheWholeList() {
@@ -76,7 +84,7 @@ class CardDeckTest {
         assertTrue(way.way(PhoneTab.Home).isEmpty())
     }
 
-    @Test fun closingTheFullPageBringsTheCardBack() {
+    @Test fun leavingAPageOpenedFromACardBringsTheCardBack() {
         val way = Way()
         way.deals(source(films("a", "b")), "b")
         val deck = way.deck
@@ -86,6 +94,33 @@ class CardDeckTest {
         assertEquals(deck, way.deck)
         way.startOver()
         assertNull(way.deck)
+    }
+
+    /** Back goes the way a pull does: from the full view to the card, and from there to the page. */
+    @Test fun backFromTheFullViewIsTheCard() {
+        val way = Way()
+        way.deals(source(films("a", "b")), "b")
+        way.deck = way.deck?.copy(full = true)
+        way.back()
+        assertEquals(false, way.deck?.full)
+        assertEquals("b", way.deck?.shown?.id)
+        way.back()
+        assertNull(way.deck)
+    }
+
+    @Test fun aPageOpenedFromTheFullViewLeadsBackToIt() {
+        val way = Way()
+        way.deals(source(films("a", "b")), "a")
+        way.deck = way.deck?.copy(full = true)
+        way.open(Page.Title(film("z")))
+        assertNull(way.deck)
+        way.back()
+        assertEquals(true, way.deck?.full)
+        assertEquals("r", way.deckSource?.row)
+    }
+
+    @Test fun aRowThatGoesOnKeepsTheFullView() {
+        assertTrue(CardDeck.of(films("a", "b"), "b", "r")!!.copy(full = true).takes(films("x", "b")).full)
     }
 
     @Test fun anotherTabHasNoCard() {

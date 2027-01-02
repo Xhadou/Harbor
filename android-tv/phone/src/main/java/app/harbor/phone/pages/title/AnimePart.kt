@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -56,25 +55,21 @@ internal fun NextAiring(state: TitleState) {
     Text(tr("Episode {n} airs {when}", "n" to next.episode, "when" to whenever), Modifier.padding(horizontal = Theme.inset), Theme.inkMuted, style = Type.footnote)
 }
 
-internal fun LazyListScope.animeCharacters(anime: AnimeDetails?) {
-    val all = anime?.characters.orEmpty()
-    if (all.isNotEmpty()) item("characters") {
-        Shelf(tr("Characters · {n}", "n" to all.size), all, { it.id }) { _, c -> Portrait(c.name, c.role?.let { Words.current.text(it) }, c.photo) }
-    }
+@Composable
+internal fun AnimeCharacters(all: List<AnimeDetails.Character>) {
+    Shelf(tr("Characters · {n}", "n" to all.size), all, { it.id }) { _, c -> Portrait(c.name, c.role?.let { Words.current.text(it) }, c.photo) }
 }
 
-internal fun LazyListScope.animeRelated(anime: AnimeDetails?, of: String) {
-    val all = anime?.related.orEmpty().distinctBy { it.meta.id }
-    if (all.isNotEmpty()) item("relatedAnime") {
-        val card = CardSize.poster(LocalPageWidth.current)
-        Shelf(tr("Related Anime"), all, { it.meta.id }) { _, r ->
-            Column(Modifier.width(card), Arrangement.spacedBy(6.dp)) {
-                PosterCard(r.meta, "related $of", width = card)
-                Text(
-                    TitleLine.joined(Words.current.text(r.relation), if (r.upcoming) tr("Upcoming") else null),
-                    color = Theme.inkMuted, style = Type.caption, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
+@Composable
+internal fun AnimeRelated(all: List<AnimeDetails.Related>, of: String) {
+    val card = CardSize.poster(LocalPageWidth.current)
+    Shelf(tr("Related Anime"), all, { it.meta.id }) { _, r ->
+        Column(Modifier.width(card), Arrangement.spacedBy(6.dp)) {
+            PosterCard(r.meta, "related $of", width = card)
+            Text(
+                TitleLine.joined(Words.current.text(r.relation), if (r.upcoming) tr("Upcoming") else null),
+                color = Theme.inkMuted, style = Type.caption, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

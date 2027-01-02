@@ -1,5 +1,6 @@
 package app.harbor.phone.look
 
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import app.harbor.core.base.tr
 import app.harbor.phone.base.CardDesk
+import app.harbor.phone.base.DeckSource
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalOpensDeck
 import app.harbor.phone.base.forViewer
@@ -87,10 +91,20 @@ fun PosterCard(title: Meta, row: String, modifier: Modifier = Modifier, width: D
             title, (width ?: 130.dp) * 1.5f,
             Modifier.fillMaxWidth().aspectRatio(2f / 3f).semantics { contentDescription = if (place != null) "$place. ${title.name}" else title.name; if (under.isNotEmpty()) stateDescription = under.joinToString(", ") }
                 .holdMenu(source, items = { titleMenu(title, desk) + more().ifEmpty { null }?.let { listOf(MenuItem.Line) + it }.orEmpty() }) { if (deck == null || !way.deals(deck, title.id)) way.open(title, from) }
-                .growsPage(from).clip(Theme.posterShape),
+                .growsPage(from).opensCard(title, deck).clip(Theme.posterShape),
         )
         if (place == null && (lined || under.isNotEmpty())) Fit(under.joinToString(" · ").ifEmpty { " " }, Type.caption, Modifier.clearAndSetSemantics { }, Theme.inkMuted, least = 0.75f)
     }
+}
+
+/** Says where on the screen this picture of a title is, for a card to grow out of it. */
+@Composable
+fun Modifier.opensCard(title: Meta, deck: DeckSource?): Modifier {
+    if (deck == null) return this
+    val posters = LocalWay.current.posters
+    val at = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    DisposableEffect(posters, deck.row, title.id) { onDispose { posters.drop(deck.row, title.id, at[0]) } }
+    return onPlaced { at[0] = it; posters.put(deck.row, title.id, it) }
 }
 
 /** One of the ten most watched, with its number before it. */

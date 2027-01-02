@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +52,7 @@ import app.harbor.phone.look.MenuButton
 import app.harbor.phone.look.MenuItem
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.SaysLayer
+import app.harbor.phone.look.Theme
 import app.harbor.phone.look.here
 import app.harbor.phone.look.press
 import app.harbor.phone.pages.discover.DiscoverPage
@@ -63,7 +65,6 @@ import app.harbor.phone.pages.settings.SettingsCover
 import app.harbor.phone.pages.sources.SeasonSheet
 import app.harbor.phone.pages.sources.SourcesSheet
 import app.harbor.phone.pages.title.CardDeckPage
-import app.harbor.phone.pages.title.PullsBack
 import app.harbor.phone.pages.trailers.TrailerPlayerLayer
 import app.harbor.tv.TvProfile
 import kotlinx.coroutines.delay
@@ -166,10 +167,10 @@ private fun TabPage(tab: PhoneTab, way: Way, stores: Stores, kept: SaveableState
                 CompositionLocalProvider(
                     LocalViewModelStoreOwner provides stores.of(key), LocalStep provides step, LocalTab provides tab, LocalInFront provides (inFront && step?.id == steps.lastOrNull()?.id),
                 ) {
-                    if (step == null) FirstPage(tab)
-                    // A page pulled up from a card goes back to it when pulled down at its top.
-                    else if (step.deck != null) PullsBack(way::back) { StepPage(step.page) }
-                    else StepPage(step.page)
+                    // Under a page that was opened from a card's full view lies that view and not this page: it isn't to shine through on the way there or back.
+                    val hidden = steps.getOrNull(steps.indexOfFirst { it.id == step?.id } + 1)?.deck?.full == true
+                    val cover = Theme.surface
+                    Box(Modifier.fillMaxSize().drawWithContent { if (hidden) drawRect(cover) else drawContent() }) { if (step == null) FirstPage(tab) else StepPage(step.page) }
                 }
             }
         }

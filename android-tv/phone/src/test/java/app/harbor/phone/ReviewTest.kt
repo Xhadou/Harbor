@@ -9,7 +9,6 @@ import app.harbor.phone.base.Way
 import app.harbor.phone.base.Feed
 import app.harbor.phone.pages.lists.continueFeed
 import app.harbor.phone.pages.lists.wallHead
-import app.harbor.phone.pages.title.PullBack
 import app.harbor.tv.Meta
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,17 +32,6 @@ class ReviewTest {
         held.value = listOf(film("a"), film("b"))
         watch.cancel()
         assertEquals(listOf(1, 2), seen)
-    }
-
-    @Test fun onlyAPullThatBeganAtTheTopGoesBack() {
-        val pull = PullBack(110f)
-        // Down the page, then back up past its top in one drag.
-        assertFalse(pull.scrolled(consumed = 200f, left = 0f))
-        assertFalse(pull.scrolled(consumed = 0f, left = 150f))
-        pull.ended()
-        assertFalse(pull.scrolled(consumed = 0f, left = 60f))
-        assertTrue(pull.scrolled(consumed = 0f, left = 60f))
-        assertFalse(pull.scrolled(consumed = 0f, left = 60f))
     }
 
     @Test fun aRowsHeadingOpensThatFeedsContinueWatching() {

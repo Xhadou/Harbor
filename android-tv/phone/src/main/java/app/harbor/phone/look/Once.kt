@@ -83,11 +83,11 @@ fun softMoves() = SoftMoves(Motion.quick.here(), if (LocalReduced.current) null 
 /**
  * What a list gets later fades in, what it loses fades out, and the rest moves over; what it begins with simply
  * stands there. [gap]: the room under each, unless it says so itself ([follows]); what is empty takes none.
- * [across]: a row's cards stand beside each other.
+ * [across]: a row's cards stand beside each other. [down]: how far all of it is pushed down just now, in pixels.
  */
-fun LazyListScope.softly(moves: SoftMoves, gap: Dp = 0.dp, across: Boolean = false, content: LazyListScope.() -> Unit) = Soft(this, moves, gap, across).content()
+fun LazyListScope.softly(moves: SoftMoves, gap: Dp = 0.dp, across: Boolean = false, down: (() -> Float)? = null, content: LazyListScope.() -> Unit) = Soft(this, moves, gap, across, down).content()
 
-private class Soft(private val under: LazyListScope, val moves: SoftMoves, val gap: Dp, val across: Boolean) : LazyListScope by under {
+private class Soft(private val under: LazyListScope, val moves: SoftMoves, val gap: Dp, val across: Boolean, val down: (() -> Float)?) : LazyListScope by under {
     override fun item(key: Any?, contentType: Any?, content: @Composable LazyItemScope.() -> Unit) =
         under.item(key, contentType) { val scope = this; Moves(this@Soft, scope) { scope.content() } }
 
@@ -97,7 +97,7 @@ private class Soft(private val under: LazyListScope, val moves: SoftMoves, val g
 
 @Composable
 private fun Moves(list: Soft, on: LazyItemScope, content: @Composable () -> Unit) {
-    val soft = with(on) { Modifier.animateItem(list.moves.fade, list.moves.move, list.moves.fade) }
+    val soft = with(on) { Modifier.animateItem(list.moves.fade, list.moves.move, list.moves.fade) }.then(if (list.down != null) Modifier.graphicsLayer { translationY = list.down() } else Modifier)
     if (list.across) Row(soft) { content() } else Under(list.gap, soft, content)
 }
 
