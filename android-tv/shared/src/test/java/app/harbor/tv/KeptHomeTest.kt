@@ -173,7 +173,7 @@ class KeptHomeTest {
         until("Home") { model.rows.isNotEmpty() }
         val once = asked.count { it.endsWith("/sync/v1/state") }
         model.enter(kid)
-        until("the child's") { !model.homeShort || asked.count { it.endsWith("/sync/v1/state") } > once }
+        until("the child's") { model.homeShort || asked.count { it.endsWith("/sync/v1/state") } > once }
         assertEquals(once, asked.count { it.endsWith("/sync/v1/state") })
         // On its own address the service is asked for all of it at once.
         assertEquals(1, once)
