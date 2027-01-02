@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.em
 import app.harbor.core.base.tr
 import app.harbor.phone.base.CardDesk
 import app.harbor.phone.base.LocalCardDesk
+import app.harbor.phone.base.LocalOpensDeck
+import app.harbor.phone.base.forViewer
 import app.harbor.phone.base.LocalWay
 import app.harbor.tv.Meta
 import kotlin.math.floor
@@ -77,13 +79,14 @@ fun PosterCard(title: Meta, row: String, modifier: Modifier = Modifier, width: D
     val desk = LocalCardDesk.current
     val way = LocalWay.current
     val from = "$row|${title.id}"
+    val deck = LocalOpensDeck.current?.forViewer(desk.kid)
     val under = listOfNotNull(note, if (desk.tellsWatched && desk.isWatched(title)) tr("Watched") else null)
     val source = remember { MutableInteractionSource() }
     Column(modifier.then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth()).sinks(source), Arrangement.spacedBy(6.dp)) {
         PosterArt(
             title, (width ?: 130.dp) * 1.5f,
             Modifier.fillMaxWidth().aspectRatio(2f / 3f).semantics { contentDescription = if (place != null) "$place. ${title.name}" else title.name; if (under.isNotEmpty()) stateDescription = under.joinToString(", ") }
-                .holdMenu(source, items = { titleMenu(title, desk) + more().ifEmpty { null }?.let { listOf(MenuItem.Line) + it }.orEmpty() }) { way.open(title, from) }
+                .holdMenu(source, items = { titleMenu(title, desk) + more().ifEmpty { null }?.let { listOf(MenuItem.Line) + it }.orEmpty() }) { if (deck == null || !way.deals(deck, title.id)) way.open(title, from) }
                 .growsPage(from).clip(Theme.posterShape),
         )
         if (place == null && (lined || under.isNotEmpty())) Fit(under.joinToString(" · ").ifEmpty { " " }, Type.caption, Modifier.clearAndSetSemantics { }, Theme.inkMuted, least = 0.75f)

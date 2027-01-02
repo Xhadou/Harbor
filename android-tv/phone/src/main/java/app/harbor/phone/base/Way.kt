@@ -36,6 +36,18 @@ class Way {
     /** The sources of a video, over whatever is open. */
     var sources by mutableStateOf<SourcesRequest?>(null)
     var editing by mutableStateOf<CollectionDraft?>(null)
+    /** A row's titles as swipeable cards over the open tab. */
+    var deck by mutableStateOf<CardDeck?>(null)
+    var deckSource: DeckSource? = null
+        private set
+
+    /** False where the title isn't among the row's any more. */
+    fun deals(source: DeckSource, id: String): Boolean {
+        deck = CardDeck.of(source.titles(), id, source.row) ?: return false
+        deckSource = source
+        return true
+    }
+    fun closeDeck() { deck = null; deckSource = null }
     private var up by mutableStateOf<PlaybackRequest?>(null)
     /** The film whose page is up. Whoever takes the page away ends the film with it. */
     var film: PlaybackRequest?
@@ -66,11 +78,13 @@ class Way {
     fun startOver() {
         ways.clear(); tops.clear(); tab = PhoneTab.Home
         wantsKeys = false; settings = null; sources = null; editing = null; film = null; from = null
+        closeDeck()
         told()
     }
 
     /** A tab in the bar was pressed: another one as it was left; the open one goes to its first page, then to its top. */
     fun press(next: PhoneTab, shrunk: Boolean = false) {
+        closeDeck()
         if (next == PhoneTab.Search) {
             val press = SearchPress.of(tab, way(PhoneTab.Search).isNotEmpty(), shrunk)
             val here = tab == PhoneTab.Search
@@ -87,7 +101,9 @@ class Way {
     fun open(page: Page, from: String? = this.from) {
         this.from = null
         settings = null
-        ways[tab] = way(tab) + Step(page, from)
+        // Opened from the cards, it takes them with it, to be there again on the way back.
+        ways[tab] = way(tab) + Step(page, from, deck = deck, source = deckSource)
+        closeDeck()
         told()
     }
 
@@ -96,6 +112,7 @@ class Way {
     /** One of the places, wherever it is: from Settings, a notification, an empty page. */
     fun turn(to: PhoneTab, page: Page? = null) {
         settings = null
+        closeDeck()
         tab = to
         if (page == null) ways.remove(to) else ways[to] = listOf(Step(page))
         told()
@@ -104,7 +121,7 @@ class Way {
     /** The page on top turns out to be another. False where something else is on top by now. */
     fun turn(page: Page, into: Page): Boolean {
         val top = front?.takeIf { it.page == page } ?: return false
-        ways[tab] = way(tab).dropLast(1) + Step(into, top.from)
+        ways[tab] = way(tab).dropLast(1) + Step(into, top.from, deck = top.deck, source = top.source)
         told()
         return true
     }
@@ -114,12 +131,15 @@ class Way {
 
     /** What a PIN holds from now on is left, with all that was opened from there. */
     fun leave(held: (Page) -> Boolean) {
+        // What the cards hold isn't asked one by one: they go.
+        closeDeck()
+        for ((t, way) in ways.toMap()) ways[t] = way.map { it.copy(deck = null, source = null) }
         for ((t, way) in ways.toMap()) way.indexOfFirst { held(it.page) }.takeIf { it >= 0 }?.let { ways[t] = way.take(it) }
         told()
     }
 
     /** What the back gesture has to close before the app: what lies over the tabs, the page, then any tab but Home. */
-    val canGoBack: Boolean get() = covered || way(tab).isNotEmpty() || tab != PhoneTab.Home
+    val canGoBack: Boolean get() = covered || deck != null || way(tab).isNotEmpty() || tab != PhoneTab.Home
 
     /** False: there is nothing left to close, and the app is left. */
     fun back(): Boolean {
@@ -128,7 +148,14 @@ class Way {
             sources != null -> sources = null
             editing != null -> editing = null
             settings != null -> settings = null
-            way(tab).isNotEmpty() -> { ways[tab] = way(tab).dropLast(1); told() }
+            deck != null -> closeDeck()
+            way(tab).isNotEmpty() -> {
+                val left = way(tab).last()
+                ways[tab] = way(tab).dropLast(1)
+                deck = left.deck
+                deckSource = left.source
+                told()
+            }
             tab != PhoneTab.Home -> { tab = PhoneTab.Home; told() }
             else -> return false
         }

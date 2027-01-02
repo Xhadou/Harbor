@@ -62,6 +62,8 @@ import app.harbor.phone.pages.search.SearchPage
 import app.harbor.phone.pages.settings.SettingsCover
 import app.harbor.phone.pages.sources.SeasonSheet
 import app.harbor.phone.pages.sources.SourcesSheet
+import app.harbor.phone.pages.title.CardDeckPage
+import app.harbor.phone.pages.title.PullsBack
 import app.harbor.phone.pages.trailers.TrailerPlayerLayer
 import app.harbor.tv.TvProfile
 import kotlinx.coroutines.delay
@@ -110,10 +112,10 @@ fun MainTabs(modifier: Modifier = Modifier, held: (String) -> Boolean = { false 
 
     val foot = BarSize.foot()
     // Settings lies over all of it, and a screen reader is to find only that.
-    Behind(modifier.fillMaxSize().then(if (way.settings != null) Modifier.clearAndSetSemantics { } else Modifier), {
+    Behind(modifier.fillMaxSize().then(if (way.settings != null || way.deck != null) Modifier.clearAndSetSemantics { } else Modifier), {
         val spec = Motion.quick.here<Float>()
         AnimatedContent(way.tab, Modifier.fillMaxSize(), { fadeIn(spec) togetherWith fadeOut(spec) }, label = "tabs") { tab ->
-            CompositionLocalProvider(LocalBarRoom provides foot + BarSize.high) { TabPage(tab, way, stores, kept, inFront = tab == way.tab && !way.covered) }
+            CompositionLocalProvider(LocalBarRoom provides foot + BarSize.high) { TabPage(tab, way, stores, kept, inFront = tab == way.tab && !way.covered && way.deck == null) }
         }
     }) {
         ButtonsShade(Modifier.align(Alignment.BottomCenter))
@@ -124,6 +126,8 @@ fun MainTabs(modifier: Modifier = Modifier, held: (String) -> Boolean = { false 
         }
         SaysLayer(Modifier.align(Alignment.BottomCenter).padding(bottom = foot + BarSize.high + 12.dp))
     }
+
+    CardDeckPage(way.deck)
 
     // It stands over the player as well, so it goes while a film is up and is there again after it: a moment later,
     // or it would come up while the film's page still goes and fill the screen.
@@ -161,7 +165,12 @@ private fun TabPage(tab: PhoneTab, way: Way, stores: Stores, kept: SaveableState
             kept.SaveableStateProvider(key) {
                 CompositionLocalProvider(
                     LocalViewModelStoreOwner provides stores.of(key), LocalStep provides step, LocalTab provides tab, LocalInFront provides (inFront && step?.id == steps.lastOrNull()?.id),
-                ) { if (step == null) FirstPage(tab) else StepPage(step.page) }
+                ) {
+                    if (step == null) FirstPage(tab)
+                    // A page pulled up from a card goes back to it when pulled down at its top.
+                    else if (step.deck != null) PullsBack(way::back) { StepPage(step.page) }
+                    else StepPage(step.page)
+                }
             }
         }
     }

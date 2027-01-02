@@ -79,7 +79,13 @@ sealed interface Page {
 }
 
 /** One page on a tab's way. */
-data class Step(val page: Page, /** The card it grew out of (`growsPage`). */ val from: String? = null, val id: String = UUID.randomUUID().toString())
+data class Step(
+    val page: Page,
+    /** The card it grew out of (`growsPage`). */
+    val from: String? = null, val id: String = UUID.randomUUID().toString(),
+    /** The swipeable cards it was opened from, which are there again as it is left. */
+    val deck: CardDeck? = null, val source: DeckSource? = null,
+)
 
 /** What the sources list is for: a title, and the episode when it is a show. */
 data class SourcesRequest(

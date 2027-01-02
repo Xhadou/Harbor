@@ -134,9 +134,11 @@ private fun OwnHome() {
                 is HomePart.Titles -> {
                     val r = part.row
                     val all = { way.open(allOf(r, desk.addons)) }
-                    if (r.id == Because.KEY) BecauseShelf(r, all)
+                    // The row as it is when the cards ask.
+                    val deck = DeckSource(r.id, { model?.state?.value?.content?.rows?.firstOrNull { it.id == r.id }?.items ?: r.items }, { model?.more(r.id) })
+                    if (r.id == Because.KEY) BecauseShelf(r, deck, all)
                     else Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TitleShelf(r.id, r.title, r.items, note = r.addon, ranked = r.ranked, more = all, goesOn = { model?.more(r.id) })
+                        TitleShelf(r.id, r.title, r.items, note = r.addon, ranked = r.ranked, more = all, goesOn = { model?.more(r.id) }, deck = deck)
                         if (r.id == seeAll) SeeAllButton(r.title, go = all)
                     }
                 }
@@ -201,11 +203,11 @@ private fun ContinueTile(item: PlayShown, modifier: Modifier) {
 
 /** Home's row about what was watched last: its first title large, the rest as posters. */
 @Composable
-private fun BecauseShelf(r: ShelfRow, more: () -> Unit) {
+private fun BecauseShelf(r: ShelfRow, deck: DeckSource, more: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ShelfHead(r.title, more = more)
-        r.items.firstOrNull()?.let { first -> key(first.id) { FeatureCard(first, r.id) } }
-        if (r.items.size > 1) TitleShelf("${r.id}-rest", r.title, r.items.drop(1), headless = true)
+        r.items.firstOrNull()?.let { first -> key(first.id) { FeatureCard(first, r.id, deck = deck) } }
+        if (r.items.size > 1) TitleShelf("${r.id}-rest", r.title, r.items.drop(1), headless = true, deck = deck)
     }
 }
 

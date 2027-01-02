@@ -16,6 +16,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import app.harbor.phone.base.DeckSource
+import app.harbor.phone.base.LocalOpensDeck
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,12 +83,14 @@ fun <T> Shelf(
 
 /** A row of titles as every page has it: posters, or the ten most watched with their numbers. */
 @Composable
-fun TitleShelf(id: String, title: String, items: List<Meta>, modifier: Modifier = Modifier, note: String? = null, ranked: Boolean = false, more: (() -> Unit)? = null, goesOn: (() -> Unit)? = null, headless: Boolean = false) {
+fun TitleShelf(id: String, title: String, items: List<Meta>, modifier: Modifier = Modifier, note: String? = null, ranked: Boolean = false, more: (() -> Unit)? = null, goesOn: (() -> Unit)? = null, headless: Boolean = false, deck: DeckSource? = null) {
     val desk = LocalCardDesk.current
     val width = CardSize.poster(LocalPageWidth.current)
     val lined = !ranked && desk.tellsWatched && items.any(desk::isWatched)
-    Shelf(title, items, { it.id }, modifier, note, if (ranked) 4.dp else Theme.gap, more = more, goesOn = goesOn, headless = headless) { i, t ->
-        if (ranked) RankedCard(t, i + 1, id, width) else PosterCard(t, id, width = width, lined = lined)
+    CompositionLocalProvider(LocalOpensDeck provides deck) {
+        Shelf(title, items, { it.id }, modifier, note, if (ranked) 4.dp else Theme.gap, more = more, goesOn = goesOn, headless = headless) { i, t ->
+            if (ranked) RankedCard(t, i + 1, id, width) else PosterCard(t, id, width = width, lined = lined)
+        }
     }
 }
 

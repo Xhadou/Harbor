@@ -189,7 +189,17 @@ private fun Hero(state: TitleState, art: String?, tall: androidx.compose.ui.unit
             val long = m.logoArt == null && m.name.length > 40
             TitleMark(m, width = if (long) 290.dp else 270.dp, height = 100.dp, font = if (long) Type.title2.bold else Type.largeTitle.bold)
             Text(facts(state), color = Color.White.copy(alpha = 0.72f), style = Type.subheadline.medium.copy(lineBreak = LineBreak.Heading), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (!failed) {
+            if (!failed) PlayButton(state, model)
+        }
+    }
+}
+
+/** Play, or Resume, of the film or the episode that is next; held, the sources. */
+@Composable
+internal fun PlayButton(state: TitleState, model: TitleModel?) {
+    val desk = LocalTitles.current
+    val way = LocalWay.current
+    val m = state.meta
                 val today = desk.today()
                 val upcoming = state.isMovie && ReleaseDates.isUpcomingYear(m.releaseInfo, today) ||
                     !state.isMovie && m.videos.isNotEmpty() && m.videos.all { v -> (ReleaseDates.days(v.released, today) ?: 0) > 0 }
@@ -198,12 +208,9 @@ private fun Hero(state: TitleState, art: String?, tall: androidx.compose.ui.unit
                 // Which episode it is isn't known before the details are there.
                 val waits = model != null && !state.arrived && !state.isMovie
                 HeldButton(act.words, act.symbol, { listOf(MenuItem.Deed(tr("Sources"), "list.bullet") { way.play(state, desk, opening?.episode, list = true) }) }, busy = waits) { way.play(state, desk, opening?.episode, list = act.asks) }
-            }
-        }
-    }
 }
 
-private fun facts(state: TitleState): String {
+internal fun facts(state: TitleState): String {
     val m = state.meta
     val seasons = state.seasons.count { it > 0 }
     val length = if (state.isMovie) m.runtime?.let(TitleLine::minutes) else if (seasons > 1) tr("{n} seasons", "n" to seasons) else null
@@ -216,7 +223,7 @@ private fun facts(state: TitleState): String {
 
 /** Watchlist, Sources, Trailer and Download side by side. */
 @Composable
-private fun Buttons(state: TitleState, model: TitleModel?, episodes: EpisodesModel?) {
+internal fun Buttons(state: TitleState, model: TitleModel?, episodes: EpisodesModel?, trailer: Boolean = true) {
     val desk = LocalTitles.current
     val way = LocalWay.current
     val cards = LocalCardDesk.current
@@ -228,7 +235,7 @@ private fun Buttons(state: TitleState, model: TitleModel?, episodes: EpisodesMod
         }
         ActLabel("list.bullet", tr("Sources"), Modifier.weight(1f), enabled = state.arrived || state.isMovie) { way.play(state, desk, state.opening?.episode, list = true) }
         val trailers = cards.trailers(m)
-        if (trailers?.isEmpty() != true) ActLabel("play.rectangle", tr("Trailer"), Modifier.weight(1f), busy = trailers == null && model != null) { cards.playTrailer(m) }
+        if (trailer && trailers?.isEmpty() != true) ActLabel("play.rectangle", tr("Trailer"), Modifier.weight(1f), busy = trailers == null && model != null) { cards.playTrailer(m) }
         desk.saving?.let { DownloadButton(it, state, episodes, Modifier.weight(1f)) }
     }
 }

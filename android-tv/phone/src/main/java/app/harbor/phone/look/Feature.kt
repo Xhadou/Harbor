@@ -22,6 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.phone.base.DeckSource
+import app.harbor.phone.base.forViewer
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalWay
 import app.harbor.tv.Meta
@@ -40,7 +42,7 @@ fun SeeAllButton(title: String, modifier: Modifier = Modifier, go: () -> Unit) =
 
 /** One title shown large: its picture, what it is, and the two things to do with it. [row]: where it stands, for the page to grow out of this very card. */
 @Composable
-fun FeatureCard(title: Meta, row: String, modifier: Modifier = Modifier, open: ((String) -> Unit)? = null) {
+fun FeatureCard(title: Meta, row: String, modifier: Modifier = Modifier, deck: DeckSource? = null) {
     val desk = LocalCardDesk.current
     val way = LocalWay.current
     val feel = LocalHapticFeedback.current
@@ -49,7 +51,10 @@ fun FeatureCard(title: Meta, row: String, modifier: Modifier = Modifier, open: (
     val shape = RoundedCornerShape(20.dp)
     val press = remember { MutableInteractionSource() }
     Column(modifier.padding(horizontal = Theme.inset).fillMaxWidth().growsPage(source, 20.dp).clip(shape).background(Theme.surface)) {
-        Column(Modifier.fillMaxWidth().sinks(press).holdMenu(press, items = { titleMenu(title, desk) }) { open?.invoke(source) ?: way.open(title, source) }) {
+        Column(Modifier.fillMaxWidth().sinks(press).holdMenu(press, items = { titleMenu(title, desk) }) {
+            val deals = deck?.forViewer(desk.kid)
+            if (deals == null || !way.deals(deals, title.id)) way.open(title, source)
+        }) {
             Art(wideArt(title), width, Modifier.size(width, width * 0.56f), or = title.background, without = title.name)
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp), Arrangement.spacedBy(4.dp)) {
                 Text(title.name, style = Type.title3.bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
