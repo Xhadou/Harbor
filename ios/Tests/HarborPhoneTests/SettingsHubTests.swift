@@ -64,4 +64,13 @@ struct SettingsHubTests {
         #expect(SettingsHub.stacks(.xxLarge))
         #expect(SettingsHub.stacks(.accessibility5))
     }
+
+    /// A swipe from the edge goes back one step: out of a search before it is out of Settings.
+    @Test func aSwipeEndsASearchFirst() {
+        let door = SettingsWay()
+        door.searching = true
+        #expect(door.swipeEndsSearch())
+        #expect(!door.searching)
+        #expect(!door.swipeEndsSearch())
+    }
 }

@@ -94,6 +94,9 @@ private fun Shortcut(catalog: SettingsCatalog, id: String, modifier: Modifier) {
     ) {
         Symbol(page.symbol, size = 26.dp)
         Text(tr(page.label), style = Type.footnote.medium.copy(hyphens = Hyphens.Auto), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (id == "trackers") trackersConnected()?.let {
+            Text(it, color = Theme.inkMuted, style = Type.caption2, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 

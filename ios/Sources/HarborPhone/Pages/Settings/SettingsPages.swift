@@ -20,28 +20,28 @@ struct SettingsPages: View {
 private struct RootPage: View {
     @Environment(AppModel.self) private var app
     @State private var query = ""
-    @State private var searching = false
+    @State private var door = SettingsWay.shared
     @FocusState private var typing: Bool
     @State private var update: UpdateNotice?
 
     var body: some View {
         Group {
-            if searching {
+            if door.searching {
                 List { if !query.isEmpty { Found(query: query) } }
                     .settingsList()
-                    .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search settings"))
+                    .searchable(text: $query, isPresented: $door.searching, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search settings"))
                     // Asked for by the button, so the keyboard comes with the field.
                     .searchFocused($typing).onAppear { typing = true }
             } else { HubPage(update: update) }
         }
         .navigationTitle(tr("nav.settings")).navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text(searching ? tr("nav.settings") : "").font(.headline) }
+            ToolbarItem(placement: .principal) { Text(door.searching ? tr("nav.settings") : "").font(.headline) }
             ToolbarItem(placement: .topBarLeading) { Button { app.closeSettings() } label: { Image(systemName: "chevron.backward") }.accessibilityLabel(tr("Back")) }
-            if !searching { ToolbarItem(placement: .topBarTrailing) { Button { searching = true } label: { Image(systemName: "magnifyingglass") }.accessibilityLabel(tr("Search settings")) } }
+            if !door.searching { ToolbarItem(placement: .topBarTrailing) { Button { door.searching = true } label: { Image(systemName: "magnifyingglass") }.accessibilityLabel(tr("Search settings")) } }
         }
-        .onChange(of: searching) { _, on in if !on { query = "" } }
-        .animation(Motion.quick, value: searching)
+        .onChange(of: door.searching) { _, on in if !on { query = "" } }
+        .animation(Motion.quick, value: door.searching)
         .animation(Motion.quick, value: update?.newer)
         .task {
             guard update == nil else { return }

@@ -14,9 +14,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.harbor.core.base.tr
 import app.harbor.phone.base.SettingsOpening
 import app.harbor.phone.look.*
 
@@ -29,6 +34,11 @@ fun SettingsCover(opening: SettingsOpening?) {
     val turns = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     // With Android's animations off it fades where it would move.
     val reduced = LocalReduced.current
+    // Else the keyboard of the page underneath stays up, over the PIN pad.
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val open = opening != null
+    LaunchedEffect(open) { if (open) { focus.clearFocus(force = true); keyboard?.hide() } }
     AnimatedVisibility(
         opening != null,
         enter = if (reduced) fadeIn(Motion.open.here()) else slideInHorizontally(Motion.open.spec()) { turns * it },
@@ -38,7 +48,7 @@ fun SettingsCover(opening: SettingsOpening?) {
         val shown = last ?: return@AnimatedVisibility
         // Nothing under it is to be touched through it.
         // The keyboard takes its room from the page, so that a field low on it stays in sight.
-        Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { } }.imePadding()) {
+        Box(Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures { } }.semantics { paneTitle = tr("nav.settings") }.imePadding()) {
             CompositionLocalProvider(LocalContentColor provides Theme.ink, LocalBarRoom provides 16.dp) { SettingsSheet(shown) }
             SaysLayer(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp))
         }

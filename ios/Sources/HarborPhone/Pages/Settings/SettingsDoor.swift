@@ -14,6 +14,8 @@ final class SettingsWay {
     var found: String?
     /// The tracker that is being connected. Here and not in its row: a sheet on a section belongs to each of its rows, and the row goes once it is connected.
     var connects: Tracker?
+    /// The first page is being searched. Here, because the swipe from the edge ends that before it ends Settings.
+    var searching = false
     @ObservationIgnored private var wanted: String?
 
     static func front(_ app: AppModel) -> Front? { app.center.asksParent ? .parent : app.center.asksPin ? .pin : app.center.isOpen ? .settings : nil }
@@ -55,7 +57,14 @@ final class SettingsWay {
         app.extras.addons.sheet = nil
     }
 
-    func startOver() { path = []; found = nil; connects = nil; wanted = nil }
+    func startOver() { path = []; found = nil; connects = nil; wanted = nil; searching = false }
+
+    /// True where the swipe was used up on a search.
+    func swipeEndsSearch() -> Bool {
+        guard searching else { return false }
+        searching = false
+        return true
+    }
 }
 
 /// Settings over the tabs, or the PIN that guards it, on one page from the side: the one fades into the other.
@@ -85,7 +94,11 @@ struct SettingsLayer: ViewModifier {
                 .ignoresSafeArea(.container, edges: .horizontal)
             }
             .onChange(of: way.settings, initial: true) { _, now in if now != nil || SettingsWay.front(app) == .settings { door.asked(now, app, way) } }
-            .onChange(of: front) { _, now in door.turned(now, app, way) }
+            .onChange(of: front) { old, now in
+                // Else the keyboard of the page underneath stays up, over the PIN pad.
+                if old == nil { System.endTyping() }
+                door.turned(now, app, way)
+            }
             // Opened again before it had gone: it stands where it belongs.
             .onChange(of: front != nil) { _, open in if open { drawn = 0 } }
     }
@@ -96,7 +109,7 @@ struct SettingsLayer: ViewModifier {
             // Further in, the system's own swipe goes back a page.
             .overlay(alignment: .leading) { if SettingsWay.front(app) == .pin || door.path.isEmpty { edge(width) } }
             .offset(x: direction == .rightToLeft ? -drawn : drawn)
-            .accessibilityAddTraits(.isModal).accessibilityAction(.escape) { close() }
+            .accessibilityAddTraits(.isModal).accessibilityAction(.escape) { if !door.swipeEndsSearch() { close() } }
             .onDisappear { drawn = 0; door.forget(app) }
     }
 
@@ -105,9 +118,9 @@ struct SettingsLayer: ViewModifier {
         Color.clear.frame(width: 18).contentShape(.rect).ignoresSafeArea()
             .gesture(DragGesture(minimumDistance: 10, coordinateSpace: .global)
                 .updating($held) { _, state, _ in state = true }
-                .onChanged { drawn = max(0, along($0.translation.width)) }
+                .onChanged { if !door.searching { drawn = max(0, along($0.translation.width)) } }
                 .onEnded {
-                    if along($0.translation.width) > width / 3 || along($0.predictedEndTranslation.width) > width * 0.6 { close() }
+                    if along($0.translation.width) > width / 3 || along($0.predictedEndTranslation.width) > width * 0.6, !door.swipeEndsSearch() { close() }
                 })
             // Let go short of the way out, or taken away: back into place.
             .onChange(of: held) { _, now in if !now, SettingsWay.front(app) != nil { withAnimation(Motion.close) { drawn = 0 } } }

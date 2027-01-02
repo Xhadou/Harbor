@@ -85,6 +85,9 @@ struct HubPage: View {
                 VStack(spacing: 8) {
                     p.navigationMark(size: 26)
                     Text(tr(p.label)).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                    if id == "trackers", let connected = app.trackersConnected {
+                        Text(connected).font(.caption2).foregroundStyle(Theme.inkMuted).lineLimit(2).multilineTextAlignment(.center)
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 14).padding(.horizontal, 4)
                 .foregroundStyle(Theme.ink).background(Theme.surface, in: .rect(cornerRadius: Self.corner))
