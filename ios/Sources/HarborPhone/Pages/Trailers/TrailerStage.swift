@@ -106,7 +106,7 @@ final class TrailerStage {
     }
 
     /// Runs until the trailer is over, or the task is ended: then the picture is back and the player gone.
-    func play(in s: Spot, after rest: Duration, loud usual: Bool, _ ids: () async -> [String]) async {
+    func play(in s: Spot, after rest: Duration, loud usual: Bool, cellular: Bool = false, _ ids: () async -> [String]) async {
         guard !ended.contains(s.title) else { return }
         turns += 1
         let mine = turns
@@ -119,7 +119,7 @@ final class TrailerStage {
         spot = s
         defer { if spot == s { close() } }
         for turn in 0..<2 {
-            switch await show(a, s, loud: loud ?? usual) {
+            switch await show(a, s, loud: loud ?? usual, cellular: cellular) {
             case .over: saw(s.title); return
             case .left: return
             case .broken:
@@ -131,8 +131,9 @@ final class TrailerStage {
 
     private enum End { case over, left, broken }
 
-    private func show(_ a: TrailerAddress, _ s: Spot, loud: Bool) async -> End {
-        let item = AVPlayerItem(url: a.url), gauge = AVPlayerItemVideoOutput(pixelBufferAttributes: [
+    private func show(_ a: TrailerAddress, _ s: Spot, loud: Bool, cellular: Bool) async -> End {
+        // One that plays by itself costs no mobile data unless that was allowed, also where Wi-Fi is weak.
+        let item = AVPlayerItem(asset: AVURLAsset(url: a.url, options: [AVURLAssetAllowsCellularAccessKey: cellular])), gauge = AVPlayerItemVideoOutput(pixelBufferAttributes: [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: 160, kCVPixelBufferHeightKey as String: 90,
         ])
         item.preferredForwardBufferDuration = 10
@@ -341,7 +342,7 @@ private struct PlaysTrailer: ViewModifier {
             }
             .task(id: Ask(spot: spot, on: leave.given)) {
                 guard leave.given, let title, let spot else { return }
-                await TrailerStage.shared.play(in: spot, after: after, loud: mode == .sound) {
+                await TrailerStage.shared.play(in: spot, after: after, loud: mode == .sound, cellular: choice.mobile(app)) {
                     if let ids { await ids() } else { await TrailerStage.shared.ids(title, app) }
                 }
             }

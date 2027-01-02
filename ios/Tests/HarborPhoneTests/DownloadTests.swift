@@ -154,6 +154,14 @@ struct DownloadRuleTests {
         #expect(DownloadRoom.rest(d) == 0)
     }
 
+    /// A phone brings mobile data in beside a weak Wi-Fi: it is on Wi-Fi for as long as that is used too.
+    @Test func wifiInUseIsWifi() {
+        #expect(DownloadNet.way(satisfied: true, wifi: true, cellular: true) == .wifi)
+        #expect(DownloadNet.way(satisfied: true, wifi: false, cellular: true) == .mobile)
+        #expect(DownloadNet.way(satisfied: true, wifi: false, cellular: false) == .wifi)
+        #expect(DownloadNet.way(satisfied: false, wifi: true, cellular: true) == .none)
+    }
+
     @Test func aPhoneOnMobileDataWaitsUnlessItMayUseIt() {
         #expect(DownloadNet.wait(.mobile, mobile: false) == .wifi)
         #expect(DownloadNet.wait(.mobile, mobile: true) == nil)
