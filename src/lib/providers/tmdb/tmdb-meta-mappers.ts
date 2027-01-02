@@ -27,6 +27,7 @@ export type RawMovie = {
   backdrop_path?: string | null;
   release_date?: string;
   vote_average?: number;
+  vote_count?: number;
   genre_ids?: number[];
   adult?: boolean;
   original_language?: string;
@@ -41,6 +42,7 @@ export type RawSeries = {
   backdrop_path?: string | null;
   first_air_date?: string;
   vote_average?: number;
+  vote_count?: number;
   genre_ids?: number[];
   adult?: boolean;
   original_language?: string;
@@ -105,6 +107,7 @@ export const movieMeta = (m: RawMovie, englishName?: string, language?: string):
     releaseInfo: year(m.release_date),
     releaseDate: m.release_date,
     imdbRating: rating(m.vote_average),
+    voteCount: m.vote_count,
     adult: m.adult,
     genres: genresFromIds(m.genre_ids, "movie"),
   };
@@ -144,6 +147,7 @@ export const seriesMeta = (s: RawSeries, englishName?: string, language?: string
     releaseInfo: year(s.first_air_date),
     releaseDate: s.first_air_date,
     imdbRating: rating(s.vote_average),
+    voteCount: s.vote_count,
     adult: s.adult,
     genres: genresFromIds(s.genre_ids, "tv"),
   };

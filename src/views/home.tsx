@@ -229,7 +229,6 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
   const [localWatched, setLocalWatched] = useState<WatchedSet>(() => recentlyPlayed());
   useEffect(() => subscribePlayback(() => setLocalWatched(recentlyPlayed())), []);
   const [heroPool, setHeroPool] = useState<Meta[]>([]);
-  const [heroRows, setHeroRows] = useState<string[]>([]);
   const [heroReady, setHeroReady] = useState(false);
   useEffect(() => {
     if (!active || !heroReady) return;
@@ -314,7 +313,7 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
           return [] as AddonRow[];
         });
 
-      let built: { rows: HomeRow[]; hero: Meta[]; heroRows?: string[]; failed?: number } = {
+      let built: { rows: HomeRow[]; hero: Meta[]; failed?: number } = {
         rows: [],
         hero: [],
       };
@@ -351,7 +350,6 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
       commitRows(mergeRows(built.rows, []));
       if (!degraded || built.hero.length > 0) {
         setHeroPool(built.hero);
-        setHeroRows(built.heroRows ?? []);
       }
       setHeroReady(true);
       if (settings.heroFeed && settings.heroFeed !== "classic") {
@@ -360,7 +358,6 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
           .then((feed) => {
             if (cancelled || feed.length < 4) return;
             setHeroPool(feed);
-            setHeroRows([]);
           });
       }
 
@@ -1130,28 +1127,6 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
         push(m);
         if (out.length >= 4) break;
       }
-    } else if (skipWatched && heroRows.length > 0) {
-      for (const key of heroRows) {
-        const row = rows.find((r) => r.key === key);
-        const next = row?.metas.find(
-          (m) =>
-            typeof m.id === "string" &&
-            (m.background || m.poster) &&
-            !seen.has(m.id) &&
-            !watched(m),
-        );
-        if (next) push(next);
-        if (out.length >= 4) break;
-      }
-      // A degraded rebuild can drop the remembered source rows while the pool is
-      // still valid; fall back to it so the hero never disappears this way.
-      if (out.length < 4) {
-        for (const m of heroPool) {
-          if (watched(m)) continue;
-          push(m);
-          if (out.length >= 4) break;
-        }
-      }
     } else {
       for (const m of heroPool) {
         if (watched(m)) continue;
@@ -1160,7 +1135,7 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
       }
     }
     return out;
-  }, [heroPool, heroSourceRow, heroRows, rows, settings.hideWatchedInHero, heroWatched]);
+  }, [heroPool, heroSourceRow, settings.hideWatchedInHero, heroWatched]);
 
   const scrollRef = useRef<HTMLElement>(null);
   const [scrollEl, setScrollEl] = useState<HTMLElement | null>(null);
