@@ -14,6 +14,9 @@ private struct SearchView: View {
     /// It keeps the words while the profile is in use, so whoever comes back from a title finds them.
     @Bindable var search: SearchModel
     @State private var scope = SearchScope.all
+    /// Of the trending row, before anything is typed.
+    @State private var resting = SearchScope.all
+    @State private var trending = (movies: [TitleRef](), shows: [TitleRef]())
     @State private var sagas = SagaFinds()
     @State private var pictures: KindPictures?
     @State private var way = Way.shared
@@ -31,42 +34,68 @@ private struct SearchView: View {
     }
 
     var body: some View {
-        let list = list, asking = search.asking
+        let list = list, asking = search.asking, writing = writes || !search.text.isEmpty
+        let top = SearchTrending.mix(movies: trending.movies, shows: trending.shows, scope: resting, locked: app.heldPlaces)
         ScrollViewReader { reader in
             List {
                 if search.links.link != nil { LinkCard(desk: search.links).plainLine().transition(.opacity) }
                 else if asking { found(list) }
-                else { SearchStart(session: session, search: search, pictures: pictures?.rules == KindPictures.rules(session, app.heldTitles) ? pictures : nil) }
+                else { SearchStart(session: session, search: search, trending: top, pictures: pictures?.rules == KindPictures.rules(session, app.heldTitles) ? pictures : nil) }
             }
-            .pageList().scrollDismissesKeyboard(.immediately)
+            .listStyle(.plain).scrollContentBackground(.hidden).environment(\.defaultMinListRowHeight, 1).scrollDismissesKeyboard(.immediately)
+            .background {
+                Theme.canvas.overlay(alignment: .top) { SearchGlow(colour: app.active?.color).opacity(writing ? 0 : 1) }.ignoresSafeArea()
+            }
             .overlay { if asking, search.links.link == nil, list.isEmpty { empty.transition(.opacity) } }
             .animation(Motion.quick, value: list).animation(Motion.quick, value: scope)
+            .animation(Motion.quick, value: top).animation(Motion.quick, value: writing)
             .navigationTitle(tr("Search")).toolbarTitleDisplayMode(.inlineLarge)
-            // The large name stands in the bar's own line: under it, it is folded away the first time the tab is opened and there
-            // the next. The field is always there: left to iOS, it hides until the page is pulled down.
-            .searchable(text: $search.text, placement: .navigationBarDrawer(displayMode: .always), prompt: session.isKid ? tr("Search movies, shows…") : tr("Search movies, shows, people..."))
-            // Focus and not `isPresented`: that one brings the keyboard only once the field has arrived.
-            .searchFocused($writes).onChange(of: way.wantsKeys, initial: true) {
+            // While it is written the field has the top of the page to itself.
+            .toolbarVisibility(writing ? .hidden : .visible, for: .navigationBar)
+            .safeAreaBar(edge: .top, spacing: 0) {
+                VStack(spacing: 10) {
+                    SearchField(text: $search.text, writes: $writes, prompt: prompt(top), done: remember)
+                    ScopePills(scopes: writing ? scopes : scopes.filter { $0 != .people }, on: writing ? $scope : $resting)
+                }
+                .padding(.bottom, 8)
+            }
+            .onChange(of: way.wantsKeys, initial: true) {
                 guard way.wantsKeys else { return }
                 way.wantsKeys = false
                 // Whoever is about to type begins at the top: the last searches are there.
-                if !asking { reader.scrollTo(SearchStart.top(search), anchor: .top) }
+                if !asking { reader.scrollTo(SearchStart.top, anchor: .top) }
                 writes = true
             }
-            .searchScopes($scope, activation: .onTextEntry) { ForEach(scopes) { Text($0.name).tag($0) } }
-            .autocorrectionDisabled().textInputAutocapitalization(.never)
-            .onSubmit(of: .search, remember)
             .onChange(of: search.asking) { _, on in if !on { scope = .all } }
             .task(id: app.heldTitles) {
                 let held = app.heldTitles
                 if pictures?.rules != KindPictures.rules(session, held) { pictures = KindPictures(session, held) }
             }
             .task(id: search.text) { await sagas.look(search.text, session) }
+            .task(id: TrendingAsked(held: app.heldTitles, on: Reach.shared.on)) { await look() }
             .sensoryFeedback(.selection, trigger: scope)
         }
     }
 
     private func remember() { if app.keepsSearches { search.remember() } }
+
+    private struct TrendingAsked: Equatable { let held: Set<Place>, on: Bool }
+
+    /// TMDB's list isn't filtered by age: a child gets none.
+    private func look() async {
+        guard !session.isKid, session.hasKey else { trending = ([], []); return }
+        let from = session.browsing(app.heldTitles)
+        async let movies = try? from.trending("movie")
+        async let shows = try? from.trending("tv")
+        let got = await (movies: (movies ?? []).map(TitleRef.init), shows: (shows ?? []).map(TitleRef.init))
+        // A failure keeps what is shown.
+        if !Task.isCancelled, !got.movies.isEmpty || !got.shows.isEmpty { trending = got }
+    }
+
+    private func prompt(_ top: [TitleRef]) -> String {
+        if session.isKid { return tr("Search movies, shows…") }
+        return top.first.map { tr("Search “{title}”", ["title": $0.name]) } ?? tr("Search movies, shows, people...")
+    }
 
     @ViewBuilder private func found(_ list: SearchList) -> some View {
         if let i = search.intent, scope == .all, !app.heldPlaces.leaves([i.kind]).isEmpty {

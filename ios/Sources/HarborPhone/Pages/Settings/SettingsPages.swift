@@ -27,7 +27,10 @@ private struct RootPage: View {
     var body: some View {
         Group {
             if door.searching {
-                List { if !query.isEmpty { Found(query: query) } }
+                List {
+                    if query.isEmpty { SettingsBeforeSearch(pick: { query = $0 }, go: Found.go) }
+                    else { Found(query: query) }
+                }
                     .settingsList()
                     .searchable(text: $query, isPresented: $door.searching, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search settings"))
                     // Asked for by the button, so the keyboard comes with the field.
@@ -62,12 +65,12 @@ private struct Found: View {
         let all = SettingsCatalog.hits(app), hits = SettingsCatalog.search(all).matches(query).prefix(40).map { all[$0] }
         if hits.isEmpty { Unfound(query: query).listRowBackground(Color.clear) } else {
             ForEach(hits) { h in
-                Button { go(h) } label: { Line(tr(h.row.label), tr(h.page.label) == tr(h.row.label) ? nil : tr(h.page.label)) }
+                Button { Self.go(h) } label: { Line(tr(h.row.label), tr(h.page.label) == tr(h.row.label) ? nil : tr(h.page.label)) }
             }
         }
     }
 
-    private func go(_ h: SettingsCatalog.Hit) {
+    static func go(_ h: SettingsCatalog.Hit) {
         System.endTyping()
         let way = SettingsWay.shared
         way.path = SettingsCatalog.way(to: h.page.id)

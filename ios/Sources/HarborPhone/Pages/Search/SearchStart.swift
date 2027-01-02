@@ -1,10 +1,11 @@
 import HarborKit
 import SwiftUI
 
-/// Before anything is typed: what was looked for last, and the kinds of title there are.
+/// Before anything is typed: what was looked for last, what is watched this week, and the kinds of title there are.
 struct SearchStart: View {
     let session: BrowseSession
     let search: SearchModel
+    let trending: [TitleRef]
     let pictures: KindPictures?
     @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var size
@@ -15,18 +16,27 @@ struct SearchStart: View {
     }
 
     /// The first line, whichever it is.
-    static func top(_ s: SearchModel) -> String { s.recent.isEmpty ? "kinds" : "recent" }
+    static let top = "first"
 
     var body: some View {
         let kinds = kinds
-        if !search.recent.isEmpty { RecentRow(search: search).listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden).transition(.opacity).id("recent") }
+        Color.clear.frame(height: 1).plainLine(0, 0).id(Self.top).accessibilityHidden(true)
+        if !search.recent.isEmpty {
+            ListHead(title: tr("Recent searches")) { Button(tr("Clear")) { search.forget(nil) }.frame(minHeight: 44).buttonStyle(.plain) }.plainLine(0, 8)
+            RecentChips(search: search).plainLine(0, 10)
+        }
+        if !trending.isEmpty {
+            ListHead(tr("Trending This Week")).plainLine(8, 10)
+            TrendingRow(titles: trending).listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+        }
+        if !kinds.isEmpty { ListHead(tr("Browse")).plainLine(10, 0) }
         if kinds.isEmpty { hint.frame(maxWidth: .infinity).frame(minHeight: 380).plainLine() } else {
             let across = size.isAccessibilitySize ? 2 : CardSize.across(page), wide = (page - Theme.inset * 2 - Theme.gap * CGFloat(across - 1)) / CGFloat(across)
             let letters = KindTile.letters(kinds.map(\.name), wide: wide, size)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: across), spacing: Theme.gap) {
                 ForEach(kinds) { KindTile(kind: $0, file: pictures?.file($0), letters: letters, open: open) }
             }
-            .plainLine(10, 32).id("kinds")
+            .plainLine(10, 32)
             .task(id: Asked(kinds: kinds.map(\.id), rules: pictures?.rules, on: Reach.shared.on)) { await pictures?.fill(kinds) }
         }
     }
@@ -52,26 +62,62 @@ struct SearchStart: View {
     }
 }
 
-/// What this profile looked for last, on one line that goes sideways, and at its end the way to forget it.
-private struct RecentRow: View {
+/// What this profile looked for last. Hold one to take it away.
+private struct RecentChips: View {
     let search: SearchModel
 
     var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                Image(systemName: "clock").font(.subheadline).foregroundStyle(Theme.inkSubtle).padding(.trailing, 2).accessibilityLabel(tr("Recent searches"))
-                ForEach(search.recent, id: \.self) { q in
-                    Button { search.text = q } label: {
-                        Text(verbatim: q).font(.subheadline).foregroundStyle(Theme.ink).lineLimit(1).frame(maxWidth: 220).fixedSize()
-                            .padding(.horizontal, 14).frame(minHeight: 34).background(Theme.surface, in: .capsule).frame(minHeight: 44).contentShape(.rect)
-                    }
+        Wrap {
+            ForEach(search.recent, id: \.self) { q in
+                Button { search.text = q } label: { ChipLabel(words: q, symbol: "clock") }
                     .buttonStyle(.sinks)
                     .contextMenu { Button(tr("Remove"), systemImage: "trash", role: .destructive) { search.forget(q) } }
+            }
+        }
+    }
+}
+
+/// Ten posters that go sideways, each with its rank standing beside it.
+private struct TrendingRow: View {
+    let titles: [TitleRef]
+    @ScaledMetric(relativeTo: .largeTitle) private var digits: CGFloat = 76
+    private static let wide: CGFloat = 108
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(alignment: .bottom, spacing: 12) {
+                ForEach(Array(titles.enumerated()), id: \.element.id) { at, t in
+                    let from = "trend|\(t.id)"
+                    Button { Way.shared.open(t, from: from) } label: {
+                        HStack(alignment: .bottom, spacing: -12) {
+                            Rank(number: at + 1, size: min(digits, 100)).zIndex(1)
+                            Art(url: t.poster, or: t.background, side: Self.wide * 1.5)
+                                .frame(width: Self.wide, height: Self.wide * 1.5).clipShape(.rect(cornerRadius: Theme.poster)).growsPageHere(from)
+                        }
+                    }
+                    .buttonStyle(.sinks).contextMenu { TitleMenu(title: t) }
+                    .accessibilityElement(children: .ignore).accessibilityLabel("\(at + 1). \(t.name)").accessibilityAddTraits(.isButton)
                 }
-                Button(tr("Clear")) { search.forget(nil) }.font(.subheadline).foregroundStyle(Theme.inkMuted).padding(.horizontal, 8).frame(minHeight: 44).contentShape(.rect).buttonStyle(.plain)
             }
         }
         .contentMargins(.horizontal, Theme.inset, for: .scrollContent).scrollIndicators(.hidden)
+        .frame(height: Self.wide * 1.5)
+    }
+}
+
+/// A large number drawn in outline: white copies a little to each side, and the page's dark over them.
+private struct Rank: View {
+    let number: Int
+    let size: CGFloat
+
+    var body: some View {
+        let words = Text(verbatim: "\(number)").font(.system(size: size, weight: .black, design: .rounded))
+        ZStack {
+            ForEach(0..<8, id: \.self) { i in words.foregroundStyle(.white.opacity(0.7)).offset(x: 1.5 * cos(Double(i) * .pi / 4), y: 1.5 * sin(Double(i) * .pi / 4)) }
+            words.foregroundStyle(Theme.canvas)
+        }
+        // The digits stand on the poster's foot, without the room a line leaves under them.
+        .padding(.bottom, -size * 0.18).compositingGroup().accessibilityHidden(true)
     }
 }
 

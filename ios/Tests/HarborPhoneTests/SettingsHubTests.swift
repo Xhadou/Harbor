@@ -74,3 +74,19 @@ struct SettingsHubTests {
         #expect(!door.swipeEndsSearch())
     }
 }
+
+@MainActor
+struct RecentChangeHookTests {
+    private let app = AppModel()
+    private let me = Profile(syncId: "t_\(UUID().uuidString)", name: "Me", color: "#60a5fa", isPrimary: true)
+
+    /// Only what is changed by hand is remembered, not what arrives from another device.
+    @Test func aChangeByHandIsRemembered() async {
+        app.takeProfiles([me])
+        app.enter(me)
+        for _ in 0..<6000 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
+        app.change("instantPlay", true)
+        app.settingsChanged(["streamSort"], byItself: true)
+        #expect(RecentChanges(app.store, profile: me.syncId).ids == ["instantPlay"])
+    }
+}

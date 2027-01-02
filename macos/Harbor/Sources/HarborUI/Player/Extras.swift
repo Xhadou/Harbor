@@ -133,6 +133,9 @@ final class Extras {
     }
 
     /// What a changed setting means for an engine that is already up; one that isn't reads it when it starts.
+    /// The phone remembers these for the search of its Settings.
+    func changedByHand(_ keys: Set<String>) {}
+
     func settingsChanged(_ keys: Set<String>) {
         liveDesk.settingsChanged(keys)
         sports.leave()

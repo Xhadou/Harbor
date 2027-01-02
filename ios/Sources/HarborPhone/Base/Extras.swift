@@ -51,6 +51,11 @@ final class Extras {
     /// Torrents play through a debrid service: a phone has no engine of its own.
     func warmTorrents() {}
     func settingsChanged(_ keys: Set<String>) {}
+    /// Remembered for the search of Settings.
+    func changedByHand(_ keys: Set<String>) {
+        guard let p = app.active else { return }
+        RecentChanges(app.store, profile: p.syncId).record(keys.sorted().filter { SettingsCatalog.row($0) != nil })
+    }
     func engine() -> Engine? { nil }
     /// Who takes the pictures over the player's line.
     func camera(for source: OpenedSource, use: Meter.Use?) -> (any FilmCamera)? {

@@ -241,6 +241,7 @@ extension AppModel {
         center.waiting.merge(changes) { $1 }
         center.waitingFor = p.syncId
         settingsChanged(Set(changes.keys))
+        extras.changedByHand(Set(changes.keys))
         center.flush?.cancel()
         center.flush = Task {
             try? await Task.sleep(for: .milliseconds(400))
