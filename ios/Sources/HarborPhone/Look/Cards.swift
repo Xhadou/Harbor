@@ -136,7 +136,9 @@ struct NameTile: View {
 
     /// In a row the height is said outright: a sideways row offers none, and a shape that only fits what it is offered comes to nothing.
     @ViewBuilder private var room: some View {
-        if let width { let by = size.isAccessibilitySize ? 1.4 : 1; Color.clear.frame(width: width * by, height: (height ?? (width * 9 / 16).rounded()) * by) } else { Color.clear.aspectRatio(16 / 9, contentMode: .fit) }
+        if let width { let by = size.isAccessibilitySize ? 1.4 : 1; Color.clear.frame(width: width * by, height: (height ?? (width * 9 / 16).rounded()) * by) }
+        else if let height { Color.clear.frame(height: height) }
+        else { Color.clear.aspectRatio(16 / 9, contentMode: .fit) }
     }
 }
 

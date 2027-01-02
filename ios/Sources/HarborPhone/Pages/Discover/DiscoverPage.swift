@@ -43,6 +43,14 @@ struct DiscoverPage: View {
         }
         .navigationTitle(app.sidebar.all.first { $0.place == .discover }?.title ?? tr("nav.discover")).toolbarTitleDisplayMode(.inlineLarge)
     }
+
+    /// The doors: the columns of the top block, then Collections wide beneath. Movies stands tall with Shows and
+    /// Anime stacked beside it; with one of them missing the two left stand side by side.
+    static func doors(_ places: [Place]) -> [[Place]] {
+        let kinds = places.filter { $0 != .collections }
+        let top = kinds.count == 3 ? [[kinds[0]], [kinds[1], kinds[2]]] : kinds.map { [$0] }
+        return places.contains(.collections) ? top + [[.collections]] : top
+    }
 }
 
 private struct DiscoverRows: View {
@@ -83,7 +91,9 @@ private struct DiscoverRows: View {
             }
             .padding(.top, 8).padding(.bottom, 40)
         }
-        .scrollIndicators(.hidden).background(Theme.canvas)
+        .scrollIndicators(.hidden)
+        .background(alignment: .top) { SearchGlow(colour: app.active?.color).ignoresSafeArea() }
+        .background(Theme.canvas)
         .pullsAnew(.discover, session) { anew = $0 }
         .animation(Motion.quick, value: feed.state)
         .task {
@@ -95,20 +105,15 @@ private struct DiscoverRows: View {
     }
 
     @ViewBuilder private func part(_ p: DiscoverPart, _ rows: [FeedModel.Row], _ name: String?) -> some View {
-        let small = CardSize.poster(page) * 1.32
         switch p {
         case .row(let key): if let r = rows.first(where: { $0.key == key }) { FeedShelf(row: r, name: name, place: .discover, feed: feed) }
         case .nyt: if let l = extras.rows.first { list(l, name) }
         case .registry: if let l = extras.rows.last { list(l, name) }
         case .awards:
-            Shelf(name ?? tr("Browse by Award"), items: extras.awards) { a in AwardTile(award: a, awards: extras.history, width: small) }
-        case .lists:
-            Shelf(name ?? tr("The canon"), items: extras.shelf) { l in
-                let from = "canon|\(l.id)", first = l.head.first.map { TitleRef(l.meta($0)) }
-                Button { Way.shared.open(.curated(l.id), from: from) } label: { NameTile(name: l.shownTitle, note: Words.current.text(l.curator), art: first.flatMap { Portraits.shared.wide($0, session) }, or: first?.backdrop, width: small * 1.3, source: from) }.buttonStyle(.sinks).seeksArt(of: first)
-            }
-        case .studios: BrandShelf(title: name ?? tr("Top studios"), brands: extras.studios, kind: .studio)
-        case .networks: BrandShelf(title: name ?? tr("Top networks"), brands: extras.networks, kind: .network)
+            Shelf(name ?? tr("Browse by Award"), items: extras.awards) { a in AwardCard(award: a, width: CardSize.poster(page) * 1.24) }
+        case .lists: CanonPanel(title: name ?? tr("The canon"), lists: extras.shelf, session: session)
+        case .studios: BrandChips(title: name ?? tr("Top studios"), brands: extras.studios, kind: .studio)
+        case .networks: BrandChips(title: name ?? tr("Top networks"), brands: extras.networks, kind: .network)
         case .people:
             Shelf(name ?? tr("Top People"), items: session.ranks.front, more: { app.open(.people) }) { p in FaceTile(person: p, row: "people") }
         }
@@ -143,7 +148,7 @@ private struct DiscoverRows: View {
     }
 }
 
-/// Movies, Shows, Anime and the collections, two by two, each with a picture from inside.
+/// Movies, Shows, Anime and the collections as doors of unlike sizes, each with a picture from inside.
 private struct PlaceTiles: View {
     let session: BrowseSession
     @Environment(AppModel.self) private var app
@@ -151,17 +156,31 @@ private struct PlaceTiles: View {
 
     var body: some View {
         let places = [Place.movies, .shows, .anime, .collections].filter(app.places.contains), names = app.sidebar.all, faces = faces(places)
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: size.isAccessibilitySize ? 1 : 2), spacing: Theme.gap) {
-            ForEach(places, id: \.self) { p in
-                let from = "place|\(p.rawValue)", name = names.first { $0.place == p }?.title ?? p.title, face = faces[p], saga = p == .collections ? series : nil
-                let art = saga.map { Portraits.shared.wide(Portraits.id($0), or: $0.backdrop, session) } ?? face.map { Portraits.shared.wide($0, session) }
-                Button { Way.shared.open(p, from: from) } label: { NameTile(name: name, art: art ?? nil, or: face?.backdrop ?? saga?.backdrop, source: from, font: .title3.bold()) }.buttonStyle(.sinks)
-                    .seeksArt(of: face)
+        let doors = DiscoverPage.doors(places), top = doors.filter { $0 != [.collections] }, stacked = top.contains { $0.count > 1 }
+        VStack(spacing: Theme.gap) {
+            if size.isAccessibilitySize {
+                ForEach(places, id: \.self) { tile($0, 110, names, faces) }
+            } else {
+                if !top.isEmpty {
+                    HStack(alignment: .top, spacing: Theme.gap) {
+                        ForEach(top, id: \.self) { column in
+                            VStack(spacing: Theme.gap) { ForEach(column, id: \.self) { tile($0, stacked ? (column.count > 1 ? 96 : 96 * 2 + Theme.gap) : 128, names, faces) } }
+                        }
+                    }
+                }
+                if places.contains(.collections) { tile(.collections, 108, names, faces) }
             }
         }
         .padding(.horizontal, Theme.inset)
         .task { for p in places where p != .collections { session.feed(p).start() } }
         .task(id: series?.id) { if let series { await Portraits.shared.look(for: series, session) } }
+    }
+
+    private func tile(_ p: Place, _ height: CGFloat, _ names: [SidebarPlaces.Entry], _ faces: [Place: TitleRef]) -> some View {
+        let from = "place|\(p.rawValue)", name = names.first { $0.place == p }?.title ?? p.title, face = faces[p], saga = p == .collections ? series : nil
+        let art = saga.map { Portraits.shared.wide(Portraits.id($0), or: $0.backdrop, session) } ?? face.map { Portraits.shared.wide($0, session) }
+        return Button { Way.shared.open(p, from: from) } label: { NameTile(name: name, art: art ?? nil, or: face?.backdrop ?? saga?.backdrop, height: height, source: from, font: .title3.bold()) }.buttonStyle(.sinks)
+            .seeksArt(of: face)
     }
 
     /// The film series pictured on Collections; with Movies held there is none.
@@ -251,40 +270,90 @@ struct ServicesPage: View {
     }
 }
 
-/// A prize, over a film that won it.
-private struct AwardTile: View {
+/// A prize by its name and what it honours.
+private struct AwardCard: View {
     let award: Award
-    let awards: Awards
     let width: CGFloat
-    @Environment(AppModel.self) private var app
-    @State private var film: TitleRef?
-    /// What was held when it was chosen.
-    @State private var held: Set<Place>?
+    @Environment(\.zoom) private var zoom
 
     var body: some View {
         let from = "award|\(award.id)"
-        Button { Way.shared.open(.award(award), from: from) } label: { NameTile(name: Words.current.text(award.name), art: film.flatMap { Portraits.shared.wide($0, app.browse) }, or: film?.backdrop, width: width, source: from) }
-            .buttonStyle(.sinks).seeksArt(of: film)
-            .task(id: app.heldTitles) {
-                let now = app.heldTitles
-                guard film == nil || held != now, let b = app.browse else { return }
-                film = nil
-                let found = try? await HeldCheck(now, b.browsing).first(1, of: await awards.summary(award).films.map(TitleRef.init)).first
-                if !Task.isCancelled { film = found; held = now }
+        Button { Way.shared.open(.award(award), from: from) } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Image(systemName: "trophy.fill").font(.title2).foregroundStyle(Color(css: award.tint)).padding(.bottom, 6)
+                Text(verbatim: Words.current.text(award.name)).font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink).lineLimit(2)
+                Text(verbatim: Words.current.text(award.sub)).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(2)
             }
+            .multilineTextAlignment(.leading).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(14).frame(width: width, alignment: .leading).frame(minHeight: 132, maxHeight: .infinity, alignment: .top)
+            .background(Theme.surface, in: .rect(cornerRadius: Theme.card)).overlay(RoundedRectangle(cornerRadius: Theme.card).strokeBorder(Theme.ink.opacity(0.1)))
+            .clipShape(.rect(cornerRadius: Theme.card)).growsPage(from, zoom)
+        }
+        .buttonStyle(.sinks).accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
     }
 }
 
-/// Studios or networks by their marks, on dark tiles.
-private struct BrandShelf: View {
+/// The lists others keep, numbered, in one panel: the first few, and the rest on asking.
+private struct CanonPanel: View {
+    let title: String
+    let lists: [CuratedList]
+    let session: BrowseSession
+    @State private var all = false
+    private let few = 5
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ShelfHead(title: title)
+            VStack(spacing: 0) {
+                ForEach(Array((all ? lists : Array(lists.prefix(few))).enumerated()), id: \.element.id) { n, list in
+                    if n > 0 { Divider().padding(.leading, 40) }
+                    line(n + 1, list)
+                }
+                if lists.count > few {
+                    Divider()
+                    Button(all ? tr("Show less") : tr("Show all")) { withAnimation(Motion.open) { all.toggle() } }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).frame(maxWidth: .infinity, minHeight: 48).contentShape(.rect)
+                }
+            }
+            .padding(.horizontal, 14).padding(.vertical, 4).background(Theme.surface, in: .rect(cornerRadius: 20)).padding(.horizontal, Theme.inset)
+        }
+    }
+
+    private func line(_ n: Int, _ list: CuratedList) -> some View {
+        let from = "canon|\(list.id)", first = list.head.first.map { TitleRef(list.meta($0)) }
+        return Button { Way.shared.open(.curated(list.id), from: from) } label: {
+            HStack(spacing: 12) {
+                Text(n, format: .number.locale(Locale(identifier: Words.current.language))).font(.title3.weight(.black)).monospacedDigit().foregroundStyle(Theme.inkSubtle).frame(minWidth: 22)
+                Art(url: first.flatMap { Portraits.shared.wide($0, session) }, or: first?.backdrop, side: 64).frame(width: 64, height: 40).clipShape(.rect(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: list.shownTitle).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                    Text(verbatim: Words.current.text(list.curator)).font(.caption).foregroundStyle(Theme.inkMuted)
+                }
+                .lineLimit(2).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(Theme.inkSubtle)
+            }
+            .padding(.vertical, 10).contentShape(.rect)
+        }
+        .buttonStyle(.sinks).seeksArt(of: first).accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Studios or networks by their marks, six as chips; the head opens all of them.
+private struct BrandChips: View {
     let title: String
     let brands: [Brand]
     let kind: Brand.Kind
     @Environment(AppModel.self) private var app
-    @Environment(\.pageWidth) private var page
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        Shelf(title, items: brands, more: { app.open(.brands(kind)) }) { BrandTile(brand: $0, width: CardSize.poster(page) * 1.24, row: "brands") }
+        VStack(alignment: .leading, spacing: 12) {
+            ShelfHead(title: title, more: { app.open(.brands(kind)) })
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.gap), count: size.isAccessibilitySize ? 2 : 3), spacing: Theme.gap) {
+                ForEach(Array(brands.prefix(6))) { BrandTile(brand: $0, row: "brands", height: 60) }
+            }
+            .padding(.horizontal, Theme.inset)
+        }
     }
 }
 
@@ -292,13 +361,14 @@ struct BrandTile: View {
     let brand: Brand
     var width: CGFloat?
     let row: String
+    var height: CGFloat = 84
     @Environment(\.zoom) private var zoom
 
     var body: some View {
         let from = "\(row)|\(brand.id)"
         Button { Way.shared.open(.list(.brand(brand)), from: from) } label: {
             TitleMark(TitleRef(id: brand.id, type: "brand", name: brand.name, logo: brand.logo), width: 104, height: 40, font: .subheadline.weight(.semibold), side: .center).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.horizontal, 12).frame(width: width).frame(maxWidth: width == nil ? .infinity : nil).frame(minHeight: 84)
+                .padding(.horizontal, 12).frame(width: width).frame(maxWidth: width == nil ? .infinity : nil).frame(minHeight: height)
                 .background(Theme.elevated, in: .rect(cornerRadius: Theme.card)).clipShape(.rect(cornerRadius: Theme.card)).growsPage(from, zoom)
         }
         .buttonStyle(.sinks).accessibilityLabel(brand.name)

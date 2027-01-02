@@ -27,19 +27,32 @@ private struct LibraryHome: View {
         let lines = LibraryLine.lines(places: Set(app.places), saved: saved.count, downloads: app.extras.downloads.items.count, collections: session.mine.count, history: session.historyEntries.count, news: app.extras.reminders.unseen.count)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(lines) { l in
-                    CountRow(symbol: l.part.symbol, title: l.part.name, count: l.count) { go(l.part) }
-                    if l.id != lines.last?.id { Divider().padding(.leading, size.isAccessibilitySize ? Theme.inset : 60) }
-                }
+                doors(lines, posters: Array(shown.prefix(3)))
                 if session.libraryState == .failed, !saved.isEmpty { KeptLine { Task { await session.loadLibrary() } }.padding(.horizontal, Theme.inset).padding(.top, 14).transition(.opacity) }
                 VStack(spacing: 0) { recent(saved, shown, view) }.padding(.top, 26)
             }
             .padding(.top, 4).padding(.bottom, 40)
         }
+        .background(alignment: .top) { SearchGlow(colour: app.active?.color).ignoresSafeArea() }
         .background(Theme.canvas).navigationTitle(tr("Library")).toolbarTitleDisplayMode(.inlineLarge)
         .animation(Motion.open, value: shown.map(\.id)).animation(Motion.quick, value: session.libraryState)
         .refreshes { await session.loadLibrary() }
         .readsLibrary(session).learnsYears(session, saved, on: view.sort == .year, $learnt)
+    }
+
+    /// The watchlist as one large card, the other places as tiles two by two; an odd one out takes the width.
+    private func doors(_ lines: [LibraryLine], posters: [TitleRef]) -> some View {
+        let tiles = lines.filter { $0.part != .watchlist }, across = size.isAccessibilitySize ? 1 : 2
+        return VStack(spacing: Theme.gap) {
+            if let saved = lines.first(where: { $0.part == .watchlist }) { WatchlistCard(count: saved.count ?? 0, posters: posters) { go(.watchlist) } }
+            ForEach(Array(stride(from: 0, to: tiles.count, by: across)), id: \.self) { i in
+                HStack(spacing: Theme.gap) {
+                    ForEach(Array(tiles[i..<min(i + across, tiles.count)])) { l in LibraryTile(line: l) { go(l.part) } }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, Theme.inset)
     }
 
     @ViewBuilder private func recent(_ saved: [LibraryEntry], _ shown: [TitleRef], _ view: LibraryView) -> some View {
@@ -81,47 +94,74 @@ extension LibraryLine.Part {
     }
 }
 
-/// A place to go to, and how much is there.
-struct CountRow: View {
-    let symbol: String
-    let title: String
-    let count: Int?
+/// The watchlist with three of its posters fanned.
+private struct WatchlistCard: View {
+    let count: Int
+    let posters: [TitleRef]
     let go: () -> Void
-    @ScaledMetric(relativeTo: .title3) private var mark: CGFloat = 26
     @Environment(\.dynamicTypeSize) private var size
-
-    init(symbol: String, title: String, count: Int? = nil, go: @escaping () -> Void) { self.symbol = symbol; self.title = title; self.count = count; self.go = go }
 
     var body: some View {
         Button(action: go) {
-            Group {
-                // The largest words have the width to themselves.
-                if size.isAccessibilitySize { VStack(alignment: .leading, spacing: 0) { name; number }.padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading) }
-                else {
-                    HStack(spacing: 14) {
-                        NavigationMark(["bookmark": "watchlist", "arrow.down.circle": "downloads", "rectangle.stack": "collections", "clock": "history"][symbol] ?? symbol, size: mark * 0.9, fallback: symbol).foregroundStyle(Theme.ink).frame(width: mark)
-                        name
-                        Spacer(minLength: 10)
-                        number
-                        Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(Theme.inkSubtle)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(tr("Watchlist")).font(.title2.bold()).foregroundStyle(Theme.ink)
+                    Text(tr("{n} titles", ["n": count])).font(.subheadline).foregroundStyle(Theme.inkMuted).contentTransition(.numericText())
+                }
+                .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+                if !size.isAccessibilitySize, !posters.isEmpty {
+                    ZStack {
+                        ForEach(Array(posters.enumerated().reversed()), id: \.element.id) { n, t in
+                            Art(url: t.poster, side: 96).frame(width: 60, height: 90).clipShape(.rect(cornerRadius: 8)).shadow(color: .black.opacity(0.5), radius: 5)
+                                .rotationEffect(.degrees(Double(n - 1) * 9)).offset(x: CGFloat(n - 1) * 30, y: n == 1 ? -3 : 3)
+                        }
                     }
+                    .frame(width: 130, height: 104).accessibilityHidden(true)
                 }
             }
-            .padding(.horizontal, Theme.inset).frame(minHeight: 52).contentShape(.rect)
+            .padding(18).frame(minHeight: 132)
+            .background(Theme.surface, in: .rect(cornerRadius: 20)).contentShape(.rect)
         }
-        .buttonStyle(RowPress()).animation(Motion.quick, value: count)
-        .accessibilityElement(children: .ignore).accessibilityLabel(title).accessibilityValue(count.map { "\($0)" } ?? "").accessibilityAddTraits(.isButton).accessibilityAction { go() }
-    }
-
-    private var name: some View { Text(verbatim: title).font(.title3).foregroundStyle(Theme.ink).multilineTextAlignment(.leading) }
-    @ViewBuilder private var number: some View {
-        if let count { Text(count, format: .number.locale(Locale(identifier: Words.current.language))).font(.body).monospacedDigit().foregroundStyle(Theme.inkMuted).contentTransition(.numericText()) }
+        .buttonStyle(.sinks).animation(Motion.quick, value: count)
+        .accessibilityElement(children: .ignore).accessibilityLabel(tr("Watchlist")).accessibilityValue("\(count)").accessibilityAddTraits(.isButton).accessibilityAction { go() }
     }
 }
 
-/// A line lights up under the finger, as the system's own lists do.
-private struct RowPress: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View { configuration.label.background(configuration.isPressed ? Theme.surface : .clear).animation(Motion.press, value: configuration.isPressed) }
+/// A place with its count, large.
+private struct LibraryTile: View {
+    let line: LibraryLine
+    let go: () -> Void
+
+    private var note: String? {
+        switch line.part {
+        case .downloads: tr("on this phone")
+        case .collections: tr("yours")
+        case .history: tr("watched")
+        case .calendar: line.count == nil ? nil : tr("new episodes")
+        case .watchlist: nil
+        }
+    }
+
+    var body: some View {
+        Button(action: go) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .top) {
+                    // The calendar has a number only when there is news.
+                    Text(line.count ?? 0, format: .number.locale(Locale(identifier: Words.current.language))).font(.largeTitle.bold()).monospacedDigit().foregroundStyle(Theme.ink)
+                        .contentTransition(.numericText()).opacity(line.count == nil ? 0 : 1)
+                    Spacer(minLength: 4)
+                    NavigationMark(["bookmark": "watchlist", "arrow.down.circle": "downloads", "rectangle.stack": "collections", "clock": "history"][line.part.symbol] ?? line.part.symbol, size: 20, fallback: line.part.symbol)
+                        .foregroundStyle(Theme.inkMuted)
+                }
+                Text(verbatim: line.part.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(verbatim: note ?? " ").font(.caption).foregroundStyle(Theme.inkMuted)
+            }
+            .multilineTextAlignment(.leading).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(14).background(Theme.surface, in: .rect(cornerRadius: Theme.card)).contentShape(.rect)
+        }
+        .buttonStyle(.sinks).animation(Motion.quick, value: line.count)
+        .accessibilityElement(children: .ignore).accessibilityLabel(line.part.name).accessibilityValue(line.count.map { "\($0)" } ?? "").accessibilityAddTraits(.isButton).accessibilityAction { go() }
+    }
 }
 
 /// It couldn't be read just now, and what is there was kept from the last time.
