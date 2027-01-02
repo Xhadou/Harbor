@@ -28,7 +28,7 @@ final class LaterHome {
         ShelfRow(id: s.key, title: tr(s.title), addon: nil, type: list.first?.type ?? "movie", items: list.map(TitleRef.init), key: s.key, whole: true)
     }
 
-    static func isLater(_ id: String) -> Bool { id == MyList.row || ["arabic-", "russian-", "anime-"].contains(where: id.hasPrefix) }
+    static func isLater(_ id: String) -> Bool { id == MyList.row || ["arabic-", "russian-", "anime-", "because-"].contains(where: id.hasPrefix) }
     /// Rows that stand over the profile's list.
     static func isOver(_ r: ShelfRow) -> Bool { !r.isTitles || r.id.hasPrefix("collection-") || r.addon == tr("Pinned") || r.id.hasPrefix("arabic-") || r.id.hasPrefix("russian-") }
 

@@ -26,12 +26,13 @@ extension AppModel {
         let again: [HomePart] = (look.shows(.again) && !continueWatching(.titles).isEmpty ? [.again] : []) + (look.shows(.newEpisodes) && !newEpisodes.isEmpty ? [.episodes] : [])
         let hero: [HomePart] = shownHero.isEmpty ? [] : [.hero]
         // Groups are for watching together, which the phone hasn't yet.
-        var list = rows.filter { !$0.isGroups && !$0.items.isEmpty }.map { $0.isFolders ? HomePart.folders($0) : .row($0) }
+        var list = rows.filter { !$0.isGroups && !$0.items.isEmpty }
+            .compactMap { r in r.id == Because.key ? BecauseRow.shown(r, self).map(HomePart.row) : r.isFolders ? .folders(r) : .row(r) }
         if curatesHome, look.shows(.collections), let b = browse, b.hasKey, !b.isKid, !b.sagas.front.isEmpty {
             let after = rows.prefix(seriesPlace).filter { !$0.isGroups && !$0.items.isEmpty }.count
             list.insert(.series, at: min(after, list.count))
         }
-        return (continueLeads ? again + hero : hero + again) + list
+        return (continueLeads ? again + hero : hero + again) + Because.place(list, look: look)
     }
 }
 

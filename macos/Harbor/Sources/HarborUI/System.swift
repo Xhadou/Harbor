@@ -33,6 +33,8 @@ enum System {
 
     /// Lists of Home's own that this app's Home leaves out: none.
     static let notOnHome: Set<String> = []
+    /// Rows not kept for the next launch: none.
+    nonisolated static let notKept: Set<String> = []
 
     static func open(_ page: URL) { NSWorkspace.shared.open(page) }
 

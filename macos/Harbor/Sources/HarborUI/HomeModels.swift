@@ -134,6 +134,8 @@ public struct HomeContent: Hashable, Sendable, Codable {
 
     /// `keep` before the app quits, done when this returns.
     func write(_ syncId: String) {
-        if let data = try? JSONEncoder().encode(self) { try? data.write(to: Self.file(syncId), options: .atomic) }
+        var kept = self
+        kept.rows.removeAll { System.notKept.contains($0.id) }
+        if let data = try? JSONEncoder().encode(kept) { try? data.write(to: Self.file(syncId), options: .atomic) }
     }
 }

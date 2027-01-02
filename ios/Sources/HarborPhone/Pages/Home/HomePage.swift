@@ -42,6 +42,7 @@ struct OwnHome: View {
         .bareTop(art, until: heroNames(height, type))
         .pulls(art: art) { await app.homeAgain() }.holdsStill()
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
+        .task(id: BecauseRow.asked(app)) { await BecauseRow.read(app) }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
         .task(id: likely?.videoId) {
             // A Home merely passed through asks for nothing.
