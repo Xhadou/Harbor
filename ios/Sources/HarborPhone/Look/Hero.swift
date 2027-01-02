@@ -154,7 +154,7 @@ private struct HeroSlides: View {
     private func title(_ slide: Int) -> TitleRef { titles[slide % titles.count] }
 
     private var turning: HeroTurning {
-        HeroTurning(count: titles.count, shown: here && seen, covered: covered || app.covered || !app.pages.isEmpty || app.playback != nil || Way.shared.settings != nil,
+        HeroTurning(count: titles.count, shown: here && seen, covered: covered || app.covered || !app.pages.isEmpty || app.playback != nil || Way.shared.settings != nil || Way.shared.deck != nil,
                     touched: touched || pulled, still: reduceMotion, spoken: spoken, away: scene != .active, plays: stage.shows(spot))
     }
 

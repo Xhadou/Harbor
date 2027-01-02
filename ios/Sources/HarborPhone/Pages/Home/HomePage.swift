@@ -71,7 +71,8 @@ struct OwnHome: View {
             let desk = app.extras.homeMore, page = desk.page(r) ?? (r.id.hasPrefix("collection-") ? .collection(String(r.id.dropFirst("collection-".count))) : .list(.home(r.id, title: r.title)))
             if r.id == Because.key { BecauseShelf(row: r) { app.open(page) } } else {
                 VStack(spacing: 14) {
-                    TitleShelf(id: r.id, title: r.title, note: r.addon, items: desk.items(r), ranked: r.ranked == true, more: { app.open(page) }, goesOn: { desk.more(r) })
+                    TitleShelf(id: r.id, title: r.title, note: r.addon, items: desk.items(r), ranked: r.ranked == true, more: { app.open(page) }, goesOn: { desk.more(r) },
+                               deck: DeckSource(row: r.id, titles: { desk.items(r) }, goesOn: { desk.more(r) }))
                     if r.id == all { SeeAllButton(title: r.title) { app.open(page) } }
                 }
             }

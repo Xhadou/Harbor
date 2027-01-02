@@ -30,6 +30,8 @@ struct MainTabs: View {
                     .padding(.horizontal, 20).padding(.bottom, PhoneBar.drop(over: System.window?.safeAreaInsets.bottom ?? 34))
             }
         }
+        .overlay { if let deck = way.deck { CardDeckPage(deck: deck).transition(.opacity) } }
+        .animation(Motion.quick, value: way.deck == nil)
         .onPreferenceChange(HidePhoneBar.self) { editing = $0 }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboard = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboard = false }
@@ -92,7 +94,7 @@ struct TabPage<First: View>: View {
         NavigationStack(path: Binding { way.steps[tab] ?? [] } set: { way.steps[tab] = $0 }) {
             first().modifier(MovesBar(tab: tab)).toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
                 .navigationDestination(for: Step.self) { s in
-                    StepPage(step: s).modifier(MovesBar(tab: tab, step: s)).modifier(GrowsOut(from: s.from, zoom: zoom))
+                    StepPage(step: s).modifier(MovesBar(tab: tab, step: s)).modifier(GrowsOut(from: s.from, zoom: zoom)).modifier(PullsBack(from: s.deck != nil))
                 }
         }
         .toolbarVisibility(UIDevice.current.userInterfaceIdiom == .phone && !voiceOver ? .hidden : .automatic, for: .tabBar)

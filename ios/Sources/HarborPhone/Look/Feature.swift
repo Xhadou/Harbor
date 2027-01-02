@@ -85,6 +85,7 @@ struct FeatureCard: View {
     let title: TitleRef
     /// Where it stands, for the page to grow out of this very card.
     var row = "feature"
+    var deck: DeckSource?
     @Environment(AppModel.self) private var app
     @Environment(\.zoom) private var zoom
     @Environment(\.pageWidth) private var page
@@ -95,7 +96,7 @@ struct FeatureCard: View {
     var body: some View {
         let width = page - Theme.inset * 2, shape = RoundedRectangle(cornerRadius: 20)
         VStack(alignment: .leading, spacing: 0) {
-            Button { Way.shared.open(title, from: source) } label: {
+            Button { if let deck, Way.shared.mayDeal { Way.shared.deals(deck, at: title.id) } else { Way.shared.open(title, from: source) } } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     Art(url: Portraits.shared.wide(title, app.browse), or: title.backdrop, side: width, without: title.name)
                         .frame(width: width, height: (width * 0.56).rounded()).clipped()
@@ -136,8 +137,9 @@ struct BecauseShelf: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ShelfHead(title: row.title, more: more)
-            if let first = row.items.first { FeatureCard(title: first, row: row.id).id(first.id).transition(.opacity) }
-            if row.items.count > 1 { TitleShelf(id: "\(row.id)-rest", title: row.title, items: Array(row.items.dropFirst()), headless: true) }
+            let items = row.items, deck = DeckSource(row: row.id, titles: { items })
+            if let first = items.first { FeatureCard(title: first, row: row.id, deck: deck).id(first.id).transition(.opacity) }
+            if items.count > 1 { TitleShelf(id: "\(row.id)-rest", title: row.title, items: Array(items.dropFirst()), headless: true, deck: deck) }
         }
     }
 }

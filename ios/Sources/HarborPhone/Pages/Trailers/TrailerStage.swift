@@ -318,6 +318,7 @@ private struct PlaysTrailer: ViewModifier {
     let rests: Bool
     /// The one that may follow.
     let next: TitleRef?
+    var card = false
     let ids: (() async -> [String])?
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var still
@@ -329,7 +330,7 @@ private struct PlaysTrailer: ViewModifier {
 
     func body(content: Content) -> some View {
         let phone = PhoneState.shared, choice = TrailerChoice.shared, mode = choice.mode(app), net = DownloadNet.shared.way
-        let leave = TrailerLeave(mode: mode, net: net, mobile: choice.mobile(app), spent: net == .mobile && app.extras.usage.limitState == .over, rests: rests && scene == .active && !app.liesUnder,
+        let leave = TrailerLeave(mode: mode, net: net, mobile: choice.mobile(app), spent: net == .mobile && app.extras.usage.limitState == .over, rests: rests && scene == .active && !app.liesUnder(card: card),
                                  still: still, spoken: spoken, saving: phone.saving, calling: phone.calling, film: app.playback != nil)
         var early = leave
         early.rests = scene == .active
@@ -349,12 +350,17 @@ private struct PlaysTrailer: ViewModifier {
 }
 
 extension View {
-    func playsTrailer(_ t: TitleRef?, in spot: TrailerStage.Spot?, after: Duration, rests: Bool, next: TitleRef? = nil, ids: (() async -> [String])? = nil) -> some View {
-        modifier(PlaysTrailer(title: t, spot: spot, after: after, rests: rests, next: next, ids: ids))
+    func playsTrailer(_ t: TitleRef?, in spot: TrailerStage.Spot?, after: Duration, rests: Bool, next: TitleRef? = nil, card: Bool = false, ids: (() async -> [String])? = nil) -> some View {
+        modifier(PlaysTrailer(title: t, spot: spot, after: after, rests: rests, next: next, card: card, ids: ids))
     }
 }
-
 extension AppModel {
     /// Something stands in the tabs' place, as who is watching or a child's limit do, or lies over them: a PIN's page, a sheet, a question, a film, a trailer.
-    var liesUnder: Bool { phase != .main || center.asksPin || center.asksParent || CurfewCount(self).isUp || covered || !pages.isEmpty || desk.question != nil || Way.shared.settings != nil || Way.shared.editing != nil }
+    var liesUnder: Bool { liesUnder(card: false) }
+
+    /// `card`: asked for a swipeable card, which itself lies over the pages.
+    func liesUnder(card: Bool) -> Bool {
+        phase != .main || center.asksPin || center.asksParent || CurfewCount(self).isUp || covered || desk.question != nil || Way.shared.settings != nil || Way.shared.editing != nil
+            || (card ? pages.last?.isSources == true : !pages.isEmpty || Way.shared.deck != nil)
+    }
 }

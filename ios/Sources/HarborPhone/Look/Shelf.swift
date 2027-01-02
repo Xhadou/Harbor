@@ -89,6 +89,8 @@ struct TitleShelf: View {
     /// Asks for what comes after, as the row's end comes near.
     var goesOn: (() -> Void)?
     var headless = false
+    /// A tap opens the swipeable cards with these titles.
+    var deck: DeckSource?
     @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var page
     @Environment(\.cardLook) private var look
@@ -104,6 +106,7 @@ struct TitleShelf: View {
             // Also where that card is on screen already: a short row, or one that few came to.
             .onChange(of: t.id == last, initial: true) { _, on in if on { goesOn?() } }
         }
+        .environment(\.opensDeck, deck)
     }
 }
 

@@ -10,6 +10,8 @@ struct Step: Hashable, Identifiable {
     let what: What
     /// The card it grew out of (`growsPage`).
     var from: String?
+    /// The swipeable cards it was pulled up from, which are there again when it is left.
+    var deck: CardDeck?
 
     /// The place it is a page of, where it is one's.
     var place: Place? {
@@ -40,7 +42,13 @@ enum SearchPress {
 final class Way {
     static let shared = Way()
     var tab = PhoneTab.home
-    var steps: [PhoneTab: [Step]] = [:]
+    var steps: [PhoneTab: [Step]] = [:] { didSet { dealsAgain(oldValue) } }
+    /// Swipeable cards, over whatever tab is open.
+    var deck: CardDeck?
+    /// Where their titles come from.
+    @ObservationIgnored private(set) var deckSource: DeckSource?
+    /// The cards the page that is about to open is pulled up from.
+    @ObservationIgnored private var pulled: CardDeck?
     /// Search is to put the caret in its field; it does so and takes this back.
     var wantsKeys = false
     /// Settings, over whatever is open, and the page to begin on.
@@ -69,7 +77,7 @@ final class Way {
 
     /// Home, with nothing open: what one profile had open is never another's.
     func startOver() {
-        tab = .home; steps = [:]; wantsKeys = false; settings = nil; editing = nil; from = nil
+        tab = .home; steps = [:]; wantsKeys = false; settings = nil; editing = nil; from = nil; deck = nil; deckSource = nil; pulled = nil
         door.startOver()
         app?.extras.addons.sheet = nil
         app?.desk.close()
@@ -129,13 +137,36 @@ final class Way {
         case .sources: return false
         case .search: tab = .search
         case .editCollection(let d): editing = d
-        default: settings = nil; steps[tab, default: []].append(Step(what: .page(page), from: from))
+        default: settings = nil; steps[tab, default: []].append(Step(what: .page(page), from: from, deck: pulled))
         }
         return true
     }
 
+    // MARK: Swipeable cards
+
+    /// A child's tap opens the page, as it did.
+    var mayDeal: Bool { app?.active?.kid != true && app?.browse?.isKid != true }
+
+    func deals(_ source: DeckSource, at id: String) {
+        guard mayDeal, let d = CardDeck(titles: source.titles(), at: id, row: source.row) else { return }
+        deckSource = source
+        deck = d
+    }
+
+    /// The card in the middle, as its full page.
+    func pullUp(_ title: TitleRef) {
+        pulled = deck
+        app?.open(title)
+        pulled = nil
+    }
+
+    private func dealsAgain(_ old: [PhoneTab: [Step]]) {
+        guard deck == nil, let gone = old[tab]?.first(where: { s in s.deck != nil && steps[tab]?.contains(s) != true }) else { return }
+        deck = gone.deck
+    }
+
     private func turn(to place: Place) {
-        settings = nil
+        settings = nil; deck = nil
         switch place {
         case .home: tab = .home; steps[.home] = []
         case .discover: tab = .discover; steps[.discover] = []
@@ -163,6 +194,11 @@ final class Way {
     /// What a PIN holds from now on is left, with all that was opened from there.
     func leave(_ held: Set<Place>) {
         for (tab, way) in steps { if let i = way.firstIndex(where: { $0.place.map(held.contains) == true }) { steps[tab] = Array(way[..<i]) } }
+        if deck?.titles.contains(where: { $0.held(by: held) }) == true { deck = nil }
+        // Nor are they brought back by a page that is left later.
+        for (tab, way) in steps where way.contains(where: { $0.deck?.titles.contains { $0.held(by: held) } == true }) {
+            steps[tab] = way.map { var s = $0; if s.deck?.titles.contains(where: { $0.held(by: held) }) == true { s.deck = nil }; return s }
+        }
     }
 
     /// The way back, from a page that closes itself.
