@@ -128,10 +128,15 @@ data class TitleFacts(
                 val iso = c["iso_3166_1"].content ?: return@mapNotNull null
                 c["name"].content?.let { FactLink(it, FactLink.Kind.country, iso) }
             })
-            list(trKey("Original language"), raw.objects("spoken_languages").take(1).mapNotNull { l ->
-                val iso = l["iso_639_1"].content ?: return@mapNotNull null
-                (l["english_name"].content ?: l["name"].content)?.let { FactLink(it, FactLink.Kind.language, iso) }
-            })
+            // The one it was made in. The list of those spoken comes in TMDB's order, and stands in only where that isn't said.
+            val spoken = raw.objects("spoken_languages")
+            val made = raw["original_language"].content
+            val tongue = if (made == null) spoken.firstOrNull() else spoken.firstOrNull { it["iso_639_1"].content == made }
+            list(trKey("Original language"), listOfNotNull((made ?: tongue?.get("iso_639_1").content)?.let { iso ->
+                val name = tongue?.get("english_name").content ?: tongue?.get("name").content
+                    ?: java.util.Locale.forLanguageTag(iso).getDisplayLanguage(java.util.Locale.ENGLISH).takeIf { it.isNotEmpty() && it != iso }
+                name?.let { FactLink(it, FactLink.Kind.language, iso) }
+            }))
             val first = raw["original_title"].content ?: raw["original_name"].content
             if (first != (raw["title"].content ?: raw["name"].content)) say(trKey("Original title"), first)
             list(trKey("Genres"), companies("genres", 20, FactLink.Kind.genre))

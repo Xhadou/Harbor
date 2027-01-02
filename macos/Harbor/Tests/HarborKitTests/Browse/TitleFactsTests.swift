@@ -35,6 +35,15 @@ import Testing
         #expect(TitleFacts.dollars(750_400) == "$750K")
     }
 
+    /// TMDB lists the languages spoken in it in its own order: the first of them needn't be the one it was made in.
+    @Test func theOriginalLanguageIsNotTheFirstOneSpoken() {
+        func language(_ raw: JSON.Object) -> TitleFacts.Line.Value? { facts(raw).lines.first { $0.label == "Original language" }?.value }
+        let spoken: JSON = [["iso_639_1": "nl", "english_name": "Dutch"], ["iso_639_1": "en", "english_name": "English"]]
+        #expect(language(["original_language": "en", "spoken_languages": spoken]) == .links([.init(name: "English", opens: .language(iso: "en", name: "English"))]))
+        // Not among those spoken: still that one.
+        #expect(language(["original_language": "ja", "spoken_languages": spoken]) == .links([.init(name: "Japanese", opens: .language(iso: "ja", name: "Japanese"))]))
+    }
+
     @Test func whereItStreams() {
         let raw: JSON.Object = ["watch/providers": ["results": [
             "IN": ["link": "https://t/in", "flatrate": [["provider_id": 8, "provider_name": "Netflix", "logo_path": "/n.jpg", "display_priority": 5], ["provider_id": 9, "provider_name": "No logo"]],

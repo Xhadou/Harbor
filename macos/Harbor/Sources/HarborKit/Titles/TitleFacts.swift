@@ -120,8 +120,13 @@ public struct TitleFacts: Hashable, Sendable {
         list(trKey("Country"), (raw.array("production_countries") ?? []).compactMap { c in
             c["iso_3166_1"].content.flatMap { iso in c["name"].content.map { .init(name: $0, opens: .country(iso: iso, name: $0)) } }
         })
-        list(trKey("Original language"), (raw.array("spoken_languages") ?? []).prefix(1).compactMap { l in
-            l["iso_639_1"].content.flatMap { iso in (l["english_name"].content ?? l["name"].content).map { .init(name: $0, opens: .language(iso: iso, name: $0)) } }
+        // The one it was made in. The list of those spoken comes in TMDB's order, and stands in only where that isn't said.
+        let spoken = raw.array("spoken_languages") ?? [], made = raw.content("original_language")
+        let tongue = made.map { code in spoken.first { $0["iso_639_1"].content == code } ?? ["iso_639_1": .string(code)] } ?? spoken.first
+        list(trKey("Original language"), [tongue].compactMap { l in
+            l?["iso_639_1"].content.flatMap { iso in
+                (l?["english_name"].content ?? l?["name"].content ?? Locale(identifier: "en").localizedString(forLanguageCode: iso)).map { .init(name: $0, opens: .language(iso: iso, name: $0)) }
+            }
         })
         let first = raw.content("original_title") ?? raw.content("original_name")
         if first != raw.content("title") ?? raw.content("name") { say(trKey("Original title"), first) }
