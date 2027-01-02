@@ -406,7 +406,8 @@ class HomeModel(
         val own = look.heroSource?.let { key -> (mine + all).firstOrNull { it.id == key } }?.let { pick(listOf(it.items)) }
         if (!own.isNullOrEmpty()) return own
         val picked = pick(pool)
-        if (picked.size >= 4) return picked
+        // Fewer slides rather than a row's titles, which nothing says can be watched yet.
+        if (picked.isNotEmpty()) return picked
         val first = rows.firstOrNull { !it.isOwn } ?: rows.firstOrNull { !it.isFolders }
         return pick(listOf(first?.items.orEmpty())).ifEmpty { shown.value.content.hero }
     }

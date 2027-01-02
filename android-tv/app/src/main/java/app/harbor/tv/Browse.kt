@@ -1,5 +1,6 @@
 package app.harbor.tv
 
+import app.harbor.core.home.longOut
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -498,11 +499,11 @@ private class FeatureScroll(private val heroMode: () -> Boolean) : androidx.comp
         if (heroMode()) 0f else offset - containerSize * FocusLine
 }
 
-/** Popular films and series in turn, as the Mac's Home hero mixes them. */
-private fun homeSlides(rows: List<Row>): List<Meta> {
+/** Popular films and series in turn, as the Mac's Home hero mixes them; before they are sorted out, only what is surely at home. */
+private fun homeSlides(featured: List<Meta>?, rows: List<Row>): List<Meta> {
     val films = rows.firstOrNull { it.title == POPULAR_FILMS }?.items.orEmpty()
     val series = rows.firstOrNull { it.title == POPULAR_SHOWS }?.items.orEmpty()
-    return heroSlides((0 until maxOf(films.size, series.size)).flatMap { listOfNotNull(films.getOrNull(it), series.getOrNull(it)) })
+    return heroSlides(featured ?: popularSlides(films, series).filter { longOut(it) })
 }
 
 @Composable
@@ -510,7 +511,7 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
     // A kid profile's page is the Mac's Kids page: its own hero and shelves, nothing of the grown-ups'.
     val kid = model.kid
-    val slides = remember(model.rows, model.kidHero) { if (kid) heroSlides(model.kidHero) else homeSlides(model.rows) }
+    val slides = remember(model.rows, model.kidHero, model.homeHero) { if (kid) heroSlides(model.kidHero) else homeSlides(model.homeHero, model.rows) }
     val going = rememberGoing(model, ContinueKind.Titles)
     val spot = rememberSpot(model, Place.Home, if (kid) keysOf(slides.isNotEmpty(), going, model.rows) else keysOf(slides.isNotEmpty(), going, model.rows, model.newEpisodes, model.comingSoon))
     FeaturePage(model, Place.Home, slides, spot, first, rankRows = model.rows) { onSpot ->

@@ -1045,7 +1045,8 @@ public final class AppModel {
         // A row picked on Home itself, before what Settings say.
         if let key = homeArrangement.heroSource, let row = allRows.first(where: { ($0.key ?? $0.id) == key }), case let own = pick([row.items]), !own.isEmpty { return own }
         let pool = pick(heroPool)
-        return pool.count >= 4 ? pool : pick([rows.first { $0.isTitles && !$0.isOwnList }?.items ?? rows.first(where: \.isTitles)?.items ?? []])
+        // Fewer slides rather than a row's titles, which nothing says can be watched yet.
+        return !pool.isEmpty ? pool : pick([rows.first { $0.isTitles && !$0.isOwnList }?.items ?? rows.first(where: \.isTitles)?.items ?? []])
     }
 
     /// Home follows a change to its arrangement at once; a row not asked for before is fetched. `byItself`: what came

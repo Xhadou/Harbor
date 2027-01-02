@@ -13,5 +13,9 @@ internal fun homeRows(because: Row?, saved: List<Meta>, films: List<Meta>?, show
     return listOfNotNull(because, Row(YOUR_LIBRARY, saved), popular(POPULAR_FILMS, films), popular(POPULAR_SHOWS, shows)).filter { it.items.isNotEmpty() }
 }
 
+/** The two popular rows dealt in turn, a film first. */
+fun popularSlides(films: List<Meta>, shows: List<Meta>): List<Meta> =
+    (0 until maxOf(films.size, shows.size)).flatMap { listOfNotNull(films.getOrNull(it), shows.getOrNull(it)) }
+
 /** Whether the card in focus would go from under it: a change that came by itself waits until the focus is elsewhere. */
 internal fun wouldLose(focused: String?, before: List<String>, after: List<String>): Boolean = focused != null && focused in before && focused !in after
