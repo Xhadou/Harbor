@@ -78,6 +78,37 @@ struct ProfileChangeTests {
     }
 }
 
+/// The page itself, with what was found on it.
+@MainActor
+struct SearchRowsTests {
+    /// iOS goes on counting a heading that was held at the top when it went, and blurs the page down to where it was:
+    /// after Cancel nothing of the page could be read.
+    @Test func noHeadingIsHeldAtTheTop() async throws {
+        let app = AppModel(store: MemoryStore(), secrets: MemoryStore())
+        let http = Held(open: true) { url in
+            guard url.contains("/search/multi") else { return "{}" }
+            let all = (1...6).map { #"{"id":\#($0),"media_type":"movie","title":"Dune \#($0)","poster_path":"/\#($0).jpg","popularity":9,"vote_count":900,"release_date":"2020-01-01"}"# }
+            return #"{"results":[\#(all.joined(separator: ","))]}"#
+        }
+        let me = Profile(syncId: "r_\(UUID().uuidString)", name: "Me", color: "#fff", isPrimary: true)
+        let session = BrowseSession(profile: me, profiles: [], settings: nil, descriptors: [], tmdbKey: "key", watched: [], model: app, service: "http://127.0.0.1:1", http: http)
+        app.browse = session
+        let host = UIHostingController(rootView: SearchPage().environment(app)), window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true; app.browse = nil }
+        func list(_ v: UIView) -> UICollectionView? { v as? UICollectionView ?? v.subviews.lazy.compactMap(list).first }
+        func rows() -> Int { list(host.view).map { l in (0..<l.numberOfSections).reduce(0) { $0 + l.numberOfItems(inSection: $1) } } ?? 0 }
+        func held() -> Int { list(host.view)?.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader).count ?? 0 }
+
+        session.search.text = "dune"
+        try await until { host.view.layoutIfNeeded(); return session.search.top != nil && rows() >= 5 }
+        // The best match and four films, each part under its heading.
+        #expect(rows() == 7)
+        #expect(held() == 0)
+    }
+}
+
 @MainActor
 struct SearchListTests {
     private func t(_ id: String, _ type: String = "movie") -> TitleRef { TitleRef(id: id, type: type, name: id) }

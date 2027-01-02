@@ -119,17 +119,20 @@ private struct SearchView: View {
         }
         if !Reach.shared.on, !list.isEmpty { QuietLine(symbol: "wifi.slash", words: tr("You're offline")).plainLine(14, 0) }
         else if search.tmdbDown, !list.isEmpty { QuietLine(symbol: "exclamationmark.circle", words: tr("TMDB didn't answer, so this may not be everything.")).plainLine(14, 0) }
+        // The headings are lines, not a section's: one held at the top when it goes is still counted there by iOS, whose
+        // blur under the bar then reaches down the page to where it was.
         if let best = list.best {
-            Section { BestMatch(item: best, opens: remember).plainLine(2, 10) } header: { ListHead(tr("Best match")) }
+            ListHead(tr("Best match")).padding(.top, 22).plainLine(14, 8)
+            BestMatch(item: best, opens: remember).plainLine(2, 10)
         }
         ForEach(list.parts) { p in
-            Section { ForEach(p.items) { i in ItemRow(item: i, row: "search \(p.id)", opens: remember).plainLine(scope != .all && i.id == p.items.first?.id ? 14 : 6) } } header: {
-                if scope == .all {
-                    ListHead(title: p.name ?? p.scope?.name ?? "") {
-                        if p.more, let s = p.scope, scopes.contains(s) { Button(tr("See all")) { withAnimation(Motion.open) { scope = s } }.frame(minHeight: 44).buttonStyle(.plain) }
-                    }
+            if scope == .all {
+                ListHead(title: p.name ?? p.scope?.name ?? "") {
+                    if p.more, let s = p.scope, scopes.contains(s) { Button(tr("See all")) { withAnimation(Motion.open) { scope = s } }.frame(minHeight: 44).buttonStyle(.plain) }
                 }
+                .padding(.top, 22).plainLine(14, 8)
             }
+            ForEach(p.items) { i in ItemRow(item: i, row: "search \(p.id)", opens: remember).plainLine(scope != .all && i.id == p.items.first?.id ? 14 : 6) }
         }
         if search.waiting, list.isEmpty { ForEach(0..<7, id: \.self) { _ in LineWaiting() }.plainLine().transition(.opacity) }
     }
