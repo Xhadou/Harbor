@@ -60,4 +60,15 @@ struct FingerTests {
         app.pins.set(h.child.syncId, "1234")
         #expect(!door.allow(app, h.child, typed: 1))
     }
+
+    #if os(macOS)
+    /// macOS calls a request off where its mark isn't laid out yet, some tens of milliseconds after it was made.
+    @Test func aRequestTheSystemDropsAtOnceIsMadeAgain() {
+        #expect(FingerPane.asksAgain(after: .milliseconds(40), tries: 0))
+        #expect(FingerPane.asksAgain(after: .milliseconds(40), tries: 2))
+        // Not for ever, and not one that stood and waited: wrong fingers and a lid going down come later.
+        #expect(!FingerPane.asksAgain(after: .milliseconds(40), tries: 3))
+        #expect(!FingerPane.asksAgain(after: .seconds(4), tries: 0))
+    }
+    #endif
 }

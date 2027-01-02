@@ -16,6 +16,12 @@ struct FingerPane: View {
     private static let size: CGFloat = 64
     @State private var face: LAContext?
     @State private var round = 0
+    /// Requests in a row that ended before anyone could have answered.
+    @State private var dropped = 0
+
+    /// macOS calls a request off where its mark isn't laid out yet ("invalid dimensions"), as can happen while the page
+    /// comes in. One that ends that fast was never answered, and is made again; not for ever.
+    nonisolated static func asksAgain(after: Duration, tries: Int) -> Bool { after < .seconds(1) && tries < 3 }
 
     var body: some View {
         ZStack {
@@ -32,7 +38,7 @@ struct FingerPane: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in if face == nil { again() } }
     }
 
-    private func again() { round += 1 }
+    private func again() { dropped = 0; round += 1 }
 
     private func wait() async {
         // Another thread only ever calls it off.
@@ -41,11 +47,18 @@ struct FingerPane: View {
         // The mark has to stand in the window before it is asked.
         try? await Task.sleep(for: .milliseconds(120))
         guard !Task.isCancelled else { return }
+        let asked = ContinuousClock.now
         let right = await withTaskCancellationHandler { await FaceDoor.shared.opens(model, profile, with: c) } onCancel: { c.invalidate() }
         guard !Task.isCancelled else { return }
         if right { return opened() }
         face = nil
-        if !FaceDoor.ready || !FaceDoor.shared.isOn(model, profile) { ended() }
+        if !FaceDoor.ready || !FaceDoor.shared.isOn(model, profile) { return ended() }
+        guard Self.asksAgain(after: .now - asked, tries: dropped) else { return }
+        // Once the page stands still.
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
+        dropped += 1
+        round += 1
     }
 }
 
