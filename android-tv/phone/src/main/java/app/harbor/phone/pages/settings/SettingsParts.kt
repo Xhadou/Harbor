@@ -44,14 +44,14 @@ import app.harbor.phone.base.LocalWay
 import app.harbor.phone.look.*
 import kotlin.math.roundToInt
 
-/** A page of Settings: its name, the way back, and what is on it down a column. */
+/** A page of Settings: its name, the way back, and what is on it down a column. [head]: what stands at its top instead of the two. */
 @Composable
-internal fun SetPage(title: String, end: @Composable RowScope.() -> Unit = {}, scrolls: Boolean = true, out: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+internal fun SetPage(title: String, end: @Composable RowScope.() -> Unit = {}, scrolls: Boolean = true, head: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val nav = LocalSettingsNav.current
     val way = LocalWay.current
     val deep = nav.path.isNotEmpty()
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        SheetHead(title, { if (deep) nav.back() else out?.invoke() ?: run { way.settings = null } }, Modifier.padding(top = 8.dp), "chevron.backward", end)
+        if (head != null) head() else SheetHead(title, { if (deep) nav.back() else way.settings = null }, Modifier.padding(top = 8.dp), "chevron.backward", end)
         Column(
             Modifier.fillMaxWidth().weight(1f).then(if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier).imePadding()
                 .padding(top = 12.dp, bottom = if (scrolls) LocalBarRoom.current + 24.dp else 0.dp),

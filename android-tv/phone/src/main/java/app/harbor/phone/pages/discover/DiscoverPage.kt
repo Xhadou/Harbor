@@ -200,7 +200,7 @@ private fun AwardCard(a: Award, width: Dp) {
             .growsPage(from, Theme.card).clip(Theme.cardShape).background(Theme.surface).border(1.dp, Theme.ink.copy(alpha = 0.1f), Theme.cardShape).heightIn(min = 132.dp).padding(14.dp),
         Arrangement.spacedBy(4.dp),
     ) {
-        Symbol("trophy.fill", Modifier.padding(bottom = 6.dp), 26.dp, cssColor(a.tint))
+        AwardMark(a, 64.dp, Modifier.padding(bottom = 6.dp))
         Text(Words.current.text(a.name), style = Type.subheadline.bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(Words.current.text(a.sub), color = Theme.inkMuted, style = Type.caption, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }

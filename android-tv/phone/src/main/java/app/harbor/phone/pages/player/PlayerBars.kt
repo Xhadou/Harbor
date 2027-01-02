@@ -80,6 +80,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -125,7 +126,7 @@ internal fun Bars(film: FilmModel, edges: Edges, foot: BarsFoot, small: () -> Un
                 }
             }
         }
-        if (!film.host.kid && panel > 0f) VolumePill(film, Modifier.align(Alignment.TopEnd).padding(end = edges.side, top = edges.top).graphicsLayer { alpha = panel })
+        if (!film.host.kid && panel > 0f) VolumePill(film, if (edges.upright) 88.dp else 118.dp, Modifier.align(Alignment.TopEnd).padding(end = edges.side, top = edges.top).graphicsLayer { alpha = panel })
         Middle(film, Modifier.align(Alignment.Center))
     }
 
@@ -285,7 +286,7 @@ private fun Bubble(film: FilmModel, at: Long) = Column(Modifier.padding(bottom =
 
 /** The phone's own volume for films. */
 @Composable
-private fun VolumePill(film: FilmModel, modifier: Modifier) {
+private fun VolumePill(film: FilmModel, long: Dp, modifier: Modifier) {
     val sound = LocalContext.current.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     val most = remember { sound.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1) }
     var level by remember { mutableFloatStateOf(sound.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / most) }
@@ -299,7 +300,7 @@ private fun VolumePill(film: FilmModel, modifier: Modifier) {
             Tool(if (level > 0) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff, if (level > 0) tr("Mute") else tr("Unmute")) { film.touch(); if (level > 0) { before = level; set(0f) } else set(before) }
             var width by remember { mutableFloatStateOf(1f) }
             Box(
-                Modifier.size(118.dp, 48.dp).onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
+                Modifier.size(long, 48.dp).onSizeChanged { width = it.width.toFloat().coerceAtLeast(1f) }
                     .semantics { contentDescription = tr("Volume"); progressBarRangeInfo = ProgressBarRangeInfo(level, 0f..1f); setProgress { set(it); true } }
                     .pointerInput(Unit) {
                         fun end() { slides = false; film.hold(false) }
@@ -321,7 +322,7 @@ private fun VolumePill(film: FilmModel, modifier: Modifier) {
 @Composable
 internal fun BoxScope.Pills(film: FilmModel, edges: Edges, bars: Boolean, foot: BarsFoot) {
     val quick = move<Float>(QUICK); val slide = move<IntOffset>(FILM)
-    val low by animateDpAsState(if (bars) 128.dp else 30.dp, move(QUICK), label = "low")
+    val low by animateDpAsState((if (bars) 128.dp else 30.dp) + edges.bottom - 14.dp, move(QUICK), label = "low")
     val free = film.panel == null && film.prompt == null && film.failure == null && film.scrubbing == null && !film.atEnd && !film.closed
     val place = Modifier.align(Alignment.BottomEnd).padding(end = edges.side).graphicsLayer { translationY = -low.toPx() }
 
@@ -329,16 +330,17 @@ internal fun BoxScope.Pills(film: FilmModel, edges: Edges, bars: Boolean, foot: 
     AnimatedVisibility(free && film.upNextLeft != null && next != null, place, fadeIn(quick) + slideInHorizontally(slide) { it / 3 }, fadeOut(quick) + slideOutHorizontally(slide) { it / 3 }) {
         if (next != null) UpNextCard(film, next)
     }
-    // Beside the buttons while the controls are up: over them the words of the film stand.
+    // Beside the buttons while the controls are up: over them the words of the film stand. An upright screen has no room there.
     val room = LocalDensity.current
-    val left by animateDpAsState(if (bars) with(room) { foot.tools.width.toDp() } + 12.dp else 0.dp, move(QUICK), label = "left")
-    val up by animateDpAsState(if (bars) with(room) { foot.low.toDp() } else 30.dp, move(QUICK), label = "up")
+    val beside = bars && !edges.upright
+    val left by animateDpAsState(if (beside) with(room) { foot.tools.width.toDp() } + 12.dp else 0.dp, move(QUICK), label = "left")
+    val up by animateDpAsState(if (beside) with(room) { foot.low.toDp() } else if (bars) low else 30.dp, move(QUICK), label = "up")
     val skips = free && film.upNextLeft == null && (film.undo != null || film.activeSkip != null)
-    if (!skips) LaunchedEffect(Unit) { foot.skip = 0 }
+    if (!skips || edges.upright) LaunchedEffect(Unit) { foot.skip = 0 }
     val aside = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1 else -1
     val inRow = Modifier.align(Alignment.BottomEnd).padding(end = edges.side).graphicsLayer { translationX = left.toPx() * aside; translationY = -up.toPx() }
     val undo = film.undo != null; val skip = remember { mutableStateOf<SkipSegment?>(null) }.apply { film.activeSkip?.let { value = it } }.value
-    AnimatedVisibility(skips, inRow.onSizeChanged { foot.skip = it.width }, fadeIn(quick) + scaleIn(quick, 0.9f), fadeOut(quick) + scaleOut(quick, 0.9f)) {
+    AnimatedVisibility(skips, inRow.onSizeChanged { foot.skip = if (edges.upright) 0 else it.width }, fadeIn(quick) + scaleIn(quick, 0.9f), fadeOut(quick) + scaleOut(quick, 0.9f)) {
         Glass {
             Row(Modifier.pressed { if (undo) film.undoSkip() else film.skipNow() }.height(50.dp).padding(horizontal = 22.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 val kind = skip?.kind

@@ -90,7 +90,7 @@ internal fun BoxScope.Cover(film: FilmModel, edges: Edges, there: (Boolean) -> U
                 film.gaveWay > 0 -> tr("Trying source {n}", "n" to film.gaveWay + 1)
                 else -> LOAFING
             },
-            Modifier.align(Alignment.TopCenter).padding(top = 20.dp, start = edges.side, end = edges.side).semantics { liveRegion = LiveRegionMode.Polite },
+            Modifier.align(Alignment.TopCenter).padding(top = edges.top, start = edges.side + if (edges.upright) 56.dp else 0.dp, end = edges.side + if (edges.upright) 56.dp else 0.dp).semantics { liveRegion = LiveRegionMode.Polite },
             transitionSpec = { fadeIn(quick) togetherWith fadeOut(quick) }, contentAlignment = Alignment.TopCenter, label = "says",
         ) { Text(it, style = words(16, FontWeight.Medium), color = Color.White.copy(alpha = 0.85f), textAlign = TextAlign.Center) }
         NowPlaying(film, remember { BarsFoot() }, Modifier.align(Alignment.BottomStart).fillMaxWidth(0.5f).padding(start = edges.side, bottom = 24.dp), marked = false)

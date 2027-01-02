@@ -88,7 +88,7 @@ internal fun BoxScope.Panels(film: FilmModel, slots: PlayerSlots, edges: Edges) 
     val slide = move<IntOffset>(FILM); val quick = move<Float>(QUICK)
     val shown = remember { mutableStateOf<Panel?>(null) }.apply { film.panel?.let { value = it } }.value
     AnimatedVisibility(
-        film.panel != null && !film.inWindow && !film.closed, Modifier.align(Alignment.CenterEnd).padding(end = (edges.side - 4.dp).coerceAtLeast(14.dp), top = 14.dp, bottom = 14.dp),
+        film.panel != null && !film.inWindow && !film.closed, Modifier.align(Alignment.CenterEnd).padding(end = (edges.side - 4.dp).coerceAtLeast(14.dp), top = if (edges.upright) edges.top else 14.dp, bottom = edges.bottom),
         fadeIn(quick) + slideInHorizontally(slide) { it }, fadeOut(quick) + slideOutHorizontally(slide) { it },
     ) {
         Box(Modifier.width(380.dp).fillMaxHeight().clip(RoundedCornerShape(30.dp)).background(Color(0.09f, 0.09f, 0.1f, 0.9f)).wall(film::touch)) {

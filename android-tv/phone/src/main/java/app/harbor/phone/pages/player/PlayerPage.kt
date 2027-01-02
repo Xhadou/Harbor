@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -83,8 +84,17 @@ class PlayerSlots(
 
 internal tailrec fun Context.activity(): ComponentActivity? = when (this) { is ComponentActivity -> this; is ContextWrapper -> baseContext.activity(); else -> null }
 
-/** From the screen's edges to the controls: past the camera, and as far in on both sides. */
-internal data class Edges(val side: Dp, val top: Dp = 20.dp, val bottom: Dp = 14.dp)
+/**
+ * From the screen's edges to the controls: past the camera, and as far in on both sides. [upright]: the screen didn't
+ * lie down for the film, as a tablet's or a split one doesn't; the rows are nearer its sides then.
+ */
+internal data class Edges(val side: Dp, val top: Dp = 20.dp, val bottom: Dp = 14.dp, val upright: Boolean = false) {
+    companion object {
+        /** [side], [top], [low]: what the camera and Android's own line take there. */
+        fun of(upright: Boolean, side: Dp, top: Dp, low: Dp): Edges =
+            if (upright) Edges(maxOf(side, 12.dp), maxOf(top, 20.dp), maxOf(low, 14.dp), true) else Edges(maxOf(side + 14.dp, 48.dp))
+    }
+}
 
 /** The film over the whole screen. [onClosed] comes once it is over and its picture is gone. */
 @Composable
@@ -115,12 +125,14 @@ private fun OneFilm(request: PlaybackRequest, host: FilmHost, slots: PlayerSlots
     val density = LocalDensity.current
     val cut = WindowInsets.displayCutout
     val side = with(density) { maxOf(cut.getLeft(this, LayoutDirection.Ltr), cut.getRight(this, LayoutDirection.Ltr)).toDp() }
+    val page = LocalWindowInfo.current.containerSize
+    val edges = with(density) { Edges.of(page.height > page.width, side, cut.getTop(this).toDp(), cut.getBottom(this).toDp()) }
     CompositionLocalProvider(
         // The film's time runs from left to right everywhere.
         LocalLayoutDirection provides LayoutDirection.Ltr,
         // Past this the bars would lie over each other on a screen this low.
         LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(1.4f)),
-    ) { Room(film, slots, Edges(maxOf(side + 14.dp, 48.dp)), { window?.open() }, { window?.from = it }) { black.value } }
+    ) { Room(film, slots, edges, { window?.open() }, { window?.from = it }) { black.value } }
 }
 
 /** The screen as a film wants it, and as it was again afterwards. */
@@ -195,7 +207,10 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
         val foot = remember { BarsFoot() }
         val room = LocalDensity.current
         // The card of the next episode is as wide as half the screen, and stands where the words do.
-        val card = if (film.upNextLeft != null) with(room) { (if (bars) 228.dp else 128.dp).toPx() } else 0f
+        val offers = edges.upright && film.panel == null && (film.undo != null || film.activeSkip != null)
+        val card = if (film.upNextLeft != null) with(room) { (if (bars) 228.dp else 128.dp).toPx() }
+            // So does a skip on an upright screen.
+            else if (offers) with(room) { ((if (bars) 186.dp else 88.dp) + edges.bottom - 14.dp).toPx() } else 0f
         val covered = maxOf(if (bars) foot.height else 0f, card)
         val gap = with(room) { 14.dp.toPx() }
         FilmView(film, covered, { if (bars && card == 0f) foot.between(gap, it) else null }, Modifier.fillMaxSize().graphicsLayer { val d = down.value / one; val s = 1 - d / 1_400f; scaleX = s; scaleY = s; translationY = down.value * 0.55f }, moved)
@@ -276,7 +291,7 @@ private fun Room(film: FilmModel, slots: PlayerSlots, edges: Edges, small: () ->
             }
         }
         val fast = remember { mutableStateOf(2f) }.apply { film.held?.let { value = it } }.value
-        AnimatedVisibility(film.held != null, Modifier.align(Alignment.TopCenter).padding(top = 22.dp), fadeIn(quick) + scaleIn(quick, 0.85f), fadeOut(quick) + scaleOut(quick, 0.85f)) {
+        AnimatedVisibility(film.held != null, Modifier.align(Alignment.TopCenter).padding(top = edges.top + 2.dp), fadeIn(quick) + scaleIn(quick, 0.85f), fadeOut(quick) + scaleOut(quick, 0.85f)) {
             Glass { Text(speedText(fast), Modifier.padding(horizontal = 18.dp, vertical = 9.dp), style = words(16, FontWeight.SemiBold)) }
         }
         Panels(film, slots, edges)

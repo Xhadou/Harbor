@@ -2,8 +2,10 @@ package app.harbor.phone
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import app.harbor.phone.pages.player.BarsFoot
 import app.harbor.phone.pages.player.Between
+import app.harbor.phone.pages.player.Edges
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -23,5 +25,16 @@ class BarsFootTest {
     @Test fun `no such room beside a very long name, nor on an upright screen`() {
         assertNull(foot(1500f).between(40f, wide))
         assertNull(foot(300f, Rect(500f, 1900f, 1030f, 2030f)).between(40f, IntSize(1080, 2340)))
+    }
+
+    /** A tablet, a split screen or a phone set so doesn't lie down for a film: its rows go nearer the sides and clear the camera at the top. */
+    @Test fun leftUprightTheControlsStayOnTheScreen() {
+        assertEquals(Edges(12.dp, 44.dp, 14.dp, upright = true), Edges.of(upright = true, side = 0.dp, top = 44.dp, low = 0.dp))
+        assertEquals(Edges(12.dp, 20.dp, 24.dp, upright = true), Edges.of(upright = true, side = 0.dp, top = 0.dp, low = 24.dp))
+    }
+
+    @Test fun lyingDownTheyClearTheCameraAtTheSide() {
+        assertEquals(Edges(48.dp), Edges.of(upright = false, side = 0.dp, top = 0.dp, low = 0.dp))
+        assertEquals(Edges(58.dp), Edges.of(upright = false, side = 44.dp, top = 0.dp, low = 0.dp))
     }
 }

@@ -101,6 +101,8 @@ import app.harbor.core.titles.TitleState
 import app.harbor.phone.base.AsksAgain
 import app.harbor.phone.base.CardDeck
 import app.harbor.phone.base.CardLift
+import app.harbor.phone.base.CardOrigin
+import app.harbor.phone.base.CardPicture
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.rememberReminderMenu
@@ -123,6 +125,7 @@ import app.harbor.phone.look.here
 import app.harbor.phone.look.pill
 import app.harbor.phone.look.press
 import app.harbor.phone.look.semibold
+import app.harbor.phone.look.wideArt
 import app.harbor.phone.pages.library.LocalLibraryDesk
 import app.harbor.phone.pages.trailers.PlaysTrailer
 import app.harbor.phone.pages.trailers.TrailerBehind
@@ -173,8 +176,8 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
     /** 0: in the poster. 1: a card. */
     val grown = remember { Animatable(if (returns != null) 1f else 0f) }
     val seen = remember { Animatable(if (returns != null) 0f else 1f) }
-    /** Where the poster is that it grows out of, or goes into. */
-    var poster by remember { mutableStateOf<Rect?>(null) }
+    /** The picture it grows out of, or goes into. */
+    var origin by remember { mutableStateOf<CardOrigin?>(null) }
     /** How far the middle card is pulled down. */
     val pulled = remember { mutableFloatStateOf(0f) }
     /** How far it was pulled down as it was let go of: from there it goes. */
@@ -189,7 +192,7 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
     LaunchedEffect(open) {
         if (open) {
             if (returns != null) { seen.animateTo(1f, quick); return@LaunchedEffect }
-            poster = here?.let { way.posters.of(shown.row, shown.shown.id, it) }
+            origin = here?.let { way.posters.of(shown.row, shown.shown.id, it) }
             // Making the cards takes longer than a frame: they move once they are there.
             repeat(2) { withFrameNanos { } }
             grown.animateTo(1f, opens)
@@ -198,7 +201,7 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
         // A page was opened from it, or it is the whole screen: there is no poster to go back to.
         if (out || way.front?.deck?.row == shown.row) seen.animateTo(0f, quick)
         else {
-            poster = here?.let { way.posters.of(shown.row, shown.shown.id, it) }
+            origin = here?.let { way.posters.of(shown.row, shown.shown.id, it) }
             dropped = pulled.floatValue; pulled.floatValue = 0f
             grown.animateTo(0f, opens)
         }
@@ -240,7 +243,7 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
             val screen = Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat())
             remember(screen, head, foot, edge) { Room(screen, Rect(edge, top, screen.width - edge, screen.height - max(foot + 4.dp.toPx(), 10.dp.toPx())), head.toFloat(), foot.toFloat()) }
         }
-        Box(Modifier.fillMaxSize().grows({ if (reduced) 1f else grown.value }, room.card, { dropped }) { poster }.graphicsLayer { if (reduced) alpha = grown.value }) {
+        Box(Modifier.fillMaxSize().grows({ if (reduced) 1f else grown.value }, room.card, { dropped }) { origin }.graphicsLayer { if (reduced) alpha = grown.value }) {
             HorizontalPager(
                 pager, Modifier.fillMaxSize(), PaddingValues(horizontal = side), pageSpacing = 10.dp, beyondViewportPageCount = 1, userScrollEnabled = open && !out,
                 key = { shown.titles.getOrNull(it)?.id ?: it },
@@ -254,30 +257,35 @@ private fun Cards(deck: CardDeck, open: Boolean, gone: () -> Unit) {
                 }
             }
         }
-        // The poster's own picture, over the card for as long as that is small.
-        val small by remember { derivedStateOf { !reduced && poster != null && grown.value < 0.56f } }
-        if (small) shown.titles.getOrNull(pager.currentPage)?.let { title ->
-            PosterArt(title, with(density) { (room.card.height * 0.5f).toDp() }, Modifier.layout { m, c ->
-                val at = lerp(poster ?: room.card, room.card.translate(0f, dropped), grown.value)
+        // That picture again, asked for as the page asks for it, over the card while it is small: the same file, so nothing changes as the cards go.
+        val small by remember { derivedStateOf { !reduced && origin != null && origin?.picture != CardPicture.Hero && grown.value < 0.7f } }
+        if (small) origin?.let { from ->
+            val title = shown.titles.getOrNull(pager.currentPage) ?: return@let
+            val over = Modifier.layout { m, c ->
+                val at = lerp(from.rect, room.card.translate(0f, dropped), grown.value)
                 val p = m.measure(Constraints.fixed(at.width.roundToInt().coerceAtLeast(0), at.height.roundToInt().coerceAtLeast(0)))
-                layout(c.maxWidth, c.maxHeight) { p.placeWithLayer(at.left.roundToInt(), at.top.roundToInt()) { alpha = (1 - grown.value * 1.8f).coerceIn(0f, 1f); clip = true; shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(Theme.poster, round, grown.value)) } }
-            })
+                layout(c.maxWidth, c.maxHeight) { p.placeWithLayer(at.left.roundToInt(), at.top.roundToInt()) { alpha = CardLift.cover(grown.value); clip = true; shape = from.picture.corners(grown.value) } }
+            }
+            if (from.picture == CardPicture.Wide) Art(wideArt(title), with(density) { from.rect.width.toDp() }, over, or = title.background, without = title.name)
+            else PosterArt(title, with(density) { from.rect.height.toDp() }, over)
         }
     }
 }
 
 /**
- * The cards growing out of a poster: all of them shrunk to it and cut to its shape. Without a poster to go by they
+ * The cards growing out of a picture: all of them shrunk to it and cut to its shape. Without one to go by they
  * come up from below.
  */
-private fun Modifier.grows(grown: () -> Float, card: Rect, dropped: () -> Float, poster: () -> Rect?): Modifier {
-    fun window(by: Float) = lerp(poster() ?: card.translate(0f, card.height * 1.1f), card.translate(0f, dropped()), by)
+private fun Modifier.grows(grown: () -> Float, card: Rect, dropped: () -> Float, origin: () -> CardOrigin?): Modifier {
+    fun window(by: Float) = lerp(origin()?.rect ?: card.translate(0f, card.height * 1.1f), card.translate(0f, dropped()), by)
     return graphicsLayer {
         val by = grown()
         // Once there, the middle card may widen to the whole screen: nothing is cut then.
         if (by >= 1f && dropped() == 0f) return@graphicsLayer
         clip = true
-        shape = Window(window(by), androidx.compose.ui.unit.lerp(Theme.poster, round, by).toPx())
+        shape = Window(window(by), (origin()?.picture ?: CardPicture.Poster).corners(by))
+        // The big picture has words and buttons of its own, which the fading cards leave to be seen.
+        if (origin()?.picture == CardPicture.Hero) alpha = CardLift.faded(by)
     }.graphicsLayer {
         val by = grown()
         if (by >= 1f && dropped() == 0f) return@graphicsLayer
@@ -288,8 +296,17 @@ private fun Modifier.grows(grown: () -> Float, card: Rect, dropped: () -> Float,
     }
 }
 
-private class Window(private val at: Rect, private val round: Float) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = Outline.Rounded(RoundRect(at, CornerRadius(round)))
+/** Its own corners while the card is small, and the card's once it is one. */
+private fun CardPicture.corners(grown: Float): RoundedCornerShape {
+    val above = androidx.compose.ui.unit.lerp(top, round, grown).coerceAtLeast(0.dp); val below = androidx.compose.ui.unit.lerp(bottom, round, grown).coerceAtLeast(0.dp)
+    return RoundedCornerShape(above, above, below, below)
+}
+
+private class Window(private val at: Rect, private val corners: RoundedCornerShape) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val above = CornerRadius(corners.topStart.toPx(at.size, density)); val below = CornerRadius(corners.bottomStart.toPx(at.size, density))
+        return Outline.Rounded(RoundRect(at, above, above, below, below))
+    }
 }
 
 /** A finger that went further than a press does presses nothing, whichever way it went and whether or not something moved with it. */

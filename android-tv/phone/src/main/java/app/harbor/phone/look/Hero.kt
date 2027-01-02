@@ -33,6 +33,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -69,8 +70,11 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.phone.base.CardPicture
+import app.harbor.phone.base.DeckSource
 import app.harbor.phone.base.LocalCardDesk
 import app.harbor.phone.base.LocalWay
+import app.harbor.phone.base.forViewer
 import app.harbor.phone.base.Reach
 import app.harbor.phone.pages.trailers.PlaysTrailer
 import app.harbor.phone.pages.trailers.TrailerBehind
@@ -191,9 +195,13 @@ fun HeroPager(titles: List<Meta>, height: Dp, modifier: Modifier = Modifier, tra
     key(titles.map { it.id }) { HeroSlides(titles, height, modifier, trailers, hangs, still, front) { front = it } }
 }
 
+/** How many slides on, or back, from one title to another: the shorter way round. */
+internal fun turnsTo(at: Int, to: Int, count: Int): Int = (to - at).mod(count).let { if (it * 2 > count) it - count else it }
+
 @Composable
 private fun HeroSlides(titles: List<Meta>, height: Dp, modifier: Modifier, trailers: Boolean, hangs: Boolean, still: Boolean, front: String?, onFront: (String) -> Unit) {
     val desk = LocalCardDesk.current
+    val way = LocalWay.current
     val moves = LocalPageMoves.current
     val spoken = spoken()
     val reduced = LocalReduced.current
@@ -223,6 +231,16 @@ private fun HeroSlides(titles: List<Meta>, height: Dp, modifier: Modifier, trail
         else state.animateScrollToPage(next, animationSpec = Move(0.7f + 0.1f * abs(by)).spec())
     }
 
+    // Pressed, it opens its titles' cards, and turns to the one that is shown: that card goes back into it.
+    val all by rememberUpdatedState(titles)
+    val deck = remember(titles.first().id) { DeckSource("hero ${titles.first().id}", { all }) }
+    val dealt = way.deck?.takeIf { it.row == deck.row }?.shown?.id
+    LaunchedEffect(dealt) {
+        val i = titles.indexOfFirst { it.id == dealt }.takeIf { it >= 0 && it != at } ?: return@LaunchedEffect
+        val next = state.currentPage + if (rounds == 1) i - at else turnsTo(at, i, count)
+        state.scrollToPage(if (next in 0 until count * rounds) next else middle + i)
+    }
+
     LaunchedEffect(at) { onFront(titles[at].id) }
     LaunchedEffect(at, desk) {
         desk.learn(titles[at])
@@ -250,19 +268,17 @@ private fun HeroSlides(titles: List<Meta>, height: Dp, modifier: Modifier, trail
         layout(it.width, height.roundToPx()) { it.place(0, 0) }
     }.then(if (hangs) Modifier.clip(HangingFoot) else Modifier)) {
         HorizontalPager(state, Modifier.fillMaxSize(), beyondViewportPageCount = 1, key = { it }) { slide ->
-            Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { HeroSlide(titles[slide % count], height, slide, spot(slide), hangs, still, beside = slide != state.currentPage) { state.getOffsetDistanceInPages(slide) } }
+            Box(Modifier.fillMaxSize(), Alignment.BottomCenter) { HeroSlide(titles[slide % count], height, slide, deck.forViewer(desk.kid), spot(slide), hangs, still, beside = slide != state.currentPage) { state.getOffsetDistanceInPages(slide) } }
         }
         if (count > 1) HeroDots(count, at, { if (TrailerStage.shows(now)) TrailerStage.done else if (now != null && now.title in TrailerStage.ended || reduced || spoken) 1f else gone.value }, Modifier.align(Alignment.BottomCenter).offset(y = if (hangs) 0.dp else 16.dp)) { i ->
-            // The shorter way round.
-            val ahead = (i - at + count) % count
-            scope.launch { step(if (rounds == 1) i - at else if (ahead * 2 > count) ahead - count else ahead) }
+            scope.launch { step(if (rounds == 1) i - at else turnsTo(at, i, count)) }
         }
         TrailerSign(now, Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = if (hangs) 44.dp else 25.dp))
     }
 }
 
 @Composable
-private fun HeroSlide(title: Meta, height: Dp, slide: Int, spot: TrailerSpot?, hangs: Boolean, still: Boolean, beside: Boolean, distance: () -> Float) {
+private fun HeroSlide(title: Meta, height: Dp, slide: Int, deck: DeckSource?, spot: TrailerSpot?, hangs: Boolean, still: Boolean, beside: Boolean, distance: () -> Float) {
     val desk = LocalCardDesk.current
     val way = LocalWay.current
     val feel = LocalHapticFeedback.current
@@ -273,7 +289,8 @@ private fun HeroSlide(title: Meta, height: Dp, slide: Int, spot: TrailerSpot?, h
     val hand = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     Banner(
         picture?.url, height,
-        Modifier.growsPage(source, 0.dp).clickable(remember { MutableInteractionSource() }, null, onClickLabel = tr("View details")) { way.open(title, source) },
+        Modifier.growsPage(source, 0.dp).opensCard(title, deck, CardPicture.Hero, seen = !beside)
+            .clickable(remember { MutableInteractionSource() }, null, onClickLabel = tr("View details")) { if (deck == null || !way.deals(deck, title.id)) way.open(title, source) },
         or = title.backdrop.takeIf { picture != null }, tall = picture?.tall == true, trailer = spot, beside = beside, aside = { -distance() * width * hand }, foot = if (hangs) Theme.surface else Color.Black, still = still,
     ) {
         Column(Modifier.fillMaxWidth().padding(bottom = if (hangs) 40.dp else 24.dp).graphicsLayer { alpha = (1 - abs(distance()) * 1.6f).coerceIn(0f, 1f) }, Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {

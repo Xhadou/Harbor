@@ -3,6 +3,9 @@ package app.harbor.phone.base
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.harbor.phone.look.Theme
 import app.harbor.tv.Meta
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -37,6 +40,12 @@ data class CardDeck(
 
 /** How far a card's panel is drawn up over its picture: 0 is the card, `rise` the full view, and past that it scrolls as a page does. */
 object CardLift {
+    /** How much of the picture it grows out of lies over a card: all of it while the card is small, so none of its words show through. */
+    fun cover(grown: Float): Float = ((0.7f - grown) / 0.4f).coerceIn(0f, 1f)
+
+    /** How solid the cards are over a page's big picture: gone while still large, so its words and theirs are hardly seen at once. */
+    fun faded(grown: Float): Float = ((grown - 0.35f) / 0.45f).coerceIn(0f, 1f)
+
     /** So far of the way, thrown or dragged, is meant. */
     private const val PART = 0.2f
     /** So far below its place, in dp, the card is let go of. */
@@ -54,18 +63,31 @@ object CardLift {
     fun closes(pull: Float, began: Float): Boolean = began < 1 && pull > AWAY
 }
 
-/** Where each poster that opens cards is on the screen, by row and title: a card grows out of its own and goes back into it. */
-class Posters {
-    private val at = HashMap<String, LayoutCoordinates>()
+/** What a card grows out of, and how round that is above and below. */
+enum class CardPicture(val top: Dp, val bottom: Dp) {
+    Poster(Theme.poster, Theme.poster),
+    /** The lying picture of a big card, which has words under it. */
+    Wide(20.dp, 0.dp),
+    /** The big picture at a page's top, with its words on it: none is laid over the cards for it, they fade into it. */
+    Hero(0.dp, 30.dp),
+}
 
-    fun put(row: String, id: String, place: LayoutCoordinates) { at["$row|$id"] = place }
-    fun drop(row: String, id: String, place: LayoutCoordinates?) { if (at["$row|$id"] === place) at.remove("$row|$id") }
+/** That picture where it stands now. */
+data class CardOrigin(val rect: Rect, val picture: CardPicture)
+
+/** Where each picture that opens cards is on the screen, by row and title: a card grows out of its own and goes back into it. */
+class Posters {
+    private class Spot(val place: LayoutCoordinates, val picture: CardPicture)
+    private val at = HashMap<String, Spot>()
+
+    fun put(row: String, id: String, place: LayoutCoordinates, picture: CardPicture) { at["$row|$id"] = Spot(place, picture) }
+    fun drop(row: String, id: String, place: LayoutCoordinates?) { if (at["$row|$id"]?.place === place) at.remove("$row|$id") }
 
     /** Null where it isn't to be seen. */
-    fun of(row: String, id: String, within: LayoutCoordinates): Rect? {
-        val it = at["$row|$id"]?.takeIf { it.isAttached && within.isAttached } ?: return null
-        val rect = within.localBoundingBoxOf(it, clipBounds = false)
-        return rect.takeIf { r -> r.width > 0 && r.overlaps(Rect(0f, 0f, within.size.width.toFloat(), within.size.height.toFloat())) }
+    fun of(row: String, id: String, within: LayoutCoordinates): CardOrigin? {
+        val it = at["$row|$id"]?.takeIf { it.place.isAttached && within.isAttached } ?: return null
+        val rect = within.localBoundingBoxOf(it.place, clipBounds = false)
+        return CardOrigin(rect, it.picture).takeIf { rect.width > 0 && rect.overlaps(Rect(0f, 0f, within.size.width.toFloat(), within.size.height.toFloat())) }
     }
 }
 

@@ -5,6 +5,11 @@ import app.harbor.phone.look.semibold
 import app.harbor.phone.look.bold
 import app.harbor.phone.look.TitleMark
 import app.harbor.phone.look.wideArt
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +65,7 @@ import app.harbor.phone.look.LineSize
 import app.harbor.phone.look.LineWaiting
 import app.harbor.phone.look.LineWords
 import app.harbor.phone.look.ListHead
+import app.harbor.phone.look.Motion
 import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.QuietLine
 import app.harbor.phone.look.Symbol
@@ -69,6 +76,7 @@ import app.harbor.phone.look.WaitingPage
 import app.harbor.phone.look.WideCard
 import app.harbor.phone.look.WordButton
 import app.harbor.phone.look.backdrop
+import app.harbor.phone.look.here
 import app.harbor.phone.look.holdMenu
 import app.harbor.phone.look.press
 import app.harbor.phone.look.sinks
@@ -132,24 +140,27 @@ fun SearchPage() {
     // What stands under the field changes, and the large name comes or goes over it: the list would stay where it was.
     // Not on coming back from a title, where it was left on purpose.
     var wrote by remember { mutableStateOf(writing) }
-    LaunchedEffect(writing) {
-        if (writing != wrote) list.scrollToItem(0)
-        wrote = writing
-    }
+    // Said before the list is laid out again: it would hold on to what it showed first, and the name come in above it.
+    if (writing != wrote) SideEffect { list.requestScrollToItem(0); wrote = writing }
     val scroller = rememberCoroutineScope()
 
     PageFrame(tr("Search"), spacing = 0.dp, state = list, bare = writing, glow = if (writing) null else me?.let { cssColor(it.profile.color) }) {
         item("field") {
-            Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).padding(bottom = 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Field(text, ::type, prompt, Modifier.weight(1f).onFocusChanged { focused = it.hasFocus }, focus = focus, done = remember, shape = pill)
-                if (writing) WordButton(tr("common.cancel")) { leave() }
+                // The field makes room for it as it comes in from the side.
+                AnimatedVisibility(
+                    writing, enter = fadeIn(Motion.open.here()) + expandHorizontally(Motion.open.here(), Alignment.Start), exit = fadeOut(Motion.quick.here()) + shrinkHorizontally(Motion.open.here(), Alignment.Start),
+                ) { WordButton(tr("common.cancel"), Modifier.padding(start = 10.dp)) { leave() } }
             }
         }
-        if (link == null) item("scopes") {
-            val offered = if (writing) scopes else SearchTrending.pills(scopes, desk.trending.first, desk.trending.second, desk.held)
+        val offered = if (writing) scopes else SearchTrending.pills(scopes, desk.trending.first, desk.trending.second, desk.held)
+        if (link == null && offered.isNotEmpty()) item("scopes") {
             val on = if (writing) scope else resting
-            if (offered.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp)) {
-                for (s in offered) Chip(s.title, s == (if (on in offered) on else SearchScope.all)) { if (writing) scope = s else resting = s }
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = Theme.inset, end = Theme.inset - 8.dp)) {
+                for (s in SearchScope.entries) AnimatedVisibility(
+                    s in offered, enter = fadeIn(Motion.open.here()) + expandHorizontally(Motion.open.here(), Alignment.Start), exit = fadeOut(Motion.quick.here()) + shrinkHorizontally(Motion.open.here(), Alignment.Start),
+                ) { Chip(s.title, s == (if (on in offered) on else SearchScope.all), Modifier.padding(end = 8.dp)) { if (writing) scope = s else resting = s } }
             }
         }
         when {

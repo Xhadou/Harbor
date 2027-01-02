@@ -74,8 +74,8 @@ fun LazyRow(
     flingBehavior: FlingBehavior = ScrollableDefaults.flingBehavior(), userScrollEnabled: Boolean = true, content: LazyListScope.() -> Unit,
 ) = AnyRow(modifier, state, contentPadding, false, horizontalArrangement, verticalAlignment, flingBehavior, userScrollEnabled) { Once(this).content() }
 
-/** How what is on a page comes, goes and moves over. */
-class SoftMoves(val fade: FiniteAnimationSpec<Float>, val move: FiniteAnimationSpec<IntOffset>?)
+/** How what is on a page comes, goes ([out]) and moves over. */
+class SoftMoves(val fade: FiniteAnimationSpec<Float>, val move: FiniteAnimationSpec<IntOffset>?, val out: FiniteAnimationSpec<Float> = fade)
 
 @Composable
 fun softMoves() = SoftMoves(Motion.quick.here(), if (LocalReduced.current) null else Motion.open.spec(IntOffset.VisibilityThreshold))
@@ -97,7 +97,7 @@ private class Soft(private val under: LazyListScope, val moves: SoftMoves, val g
 
 @Composable
 private fun Moves(list: Soft, on: LazyItemScope, content: @Composable () -> Unit) {
-    val soft = with(on) { Modifier.animateItem(list.moves.fade, list.moves.move, list.moves.fade) }.then(if (list.down != null) Modifier.graphicsLayer { translationY = list.down() } else Modifier)
+    val soft = with(on) { Modifier.animateItem(list.moves.fade, list.moves.move, list.moves.out) }.then(if (list.down != null) Modifier.graphicsLayer { translationY = list.down() } else Modifier)
     if (list.across) Row(soft) { content() } else Under(list.gap, soft, content)
 }
 

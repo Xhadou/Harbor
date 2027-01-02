@@ -51,7 +51,7 @@ internal fun AnimeAwardRows(awards: List<TitleAward>) {
     val way = LocalWay.current
     awards.forEach { a ->
         val note = TitleLine.joined(counted(a.wins, "Win", "Wins"), counted(a.nominations, "Nomination", "Nominations"), a.years)
-        MoreRow(Words.current.text(a.prize.title), note, Modifier.padding(horizontal = Theme.inset)) { way.open(Page.Prize(a.prize), null) }
+        MoreRow(Words.current.text(a.prize.title), note, Modifier.padding(horizontal = Theme.inset), mark = a.prize) { way.open(Page.Prize(a.prize), null) }
     }
 }
 

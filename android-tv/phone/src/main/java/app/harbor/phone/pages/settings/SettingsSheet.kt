@@ -4,17 +4,20 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -117,18 +120,35 @@ fun SettingsSheet(opening: SettingsOpening) {
 private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
     var query by rememberSaveable { mutableStateOf("") }
     var searching by rememberSaveable { mutableStateOf(false) }
-    if (!searching) return HubPage(catalog, app, seesStremio(app) || app.active?.shareWith != null) { searching = true }
-    BackHandler { searching = false; query = "" }
-    SetPage(tr("nav.settings"), out = { searching = false; query = "" }) {
-        // Opened by the search button, so the keyboard is wanted at once; not again on the way back from a result.
-        val field = remember { FocusRequester() }
-        LaunchedEffect(Unit) { if (query.isEmpty()) field.requestFocus() }
-        SetSearch(query, tr("Search settings"), Modifier.focusRequester(field)) { query = it }
-        if (query.isNotEmpty()) Found(catalog, app, query)
+    val scroll = rememberScrollState()
+    val keys = LocalFocusManager.current
+    // The words stay until the page is gone with them; the next search begins without.
+    fun leave() { keys.clearFocus(); searching = false }
+    BackHandler(searching) { leave() }
+    val fade = Motion.quick.here<Float>(); val opens = Motion.open.here<Float>()
+    val end = TransformOrigin(if (LocalLayoutDirection.current == LayoutDirection.Rtl) 0f else 1f, 0.5f)
+    val reduced = LocalReduced.current
+    AnimatedContent(searching, Modifier.fillMaxSize(), { fadeIn(fade) togetherWith fadeOut(fade) }, label = "search") { on ->
+        if (!on) HubPage(catalog, app, seesStremio(app) || app.active?.shareWith != null, scroll) { query = ""; searching = true }
         else {
-            val nav = LocalSettingsNav.current
-            val focus = LocalFocusManager.current
-            BeforeSearch(catalog, app, refused(app), { query = it }) { h -> focus.clearFocus(); open(nav, h) }
+            // Opened by the search button, so the keyboard is wanted at once; not again on the way back from a result.
+            val field = remember { FocusRequester() }
+            LaunchedEffect(Unit) { if (query.isEmpty()) field.requestFocus() }
+            SetPage(tr("nav.settings"), head = {
+                // Out of the button that asked for it, and back into it.
+                val grows = if (reduced) Modifier else Modifier.animateEnterExit(scaleIn(opens, 0.12f, end), scaleOut(opens, 0.12f, end))
+                Row(grows.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                    Field(query, { query = it }, tr("Search settings"), Modifier.weight(1f), focus = field, shape = pill)
+                    WordButton(tr("common.cancel")) { leave() }
+                }
+            }) {
+                if (query.isNotEmpty()) Found(catalog, app, query)
+                else {
+                    val nav = LocalSettingsNav.current
+                    val focus = LocalFocusManager.current
+                    BeforeSearch(catalog, app, refused(app), { query = it }) { h -> focus.clearFocus(); open(nav, h) }
+                }
+            }
         }
     }
 }

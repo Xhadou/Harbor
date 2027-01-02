@@ -58,7 +58,7 @@ internal fun Honours(awards: List<PersonAward>, person: String) {
     var honour by remember { mutableStateOf<PersonAward?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ShelfHead(tr("Awards & Recognition"))
-        awards.forEach { a -> MoreRow(Words.current.text(a.award.title), honourCount(a), Modifier.padding(horizontal = Theme.inset)) { honour = a } }
+        awards.forEach { a -> MoreRow(Words.current.text(a.award.title), honourCount(a), Modifier.padding(horizontal = Theme.inset), mark = a.award) { honour = a } }
     }
     HonourSheet(honour, person) { honour = null }
 }

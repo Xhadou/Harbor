@@ -9,6 +9,7 @@ import app.harbor.core.titles.CommentsModel
 import app.harbor.core.titles.EpisodeNote
 import app.harbor.core.titles.EpisodesModel
 import app.harbor.core.titles.ReviewsModel
+import app.harbor.core.data.Award
 import app.harbor.core.titles.TitleAward
 import app.harbor.core.titles.TitleFacts
 import app.harbor.core.titles.TitleModel
@@ -78,6 +79,8 @@ open class TitleDesk {
     /** A name under Details was pressed: the titles of that network, studio, genre or person. */
     open fun openFact(link: app.harbor.core.titles.FactLink) {}
     open fun openAward(award: TitleAward) {}
+    /** The award itself, for its mark. */
+    open suspend fun prize(award: TitleAward): Award? = null
     /** The trackers, at the end of More. */
     open fun more(state: TitleState): List<MenuItem> = emptyList()
     /** Empty where the profile can't download. */

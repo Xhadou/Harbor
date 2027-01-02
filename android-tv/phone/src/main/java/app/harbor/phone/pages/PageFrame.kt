@@ -2,6 +2,7 @@ package app.harbor.phone.pages
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -60,7 +61,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import app.harbor.core.base.tr
 import app.harbor.phone.base.LocalBarDesk
 import app.harbor.phone.base.LocalWay
@@ -71,11 +74,13 @@ import app.harbor.phone.look.LazyColumn
 import app.harbor.phone.look.LocalBarRoom
 import app.harbor.phone.look.LocalInFront
 import app.harbor.phone.look.LocalPageMoves
+import app.harbor.phone.look.LocalReduced
 import app.harbor.phone.look.Middled
 import app.harbor.phone.look.Fit
 import app.harbor.phone.look.Motion
 import app.harbor.phone.look.PageMoves
 import app.harbor.phone.look.RoundButton
+import app.harbor.phone.look.SoftMoves
 import app.harbor.phone.look.SymbolSwap
 import app.harbor.phone.look.Text
 import app.harbor.phone.look.Theme
@@ -160,8 +165,16 @@ fun PageFrame(
     val past by remember(line) { derivedStateOf { down() > line } }
     val moved by remember { derivedStateOf { down() > 2f } }
 
+    // Without its name the page moves up to the screen's top, and the other way.
+    val named by animateFloatAsState(if (bare) 0f else 1f, Motion.open.here(), label = "name")
+    val lit by animateFloatAsState(if (glow == null) 0f else 1f, Motion.open.here(), label = "glow")
+    var colour by remember { mutableStateOf(glow) }
+    if (glow != null && colour != glow) colour = glow
+    // Gone before what comes up has reached its place, and back once that has left it.
+    val name = if (LocalReduced.current) soft else remember(soft.move) { SoftMoves(tween(180, 160), soft.move, tween(90)) }
+
     Behind(modifier.fillMaxSize().background(Theme.canvas).drawBehind {
-        if (glow != null) drawRect(Brush.radialGradient(listOf(glow.copy(alpha = 0.45f), Color.Transparent), Offset(size.width / 2, 0f), 320.dp.toPx()))
+        colour?.let { glow -> if (lit > 0f) drawRect(Brush.radialGradient(listOf(glow.copy(alpha = 0.45f * lit.coerceIn(0f, 1f)), Color.Transparent), Offset(size.width / 2, 0f), 320.dp.toPx())) }
     }, {
         CompositionLocalProvider(LocalPageMoves provides remember(state, pull) { PageMoves(down, pulled) }) {
             LazyColumn(
@@ -169,7 +182,7 @@ fun PageFrame(
                     .nestedScroll(moves).imePadding()
                     // A hanging picture gets taller instead, and the rest goes down with its foot.
                     .graphicsLayer { translationY = if (art && head != null) 0f else pulled() },
-                state, PaddingValues(top = if (art) 0.dp else if (bare) top - topBar + 8.dp else top, bottom = LocalBarRoom.current + (40.dp - spacing).coerceAtLeast(0.dp)),
+                state, rememberRoom({ if (art) 0.dp else lerp(top - topBar + 8.dp, top, named) }, LocalBarRoom.current + (40.dp - spacing).coerceAtLeast(0.dp)),
             ) {
                 if (art && head != null) softly(soft, spacing) {
                     item("name") {
@@ -181,8 +194,8 @@ fun PageFrame(
                         }
                     }
                 }
-                softly(soft, spacing, down = if (art && head != null) pulled else null) {
-                    if (!art && !bare) item("name") {
+                if (!art && !bare) softly(name, spacing) {
+                    item("name") {
                         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             Column(Modifier.fillMaxWidth().padding(start = Theme.inset, end = Theme.inset, bottom = if (spacing < 12.dp) 12.dp - spacing else 0.dp), Arrangement.spacedBy(2.dp)) {
                                 Text(title, Modifier.semantics { heading() }, style = Type.largeTitle, maxLines = if (bigText) 4 else 2, overflow = TextOverflow.Ellipsis)
@@ -191,6 +204,8 @@ fun PageFrame(
                             head?.invoke()
                         }
                     }
+                }
+                softly(soft, spacing, down = if (art && head != null) pulled else null) {
                     content()
                 }
             }
@@ -205,11 +220,25 @@ fun PageFrame(
         Middled(
             Modifier.fillMaxWidth().padding(top = top - topBar).padding(horizontal = 16.dp).heightIn(min = topBar),
             start = { if (step != null) RoundButton("chevron.backward", tr("Back"), size = 48.dp) { way.leave(step.page) } },
-            end = { Row(verticalAlignment = Alignment.CenterVertically) { if (step == null) { end(); if (!bare) MeButton() } else end() } },
+            end = { Row(verticalAlignment = Alignment.CenterVertically) { if (step == null) { end(); AnimatedVisibility(!bare, enter = fadeIn(Motion.quick.here()), exit = fadeOut(Motion.quick.here())) { MeButton() } } else end() } },
         ) {
             AnimatedVisibility(past && !asking && !bare, enter = fadeIn(Motion.quick.here()), exit = fadeOut(Motion.quick.here())) {
                 Text(title, Modifier.clearAndSetSemantics { }, style = Type.headline, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
+        }
+    }
+}
+
+/** [top] is read as the page is laid out, so a page that moves up isn't made anew for it. */
+@Composable
+private fun rememberRoom(top: () -> Dp, bottom: Dp): PaddingValues {
+    val now by rememberUpdatedState(top)
+    return remember(bottom) {
+        object : PaddingValues {
+            override fun calculateTopPadding() = now()
+            override fun calculateBottomPadding() = bottom
+            override fun calculateLeftPadding(layoutDirection: LayoutDirection) = 0.dp
+            override fun calculateRightPadding(layoutDirection: LayoutDirection) = 0.dp
         }
     }
 }

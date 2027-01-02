@@ -9,6 +9,7 @@ import app.harbor.phone.base.Page
 import app.harbor.phone.base.PhoneTab
 import app.harbor.phone.base.Way
 import app.harbor.phone.base.forViewer
+import app.harbor.phone.look.turnsTo
 import app.harbor.tv.Meta
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -128,5 +129,23 @@ class CardDeckTest {
         way.deals(source(films("a")), "a")
         way.turn(PhoneTab.Library)
         assertNull(way.deck)
+    }
+
+    /** A small card is all picture, so that none of its words show in it; a large one none of it. */
+    @Test fun thePictureOverACard() {
+        for ((grown, cover) in listOf(-0.02f to 1f, 0f to 1f, 0.3f to 1f, 0.5f to 0.5f, 0.7f to 0f, 1f to 0f)) assertEquals(cover, CardLift.cover(grown), 0.001f)
+    }
+
+    /** Over the big picture, which has words of its own, they are gone well before they are small. */
+    @Test fun theCardsOverTheBigPicture() {
+        for ((grown, solid) in listOf(0f to 0f, 0.35f to 0f, 0.575f to 0.5f, 0.8f to 1f, 1f to 1f)) assertEquals(solid, CardLift.faded(grown), 0.001f)
+    }
+
+    /** The big picture of a page turns to the title whose card is shown, the shorter way round. */
+    @Test fun theBigPictureGoesWithItsCards() {
+        assertEquals(1, turnsTo(at = 0, to = 1, count = 5))
+        assertEquals(-1, turnsTo(at = 0, to = 4, count = 5))
+        assertEquals(0, turnsTo(at = 2, to = 2, count = 5))
+        assertEquals(1, turnsTo(at = 4, to = 0, count = 5))
     }
 }

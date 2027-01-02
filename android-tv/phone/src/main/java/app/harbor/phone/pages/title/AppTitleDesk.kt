@@ -9,6 +9,7 @@ import app.harbor.core.browse.Fetch
 import app.harbor.core.browse.NetFetch
 import app.harbor.core.browse.Sagas
 import app.harbor.core.browse.TmdbBrowse
+import app.harbor.core.data.Award
 import app.harbor.core.data.BundledLists
 import app.harbor.core.downloads.DownloadCenter
 import app.harbor.core.downloads.DownloadItem
@@ -462,9 +463,11 @@ class AppTitleDesk(
         way.open(Page.Grid(list), null)
     }
 
+    override suspend fun prize(award: TitleAward): Award? = prizes?.catalogue()?.firstOrNull { it.type == award.id }
+
     override fun openAward(award: TitleAward) {
         if (kid) return
-        scope.launch { prizes?.catalogue()?.firstOrNull { it.type == award.id }?.let { if (here()) way.open(Page.Prize(it), null) } }
+        scope.launch { prize(award)?.let { if (here()) way.open(Page.Prize(it), null) } }
     }
 
     // Menus

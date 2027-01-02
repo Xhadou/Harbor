@@ -1,5 +1,6 @@
 package app.harbor.phone.pages.settings
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -32,13 +33,12 @@ private val corner = RoundedCornerShape(18.dp)
 
 /** The first page of Settings: who is on, three shortcuts, and the rest as tiles (the iPhone's `HubPage`). */
 @Composable
-internal fun HubPage(catalog: SettingsCatalog, app: AppModel, stremio: Boolean, search: () -> Unit) {
+internal fun HubPage(catalog: SettingsCatalog, app: AppModel, stremio: Boolean, scroll: ScrollState = rememberScrollState(), search: () -> Unit) {
     val me = app.active ?: return
     val nav = LocalSettingsNav.current
     val way = LocalWay.current
     val columns = SettingsHub.columns(LocalConfiguration.current.screenWidthDp, bigText)
     val colour = cssColor(me.color)
-    val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize().verticalScroll(scroll).navigationBarsPadding().padding(bottom = LocalBarRoom.current + 32.dp),

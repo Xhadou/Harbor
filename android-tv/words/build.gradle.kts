@@ -25,6 +25,16 @@ abstract class CopyBundled : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NAME_ONLY)
     abstract val serviceMarks: ConfigurableFileCollection
 
+    /** The awards' own marks. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val awardMarks: ConfigurableFileCollection
+
+    /** The app's drawing of the wreath they stand in, whose paths become a picture of its own. */
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val wreath: RegularFileProperty
+
     @get:OutputDirectory
     abstract val assets: DirectoryProperty
 
@@ -39,7 +49,12 @@ abstract class CopyBundled : DefaultTask() {
             into("Strings") { from(strings) }
             into("Lists") { from(lists) }
             into("Lists/services") { from(serviceMarks) }
+            into("Lists/awards") { from(awardMarks) }
         }
+        val paths = Regex("\\sd=\"[^\"]*\"").findAll(wreath.get().asFile.readText()).joinToString("\n") { "<path${it.value}/>" }
+        check(paths.isNotEmpty()) { "No wreath in ${wreath.get()}" }
+        assets.file("Lists/laurel.svg").get().asFile
+            .writeText("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"2000\" height=\"1682\" viewBox=\"0 0 2000 1682\"><g transform=\"translate(0 -159.2)\">\n$paths\n</g></svg>\n")
     }
 }
 
@@ -65,6 +80,10 @@ val copyBundled = tasks.register<CopyBundled>("copyBundled") {
         ).map { repo.resolve(it) },
     )
     serviceMarks.from(fileTree(repo.resolve("public/services")) { include("*.svg", "hidive.png", "kanopy.png") })
+    // Those the list names, and not the ceremonies' other pictures beside them.
+    val marks = Regex("\"logo\": \"([^\"]*)\"").findAll(repo.resolve("macos/Harbor/Lists/lists.json").readText()).map { it.groupValues[1] }.toSet()
+    awardMarks.from(fileTree(repo.resolve("public/awards")) { include(marks) })
+    wreath.set(repo.resolve("src/components/icons/laurel.tsx"))
 }
 
 androidComponents {

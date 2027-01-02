@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.Words
 import app.harbor.core.base.tr
+import app.harbor.phone.base.CardPicture
 import app.harbor.phone.base.DeckSource
 import app.harbor.phone.base.forViewer
 import app.harbor.phone.base.LocalCardDesk
@@ -55,7 +56,7 @@ fun FeatureCard(title: Meta, row: String, modifier: Modifier = Modifier, deck: D
             val deals = deck?.forViewer(desk.kid)
             if (deals == null || !way.deals(deals, title.id)) way.open(title, source)
         }) {
-            Art(wideArt(title), width, Modifier.size(width, width * 0.56f).opensCard(title, deck?.forViewer(desk.kid)), or = title.background, without = title.name)
+            Art(wideArt(title), width, Modifier.size(width, width * 0.56f).opensCard(title, deck?.forViewer(desk.kid), CardPicture.Wide), or = title.background, without = title.name)
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp), Arrangement.spacedBy(4.dp)) {
                 Text(title.name, style = Type.title3.bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val facts = listOfNotNull(

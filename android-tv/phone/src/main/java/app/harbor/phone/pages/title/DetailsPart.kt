@@ -33,6 +33,7 @@ import app.harbor.core.base.trKey
 import app.harbor.core.titles.CommentsModel
 import app.harbor.core.titles.EpisodeText
 import app.harbor.core.titles.FactLink
+import app.harbor.core.data.Award
 import app.harbor.core.titles.TitleAward
 import app.harbor.core.titles.TitleFacts
 import app.harbor.core.titles.TitleState
@@ -40,6 +41,7 @@ import app.harbor.phone.base.LocalWay
 import app.harbor.phone.base.Page
 import app.harbor.phone.base.PersonRef
 import app.harbor.phone.look.Art
+import app.harbor.phone.look.AwardMark
 import app.harbor.phone.look.Shelf
 import app.harbor.phone.look.ShelfHead
 import app.harbor.phone.look.Symbol
@@ -58,7 +60,7 @@ internal fun DetailsPart(state: TitleState) {
     val desk = LocalTitles.current
     val scope = rememberCoroutineScope()
     val facts by produceState<TitleFacts?>(null, state.meta.id, state.loaded) { value = desk.facts(state.meta) }
-    val awards by produceState(emptyList<TitleAward>(), state.meta.id, state.loaded) { value = desk.awards(state.meta) }
+    val awards by produceState(emptyList<Pair<TitleAward, Award?>>(), state.meta.id, state.loaded) { value = desk.awards(state.meta).map { it to desk.prize(it) } }
     val comments = remember(state.meta.id, state.loaded) { if (desk.kid) null else desk.comments(scope, state.meta, null) }
     val anime = rememberAnime(state)
     val places = rememberPlaces(state)
@@ -74,8 +76,8 @@ internal fun DetailsPart(state: TitleState) {
         if (awards.isNotEmpty() || animeAwards.isNotEmpty() || places.isNotEmpty()) Column(Modifier.arrives(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ShelfHead(tr("Awards & Recognition"))
             AnimeAwardRows(animeAwards)
-            awards.forEach { a ->
-                MoreRow(a.shorthand, TitleLine.joined(count(a.wins, "Win", "Wins"), count(a.nominations, "Nomination", "Nominations"), a.years), Modifier.padding(horizontal = Theme.inset)) { desk.openAward(a) }
+            awards.forEach { (a, prize) ->
+                MoreRow(a.shorthand, TitleLine.joined(count(a.wins, "Win", "Wins"), count(a.nominations, "Nomination", "Nominations"), a.years), Modifier.padding(horizontal = Theme.inset), mark = prize) { desk.openAward(a) }
             }
             PlaceRows(places)
         }
@@ -99,9 +101,11 @@ internal fun DetailsPart(state: TitleState) {
 
 private fun count(n: Int, one: String, many: String) = if (n == 0) null else "$n ${Words.current.text(if (n == 1) one else many)}"
 
+/** [mark]: the award whose mark stands before the line. */
 @Composable
-internal fun MoreRow(words: String, note: String?, modifier: Modifier = Modifier, go: () -> Unit) {
+internal fun MoreRow(words: String, note: String?, modifier: Modifier = Modifier, mark: Award? = null, go: () -> Unit) {
     Row(modifier.fillMaxWidth().press(to = 0.99f, go = go).heightIn(min = 48.dp).padding(vertical = 9.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        if (mark != null) AwardMark(mark, 44.dp)
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
             Text(words, style = Type.body)
             if (!note.isNullOrEmpty()) Text(note, color = Theme.inkMuted, style = Type.footnote)
