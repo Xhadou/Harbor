@@ -11,43 +11,28 @@ struct SurpriseRow: View {
     let width: CGFloat
     /// While the page is arranged: takes it off the page.
     var hide: (() -> Void)?
-    @State private var hides: Bool
     @State private var pick = SurprisePick()
     @State private var tiles: [TitleRef] = []
 
     static let row = "surprise"
-    static let line = CardNav.Line(row: row, items: ["hide", "open"])
+    static let line = CardNav.Line(row: row, items: ["open"])
     private static let height: CGFloat = 64, most = 18
 
     init(model: AppModel, session: BrowseSession, feed: FeedModel, nav: CardNav, width: CGFloat, hide: (() -> Void)?) {
         self.model = model; self.session = session; self.feed = feed; self.nav = nav; self.width = width; self.hide = hide
-        _hides = State(initialValue: session.store.string(SurprisePick.hidesKey) == "true")
     }
 
     private var pool: [TitleRef] {
-        SurprisePick.eligible(feed.hero + [session.extras.pick.flatMap { $0 }].compactMap { $0 } + feed.rows.flatMap(\.items), hidesWatched: hides) { session.isWatched($0) }
-    }
-    private var checking: Bool { hides && session.libraryState == .loading }
-
-    private func turn() {
-        hides.toggle()
-        session.store.set(hides ? "true" : "false", for: SurprisePick.hidesKey)
+        SurprisePick.eligible(feed.hero + [session.extras.pick.flatMap { $0 }].compactMap { $0 } + feed.rows.flatMap(\.items), hidesWatched: false) { _ in false }
     }
 
     var body: some View {
-        let pool = pool, wide = width - Theme.pageInset * 2, off = pool.isEmpty || checking, keyed = nav.lit(CardID(row: Self.row, item: "hide")).on
+        let pool = pool, wide = width - Theme.pageInset * 2, off = pool.isEmpty
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Text(tr("Can't decide?")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.ink)
                 if let hide { SettingIcon(symbol: "eye.slash", label: tr("Hide row"), action: hide).transition(.opacity) }
-                Spacer(minLength: 12)
-                Toggle(isOn: Binding { hides } set: { _ in turn() }) { Text(tr("Hide watched movies")).font(Typeface.small).foregroundStyle(keyed ? Theme.ink : Theme.inkMuted) }
-                    .toggleStyle(InkToggleStyle())
-                    .fixedSize()
-                    .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(keyed ? Theme.fill : .clear, in: .capsule)
-                    .padding(.horizontal, -8)
-                    .reached(nav, CardID(row: Self.row, item: "hide")) { turn() }
+                Spacer(minLength: 0)
             }
             .lineLimit(1)
             .frame(height: 24)
@@ -94,7 +79,7 @@ struct SurpriseRow: View {
     }
 
     private func words(empty: Bool) -> String {
-        checking ? tr("Checking watched movies...") : !empty ? tr("Pick a random title") : hides ? tr("No unwatched titles available") : tr("No titles available")
+        empty ? tr("No titles available") : tr("Pick a random title")
     }
 
     private func deal(_ pool: [TitleRef]) {
@@ -103,7 +88,7 @@ struct SurpriseRow: View {
 
     private func open(_ pool: [TitleRef], _ rect: CGRect?) {
         var numbers = SystemRandomNumberGenerator()
-        guard !checking, let t = pick.next(of: pool, using: &numbers) else { return }
+        guard let t = pick.next(of: pool, using: &numbers) else { return }
         deal(pool)
         model.open(t, from: rect.map { PageOrigin(rect: $0, art: t.backdrop, aspect: $0.height / $0.width) })
     }

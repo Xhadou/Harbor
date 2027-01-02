@@ -48,9 +48,13 @@ final class TrafficLights {
     private var pending = false
     private var retryPending = false
     private var recent: [Date] = []
+    /// Whether an edge of the window is being dragged; a test says so itself.
+    var dragged: () -> Bool = { false }
+    private var moving = false
 
     init(window: NSWindow) {
         self.window = window
+        dragged = { [weak window] in window?.inLiveResize == true }
         guard let close = window.standardWindowButton(.closeButton),
             let container = close.superview?.superview
         else { return }
@@ -76,8 +80,10 @@ final class TrafficLights {
         restore()
     }
 
-    /// After the layout that moved them has finished, not inside it.
+    /// After the layout that moved them has finished, not inside it. While an edge is dragged, at
+    /// once: every step moves them, and a step late they are seen jumping.
     private func schedule() {
+        if dragged() { return restore() }
         guard !pending else { return }
         pending = true
         DispatchQueue.main.async { [weak self] in
@@ -105,20 +111,25 @@ final class TrafficLights {
     private var k: CGFloat { Chrome.shared.scale }
 
     func restore() {
-        guard let window, !window.styleMask.contains(.fullScreen), isDisplaced,
+        guard !moving, let window, !window.styleMask.contains(.fullScreen), isDisplaced,
             let close = window.standardWindowButton(.closeButton),
             let miniaturize = window.standardWindowButton(.miniaturizeButton),
             let zoom = window.standardWindowButton(.zoomButton),
             let container = close.superview?.superview
         else { return }
-        let now = Date()
-        recent = recent.filter { now.timeIntervalSince($0) < 1 }
-        guard recent.count < Self.mostPerSecond else {
-            // Held back, not dropped: once the layout settles they still go back.
-            retryLater()
-            return
+        // A drag moves them many times a second, once for each of its steps: no loop to hold back.
+        if !dragged() {
+            let now = Date()
+            recent = recent.filter { now.timeIntervalSince($0) < 1 }
+            guard recent.count < Self.mostPerSecond else {
+                // Held back, not dropped: once the layout settles they still go back.
+                retryLater()
+                return
+            }
+            recent.append(now)
         }
-        recent.append(now)
+        moving = true
+        defer { moving = false }
 
         let height = close.frame.height + Self.y * k
         var frame = container.frame
