@@ -886,22 +886,20 @@ public final class AppModel {
         let look = homeArrangement
         let own = collectionShelves(), groups = extras.groups.shelves, sources = sourceShelves()
         async let readPins = pinnedShelves()
-        async let readFilms = letterboxdShelves()
         let tracked = await extras.trackerRows.shelves()
         async let readTop = extras.later.top()
         var named = wanted.map { a, c in (HomeArrangement.key(addonId: a.id.isEmpty ? a.base : a.id, type: c.type, catalog: c.id), a, c) }
-        let foundCurated = await curatedRows(), foundPins = await readPins, foundFilms = await readFilms, top = await readTop, anime = extras.later.anime
+        let foundCurated = await curatedRows(), foundPins = await readPins, top = await readTop, anime = extras.later.anime
         guard !Task.isCancelled else { return ([], false) }
         let pinned = had.isEmpty ? [] : Set(browse.map { PinnedCatalogues(store).rows(.home, $0.browsing).map(\.key) } ?? [])
         let keys = had.isEmpty || !curatesHome ? [] : Set(browse?.browsing.homeRows().map(\.key) ?? [])
         let curated = Self.filled(foundCurated, had.filter { keys.contains($0.id) }), pins = Self.filled(foundPins, had.filter { pinned.contains($0.id) })
-        let films = extras.sites.letterboxdOn ? Self.filled(foundFilms, had.filter { $0.addon == "Letterboxd" }) : foundFilms
         if !curated.isEmpty, !flag("homeShowAllAddonRows") {
             let fresh = CuratedHome.fresh(named.map { ($0.0, Self.rowTitle($0.2), $0.2.type) }, beside: curated.map { ($0.title, $0.type) })
             named.removeAll { !fresh.contains($0.0) }
         }
         func offered(_ rows: [ShelfRow], _ from: String?) -> [HomeChoice] { rows.map { HomeChoice(key: $0.key ?? $0.id, name: $0.title, addon: from) } }
-        center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + tracked.map(\.trackedChoice) + offered(top, nil) + offered(films, "Letterboxd") + offered(curated, nil)
+        center.homeChoices = groups.map(Self.groupChoice) + offered(sources, nil) + offered(own, tr("Your collections")) + offered(pins, tr("Pinned")) + tracked.map(\.trackedChoice) + offered(top, nil) + offered(curated, nil)
             + named.map { HomeChoice(key: $0, name: Self.rowTitle($2), addon: $1.name) } + offered(anime, nil) + extras.later.hiddenChoices
         let order = look.ordered(named.map(\.0)).filter { !look.hidden.contains($0) }.prefix(mostAddonRows)
         let kept = order.compactMap { key in named.first { $0.0 == key } }
@@ -918,7 +916,7 @@ public final class AppModel {
         }
         guard !Task.isCancelled else { return ([], false) }
         trackedAt = groups.count + sources.count + own.count + pins.count
-        let answered = lists.contains { $0 != nil } || foundCurated.contains { !$0.items.isEmpty } || !foundPins.isEmpty || !foundFilms.isEmpty || lists.isEmpty && !curatesHome
+        let answered = lists.contains { $0 != nil } || foundCurated.contains { !$0.items.isEmpty } || !foundPins.isEmpty || lists.isEmpty && !curatesHome
         let theirs = wanted.enumerated().compactMap { i, pair -> ShelfRow? in
             let (a, c) = pair, id = "\(a.base)|\(c.type)|\(c.id)"
             guard let list = lists[i] else { return had.first { $0.id == id } }
@@ -927,7 +925,7 @@ public final class AppModel {
             guard !items.isEmpty else { return nil }
             return ShelfRow(id: id, title: Self.rowTitle(c), addon: a.name, type: c.type, items: Array(items), key: kept[i].0)
         }
-        return (groups + sources + own + pins + tracked + top + films + curated + theirs + anime, answered)
+        return (groups + sources + own + pins + tracked + top + curated + theirs + anime, answered)
     }
 
     /// How many of the addons' catalogues Home shows (addons.ts).

@@ -280,12 +280,6 @@ final class BrowseSession {
                 await awards.winners(among: loader.held { !$0.hasPrefix("anilist") && !$0.hasPrefix("addon:") })
             }
         }
-        if place == .movies || place == .discover {
-            app.aside { [sites] in
-                let rows = await sites.rows()
-                if !rows.isEmpty { f.lead(rows.map { BrowseRow(key: $0.id, title: $0.name, addon: "Letterboxd", items: $0.items) }) }
-            }
-        }
         if place == .discover { extras.load() }
         return f
     }

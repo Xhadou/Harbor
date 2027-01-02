@@ -2,7 +2,7 @@ import HarborKit
 import Observation
 import SwiftUI
 
-/// PublicMetaDB and Letterboxd, as the profile that is in is connected to them.
+/// PublicMetaDB as the profile that is in is connected to it, and Letterboxd by the address it has installed.
 @MainActor
 @Observable
 final class SiteDesk {
@@ -10,10 +10,7 @@ final class SiteDesk {
     @ObservationIgnored let publicMeta: PublicMetaDb
     @ObservationIgnored let letterboxd: Letterboxd
     private(set) var publicMetaState = Connection(own: true, connected: false, name: nil)
-    /// The sign-in of the full mode; a public name needs none.
-    private(set) var letterboxdState = Connection(own: true, connected: false, name: nil)
     @ObservationIgnored private var caughtUp: Set<String> = []
-    @ObservationIgnored private var changing: Task<Void, Never>?
 
     init(app: AppModel) {
         self.app = app
@@ -23,44 +20,69 @@ final class SiteDesk {
 
     var choice: LetterboxdChoice { LetterboxdChoice(app.settings) }
 
-    /// Whether Letterboxd has anything for this profile. Nothing there is rated for a child.
-    var letterboxdOn: Bool {
-        let c = choice
-        return app.active?.kid == false && c.enabled && (c.full ? letterboxdState.connected : !c.username.isEmpty)
-    }
+    /// The Stremboxd addon as the profile has it, also where it is switched off on this device.
+    var stremboxd: JSON.Object? { app.extras.addons.own(Letterboxd.addon) }
+
+    /// The same as Home asks it: one that is switched off isn't there. Nothing of Letterboxd's is rated for a child.
+    private var films: Addon? { app.active?.kid == false ? app.addons.first { $0.id == Letterboxd.addon } : nil }
+    var letterboxdOn: Bool { films != nil }
+    /// The list of it that is the watchlist, where the address shows one.
+    var watchlist: Catalog? { films.flatMap(Letterboxd.watchlist) }
+
+    /// Letterboxd was in use here, by a name or a sign-in, and has no address yet.
+    var setUpAgain: Bool { choice.enabled && stremboxd == nil && !letterboxdOn }
 
     var tellsPlaces: Bool { publicMetaState.connected && app.setting("publicmetadbScrobbleEnabled")?.bool != false }
 
     func read(_ p: Profile) async {
-        let a = await publicMeta.session(p.syncId), b = await letterboxd.session(p.syncId)
+        let a = await publicMeta.session(p.syncId)
         let one = Connection(own: await app.trackers.source(p.syncId, PublicMetaDb.key) == "own", connected: a != nil, name: a?.username)
-        let two = Connection(own: await app.trackers.source(p.syncId, Letterboxd.key) == "own", connected: b != nil, name: b.map { s in s.displayName.map { "\($0) (@\(s.username))" } ?? "@\(s.username)" })
         guard app.active?.syncId == p.syncId else { return }
-        withAnimation(Motion.quick) {
-            if publicMetaState != one { publicMetaState = one }
-            if letterboxdState != two { letterboxdState = two }
-        }
+        withAnimation(Motion.quick) { if publicMetaState != one { publicMetaState = one } }
         // What couldn't be sent when it was watched goes out once a launch.
         if a != nil, caughtUp.insert(p.syncId).inserted { let site = publicMeta; Task { await site.catchUp(p.syncId) } }
+        await dropOldSignIn(p)
     }
 
-    /// Changes what is shown of Letterboxd. Home and the pages with its rows follow a moment later, so a few switches in a row cost one reading.
-    func change(_ edit: (inout LetterboxdChoice) -> Void) {
-        var c = choice
-        edit(&c)
-        app.change("letterboxd", c.stored)
-        changing?.cancel()
-        changing = Task { [weak self] in
-            guard (try? await Task.sleep(for: .milliseconds(700))) != nil, let self, let p = self.app.active else { return }
-            await self.letterboxd.tell(p.syncId, self.choice)
-            guard !Task.isCancelled else { return }
-            self.app.browseAgain()
+    // MARK: Letterboxd
+
+    static let site = URL(string: "https://stremboxd.com")!
+
+    /// Installs an address from stremboxd.com as any addon is; what is wrong with it, or nil once it is in.
+    func install(_ typed: String) async -> String? {
+        guard let p = app.active, let url = AddonManager.normalise(typed) else { return tr("Couldn't read that addon URL.") }
+        let addons = app.extras.addons
+        if app.center.shelf == nil { await app.readShelf() }
+        guard let found = await addons.read(url) else { return tr("Couldn't read that addon URL.") }
+        guard AddonManager.idOf(found) == Letterboxd.addon else { return tr("That address isn't from stremboxd.com.") }
+        // It was pasted for who was on then.
+        guard app.active?.syncId == p.syncId, let kept = await addons.apply(found, managed: nil) else { return tr("Install failed.") }
+        app.say("\(AddonDesk.words(kept)) · \(AddonManager.nameOf(found))", "checkmark")
+        return nil
+    }
+
+    /// The films on the address's watchlist; none where it has no such list.
+    func watchlistFilms() async throws -> [LibraryEntry] {
+        guard let a = films, let list = watchlist else { return [] }
+        return Letterboxd.saved(try await app.client.catalog(a.base, type: list.type, id: list.id, name: list.name))
+    }
+
+    /// The sign-in of earlier versions goes, once its name stands in the settings. Only after the account was read: the
+    /// settings kept here can be older than what another device changed.
+    private func dropOldSignIn(_ p: Profile) async {
+        guard app.accountRead > 0, let name = await letterboxd.old(p.syncId) else { return }
+        if !name.isEmpty {
+            var c = LetterboxdChoice(await app.readSettings(p.syncId))
+            if c.username.isEmpty {
+                c.username = name
+                guard app.active?.syncId == p.syncId else { return }
+                app.change("letterboxd", c.stored)
+                await app.flushSettings()
+                // Not saved: the sign-in stays until the next time.
+                guard !LetterboxdChoice(await app.readSettings(p.syncId)).username.isEmpty else { return }
+            }
         }
-    }
-
-    func rows() async -> [LetterboxdRow] {
-        guard letterboxdOn, let p = app.active else { return [] }
-        return await letterboxd.rows(p.syncId, choice)
+        await letterboxd.forgetOld(p.syncId)
     }
 
     // MARK: What is watched
@@ -82,12 +104,5 @@ final class SiteDesk {
         guard w.publicMeta else { return }
         let site = publicMeta, p = w.profile
         Task { await site.mark(p.syncId, m, episodes: episodes, watched: on) }
-    }
-}
-
-extension AppModel {
-    /// Letterboxd's lists on Home, each a row of its own. The bridge's names for them stay as they are.
-    func letterboxdShelves() async -> [ShelfRow] {
-        await extras.sites.rows().map { ShelfRow(id: $0.id, title: Words.current.text($0.name), addon: "Letterboxd", type: "movie", items: $0.items.map(TitleRef.init), key: $0.id) }
     }
 }

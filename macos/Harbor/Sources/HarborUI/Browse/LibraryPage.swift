@@ -321,7 +321,7 @@ struct LibraryPage: View {
                 } else if tab == .publicMeta {
                     PageNote(symbol: "bookmark", title: lists.sites.list != nil ? tr("This PublicMetaDB list is empty.") : lists.sites.usualGone ? tr("Your default PublicMetaDB list is unavailable. Select a list and set it as default.") : tr("Your first \"Add to PMDB\" will create a private watchlist."), text: "")
                 } else if tab == .letterboxd {
-                    PageNote(symbol: "bookmark", title: tr("Your Letterboxd watchlist is empty."), text: "")
+                    PageNote(symbol: "bookmark", title: lists.sites.desk.watchlist == nil ? tr("Your stremboxd.com address has no watchlist.") : tr("Your Letterboxd watchlist is empty."), text: "")
                 } else if tab == .saved {
                     PageNote(symbol: "bookmark", title: tr("Your library is empty"), text: tr("Titles you save show up here. What you have watched is under History."))
                 } else {

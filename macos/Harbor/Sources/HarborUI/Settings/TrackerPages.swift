@@ -253,8 +253,8 @@ extension SettingsCatalog {
             indicator(.mal, "malSyncIndicator"),
         ], logo: Tracker.mal.logo, dot: { $0.connected(.mal) }, shown: { $0.offers(.mal) }),
         SettingsTab(id: "letterboxd", label: "Letterboxd", sections: [
-            SettingsSection(rows: [toggle("letterboxd.on", trKey("Enable Letterboxd integration")), toggle("letterboxd.name", trKey("Letterboxd username")), toggle("letterboxd.add", trKey("Custom lists")),
-                                   toggle("letterboxd.ratings", trKey("Show my rating on movie posters")), toggle("blurComments", trKey("Blur comments and reviews by default"))], view: .letterboxd),
+            SettingsSection(rows: [toggle("letterboxd.site", trKey("Open stremboxd.com")), toggle("letterboxd.address", trKey("Your stremboxd.com address"), shown: { !$0.extras.sites.letterboxdOn }),
+                                   toggle("blurComments", trKey("Blur comments and reviews by default"), shown: { $0.extras.sites.letterboxdOn })], view: .letterboxd),
         ], logo: "services/letterboxd.png", dot: { $0.extras.sites.letterboxdOn }),
         SettingsTab(id: "publicmetadb", label: "PublicMetaDB", sections: [
             SettingsSection(rows: [toggle("tracker.publicmetadb", "PublicMetaDB"), toggle("publicmetadbScrobbleEnabled", trKey("Scrobble playback progress"))],

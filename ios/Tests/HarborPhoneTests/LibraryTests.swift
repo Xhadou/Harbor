@@ -38,6 +38,8 @@ struct LibraryTests {
         #expect(some.map(\.part) == [.watchlist, .downloads, .history])
         #expect(some.map(\.count) == [0, 0, 0])
         #expect(LibraryLine.lines(places: [.library, .calendar], saved: 1, downloads: 0, collections: 0, history: 0, news: 0).last?.count == nil)
+        // Letterboxd's watchlist is a place of its own where an address of it is installed.
+        #expect(LibraryLine.lines(places: [], saved: 0, downloads: 0, collections: 0, history: 0, news: 0, letterboxd: true).map(\.part) == [.watchlist, .history, .letterboxd])
     }
 
     // MARK: Sort and filter

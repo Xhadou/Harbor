@@ -26,7 +26,7 @@ private struct LibraryHome: View {
         let shown = view.groups(session.dated(saved, by: view.sort), clock: session.browsing.clock).flatMap(\.items).map { TitleRef($0.item) }
         // The card is of the whole list, whatever the wall below is narrowed to.
         let posters = view.everything.groups(session.dated(saved, by: view.sort), clock: session.browsing.clock).flatMap(\.items).prefix(3).map { TitleRef($0.item) }
-        let lines = LibraryLine.lines(places: Set(app.places), saved: saved.count, downloads: app.extras.downloads.items.count, collections: session.mine.count, history: session.historyEntries.count, news: app.extras.reminders.unseen.count)
+        let lines = LibraryLine.lines(places: Set(app.places), saved: saved.count, downloads: app.extras.downloads.items.count, collections: session.mine.count, history: session.historyEntries.count, news: app.extras.reminders.unseen.count, letterboxd: app.extras.sites.letterboxdOn)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 doors(lines, posters: posters)
@@ -83,16 +83,17 @@ private struct LibraryHome: View {
         case .downloads: Way.shared.open(.downloads)
         case .collections: Way.shared.open(.collections)
         case .calendar: Way.shared.open(.calendar)
+        case .letterboxd: Way.shared.open(.letterboxd)
         }
     }
 }
 
 extension LibraryLine.Part {
     var symbol: String {
-        switch self { case .watchlist: "bookmark"; case .downloads: "arrow.down.circle"; case .collections: "rectangle.stack"; case .history: "clock"; case .calendar: "calendar" }
+        switch self { case .watchlist: "bookmark"; case .downloads: "arrow.down.circle"; case .collections: "rectangle.stack"; case .history: "clock"; case .calendar: "calendar"; case .letterboxd: "film" }
     }
     @MainActor var name: String {
-        switch self { case .watchlist: tr("Watchlist"); case .downloads: Place.downloads.title; case .collections: tr("Collections"); case .history: tr("History"); case .calendar: Place.calendar.title }
+        switch self { case .watchlist: tr("Watchlist"); case .downloads: Place.downloads.title; case .collections: tr("Collections"); case .history: tr("History"); case .calendar: Place.calendar.title; case .letterboxd: "Letterboxd" }
     }
 }
 
@@ -140,6 +141,7 @@ private struct LibraryTile: View {
         case .collections: tr("yours")
         case .history: tr("watched")
         case .calendar: line.count == nil ? nil : tr("new episodes")
+        case .letterboxd: tr("Watchlist")
         case .watchlist: nil
         }
     }
@@ -148,7 +150,7 @@ private struct LibraryTile: View {
         Button(action: go) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .top) {
-                    // The calendar has a number only when there is news.
+                    // The calendar has a number only when there is news, and Letterboxd isn't asked before it is opened.
                     Text(line.count ?? 0, format: .number.locale(Locale(identifier: Words.current.language))).font(.largeTitle.bold()).monospacedDigit().foregroundStyle(Theme.ink)
                         .contentTransition(.numericText()).opacity(line.count == nil ? 0 : 1)
                     Spacer(minLength: 4)

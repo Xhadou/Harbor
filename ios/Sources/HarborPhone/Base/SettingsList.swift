@@ -371,8 +371,9 @@ enum SettingsCatalog {
                     logo: Tracker.aniList.logo, dot: { $0.connected(.aniList) }),
         SettingsTab(id: "mal", label: "MyAnimeList", sections: [top(.mal), progress(.mal, "malAutoSync", trKey("Sync watch progress with MyAnimeList"), "malCountRewatches", trKey("Count MyAnimeList rewatches"))],
                     logo: Tracker.mal.logo, dot: { $0.connected(.mal) }, shown: { $0.offers(.mal) }),
-        SettingsTab(id: "letterboxd", label: "Letterboxd", sections: [SettingsSection(rows: [SettingsRow(id: "letterboxd#", label: trKey("Letterboxd username"))], view: .letterboxd)],
-                    logo: "services/letterboxd.png", dot: { $0.extras.sites.letterboxdOn }),
+        SettingsTab(id: "letterboxd", label: "Letterboxd", sections: [
+            SettingsSection(rows: [SettingsRow(id: "letterboxd#site", label: trKey("Open stremboxd.com")), SettingsRow(id: "letterboxd#address", label: trKey("Your stremboxd.com address"), shown: { !$0.extras.sites.letterboxdOn })], view: .letterboxd),
+        ], logo: "services/letterboxd.png", dot: { $0.extras.sites.letterboxdOn }),
         SettingsTab(id: "publicmetadb", label: "PublicMetaDB", sections: [
             SettingsSection(rows: [SettingsRow(id: "publicmetadb#", label: "PublicMetaDB")], view: .note("publicmetadb")),
             SettingsSection(rows: [SettingsRow(id: "publicmetadbScrobbleEnabled", label: trKey("Scrobble playback progress"), get: { .bool($0.setting("publicmetadbScrobbleEnabled")?.bool != false) })],

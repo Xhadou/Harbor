@@ -34,7 +34,7 @@ final class SiteLists {
     }
 
     func readLetterboxd() async throws -> () -> Void {
-        let found = try await desk.letterboxd.watchlist(profile, desk.choice)
+        let found = try await desk.watchlistFilms()
         return { self.films = found }
     }
 

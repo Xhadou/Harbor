@@ -154,7 +154,6 @@ struct TitleView: View {
                 .init(row: "related", items: t.related.map(\.id)), .init(row: "relatedAnime", items: relatedAnime.map(\.id))]
             + AwardsSection.lines(t.animeAwards, [], anime: true) + AwardsSection.lines(t.awards, t.places)
             + [.init(row: "facts", items: InformationSection.items(t.facts)), .init(row: "comments", items: stops(t), columns: 1),
-               .init(row: LetterboxdModel.panel, items: t.letterboxd?.marks ?? []),
                .init(row: LetterboxdModel.row, items: t.letterboxd?.stops(veiled: model.flag("blurComments"), language: model.language) ?? [], columns: 1)]
     }
 

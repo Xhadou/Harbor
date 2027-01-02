@@ -136,6 +136,7 @@ struct StepPage: View {
         switch step.what {
         case .page(let p): page(p)
         case .place(let p): place(p)
+        case .list(.letterboxd): LetterboxdPage()
         case .list(let t): EntryList(tab: t)
         case .kind(let k): KindPage(list: k)
         }

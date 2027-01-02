@@ -231,7 +231,6 @@
  "Let Loaf stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.": "Let Loaf stream over P2P from this device when a debrid link is unavailable. Turn off to prevent local P2P playback. A configured remote server can still stream them.",
  "Licenses & attribution": "Licenses & attribution",
  "Lightens or darkens the whole picture.": "Lightens or darkens the whole picture.",
- "Like": "Like",
  "Likes": "Likes",
  "List the steps that lead to the problem, starting from when you open Loaf.": "List the steps that lead to the problem, starting from when you open Loaf.",
  "Listed": "Listed",

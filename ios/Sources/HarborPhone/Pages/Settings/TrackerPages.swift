@@ -261,130 +261,58 @@ struct MoverRows: View {
 
 // MARK: Letterboxd
 
-/// A public name or a sign-in, and which of its lists show.
+/// An address from stremboxd.com, installed as the addon it is.
 struct LetterboxdRows: View {
     @Environment(AppModel.self) private var app
-    @State private var ask: Ask?
-    @State private var signs = false
-    private var desk: SiteDesk { app.extras.sites }
-
-    var body: some View {
-        let c = desk.choice, state = desk.letterboxdState
-        Section { Toggle(tr("Enable Letterboxd integration"), isOn: Binding { c.enabled } set: { on in desk.change { $0.enabled = on } }).asks(for: $ask).sheet(isPresented: $signs) { LetterboxdSignIn().environment(app) } } footer: {
-            Foot(tr("Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge."))
-        }
-        if c.enabled {
-            Section {
-                Picker(tr("Mode"), selection: Binding { c.full } set: { on in desk.change { $0.full = on } }) { Text(tr("Public")).tag(false); Text(tr("Full")).tag(true) }
-                if c.full {
-                    WhosePicker(own: state.own, title: tr("Letterboxd account")) { own in Task { await app.useOwn(Letterboxd.key, own) } }
-                    if state.connected {
-                        Line(tr("Signed in"), state.name)
-                        if state.own { Button(action: leave) { Line(tr("Disconnect"), danger: true) } }
-                    } else if state.own { Button { signs = true } label: { Line(tr("Connect")) } } else { Text(tr("Not connected")).foregroundStyle(Theme.inkMuted) }
-                } else { Button(action: name) { Standing(tr("Letterboxd username"), c.username.isEmpty ? tr("Not set") : c.username) } }
-            } footer: {
-                Foot(c.full ? tr("Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.")
-                    : tr("Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed."))
-            }
-            Section {
-                ForEach(LetterboxdChoice.catalogues, id: \.id) { k in
-                    let locked = k.signedIn && !(c.full && state.connected)
-                    Toggle(tr(k.label), isOn: Binding { c.picked.contains(k.id) && !locked } set: { on in desk.change { $0.picked = $0.picked.filter { $0 != k.id } + (on ? [k.id] : []); if on { $0.hidden.removeAll { $0 == k.id } } } })
-                        .disabled(locked).foregroundStyle(locked ? Theme.inkSubtle : Theme.ink)
-                }
-            } header: { Text(tr("Catalogs to show")) } footer: { if !(c.full && state.connected) { Foot(tr("Diary, friends and recommendations need the full mode.")) } }
-            Section {
-                ForEach(c.lists) { l in Text(l.name).swipeActions { Button(tr("common.remove"), role: .destructive) { desk.change { $0.remove(l) } } } }
-                    .onDelete { at in desk.change { c in for l in at.map({ c.lists[$0] }) { c.remove(l) } } }
-                Button(action: add) { Label { Text(tr("Add a list")) } icon: { NavigationMark("addCircle", size: 21, fallback: "plus") }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
-            } header: { Text(tr("Custom lists")) }
-        }
-    }
-
-    private func name() {
-        let desk = desk, app = app
-        ask = Ask(title: tr("Letterboxd username"), text: tr("The handle in your profile address, letterboxd.com/your-name."), hint: tr("Letterboxd username"), start: desk.choice.username, action: tr("Connect")) { typed in
-            var c = desk.choice
-            c.username = typed.trimmingCharacters(in: .whitespaces)
-            do {
-                let n = try await desk.letterboxd.check(c)
-                desk.change { $0.username = typed.trimmingCharacters(in: .whitespaces) }
-                app.center.say(tr("Connected. {n} catalogs are available.", ["n": n]))
-                return nil
-            } catch { return tr((error as? LetterboxdFailure)?.words ?? "Something went wrong. Try again.") }
-        }
-    }
-
-    private func add() {
-        let desk = desk
-        ask = Ask(title: tr("Add a list"), text: tr("Paste the address of any public Letterboxd list to add it as its own row."), hint: tr("letterboxd.com/username/list/slug"), action: tr("Add")) { typed in
-            guard let l = await desk.letterboxd.list(at: typed) else { return tr("Could not resolve that Letterboxd list URL.") }
-            desk.change { $0.add(l) }
-            return nil
-        }
-    }
-
-    private func leave() {
-        let app = app
-        app.center.confirm(tr("Disconnect"), tr("Disconnect Letterboxd? Your diary, friends and ratings will stop showing until you reconnect."), tr("Disconnect")) {
-            guard let p = app.active else { return }
-            await app.extras.sites.letterboxd.disconnect(p.syncId)
-            await app.readConnections()
-            app.browseAgain()
-        }
-    }
-}
-
-/// The name and password, and the second step where Letterboxd asks for one.
-private struct LetterboxdSignIn: View {
-    @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
-    @State private var name = ""
-    @State private var password = ""
-    @State private var code = ""
-    @State private var asksCode = false
+    @State private var address = ""
     @State private var busy = false
-    @State private var error: String?
+    @State private var problem: String?
+    @State private var looked = false
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    TextField(tr("Letterboxd username"), text: $name).fieldSide().textContentType(.username).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    SecureField(tr("Letterboxd password"), text: $password).fieldSide().textContentType(.password).onSubmit(send)
-                    if asksCode { TextField(tr("Two-factor authentication code"), text: $code).fieldSide().keyboardType(.numberPad).textContentType(.oneTimeCode) }
-                } footer: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if let error { Text(error).foregroundStyle(Theme.danger) }
-                        Foot(asksCode ? tr("Letterboxd asked for a second step. Enter the six digit code, then connect again.") : tr("Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it."))
-                    }
-                }
-            }
-            .settingsList().navigationTitle(tr("Connect {service}", ["service": "Letterboxd"]))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { if busy { ProgressView() } else { Button(role: .confirm, action: send).accessibilityLabel(tr("Connect")).disabled(name.isEmpty || password.isEmpty) } }
-            }
+        let desk = app.extras.sites, addon = desk.stremboxd
+        Group {
+            if let addon { connected(addon) } else if app.center.shelf == nil { Section { ProgressView().frame(maxWidth: .infinity).task(look) } }
+            else if let refused = app.addonsRefused { Restricted(text: refused) } else { paste(desk) }
         }
-        .onAppear { name = app.extras.sites.choice.username }
+        .animation(Motion.quick, value: addon).animation(Motion.quick, value: problem)
     }
 
-    private func send() {
-        guard !busy, !name.isEmpty, !password.isEmpty, let p = app.active else { return }
+    private var site: some View { WebRow(title: tr("Open stremboxd.com"), page: SiteDesk.site.absoluteString).lights("letterboxd#site").task(look) }
+
+    /// Once: each look reads the addons' manifests.
+    private func look() async {
+        guard !looked else { return }
+        looked = true
+        await app.readShelf()
+    }
+
+    @ViewBuilder private func paste(_ desk: SiteDesk) -> some View {
+        Section { site } footer: {
+            Foot(desk.setUpAgain ? tr("Letterboxd has to be set up again, with an address from stremboxd.com.") : tr("Letterboxd comes through Stremboxd. Get an address at stremboxd.com and paste it here."))
+        }
+        Section {
+            TextField("https://…/manifest.json", text: $address).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.go).onSubmit(install)
+                .environment(\.layoutDirection, .leftToRight).accessibilityLabel(tr("Your stremboxd.com address")).disabled(busy).lights("letterboxd#address")
+            PasteButton(payloadType: String.self) { s in Task { @MainActor in if let s = s.first { address = s } } }.buttonBorderShape(.capsule).tint(Theme.elevated).disabled(busy)
+            Button(action: install) { HStack { Line(tr("Install")); if busy { Spacer(); ProgressView() } } }.disabled(busy || address.trimmingCharacters(in: .whitespaces).isEmpty)
+        } header: { Text(tr("Your stremboxd.com address")) } footer: { if let problem { Text(problem).foregroundStyle(Theme.danger) } }
+            .onChange(of: address) { problem = nil }
+    }
+
+    @ViewBuilder private func connected(_ a: JSON.Object) -> some View {
+        Section { Text(tr("Connected")); site } footer: { Foot(tr("What it shows is chosen at stremboxd.com.")) }
+        if app.addonsRefused == nil {
+            Section { Button { app.askToRemove(a) } label: { Line(tr("Remove {name}", ["name": AddonManager.nameOf(a)]), danger: true) }.disabled(app.extras.addons.busy.contains(AddonManager.urlOf(a) ?? "")) }
+        }
+    }
+
+    private func install() {
+        guard !busy, !address.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         busy = true
-        withAnimation(Motion.quick) { error = nil }
         Task {
-            let desk = app.extras.sites
-            switch await desk.letterboxd.signIn(p.syncId, username: name, password: password, code: asksCode ? code : nil, desk.choice) {
-            case .done(let known):
-                desk.change { $0.enabled = true; $0.full = true; $0.username = known }
-                await app.readConnections()
-                password = ""
-                dismiss()
-            case .needsCode: withAnimation(Motion.quick) { asksCode = true }
-            case .failed(let why): withAnimation(Motion.quick) { error = tr(why) }
-            }
+            problem = await app.extras.sites.install(address)
+            if problem == nil { address = "" }
             busy = false
         }
     }

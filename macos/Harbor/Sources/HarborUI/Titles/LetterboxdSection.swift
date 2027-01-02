@@ -8,15 +8,12 @@ struct LetterboxdSection: View {
     let nav: CardNav
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 44) {
-            if film.member != nil { LetterboxdPanel(model: model, film: film, nav: nav) }
-            VStack(alignment: .leading, spacing: 18) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { heading(tr("Letterboxd Reviews")); Spacer(minLength: 16); tools.fixedSize() }
-                    VStack(alignment: .leading, spacing: 12) { heading(tr("Letterboxd Reviews")); FlowLine(spacing: 8) { choices } }
-                }
-                content
+        VStack(alignment: .leading, spacing: 18) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { heading(tr("Letterboxd Reviews")); Spacer(minLength: 16); tools.fixedSize() }
+                VStack(alignment: .leading, spacing: 12) { heading(tr("Letterboxd Reviews")); FlowLine(spacing: 8) { choices } }
             }
+            content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Theme.pageInset)
@@ -80,58 +77,6 @@ struct LetterboxdSection: View {
 
 @MainActor private func heading(_ words: String) -> some View {
     Text(words).font(.system(size: 17, weight: .semibold)).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
-}
-
-/// The viewer's own rating and marks there.
-private struct LetterboxdPanel: View {
-    let model: AppModel
-    let film: LetterboxdModel
-    let nav: CardNav
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 10) {
-                heading("Letterboxd")
-                Spacer(minLength: 16)
-                Button(tr("Open on Letterboxd")) { openLetterboxd(film.film?.page ?? Letterboxd.page(imdb: film.imdb)) }.buttonStyle(PillButton())
-            }
-            Group {
-                if let f = film.film { standing(f).transition(.opacity) } else if film.filmMissed { Quiet(tr("Letterboxd unavailable right now.")) } else {
-                    HStack(spacing: 10) { ForEach([150, 110, 120], id: \.self) { Capsule().fill(Theme.elevated).frame(width: $0, height: 30) } }.accessibilityHidden(true).transition(.opacity)
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-            .padding(16).background(Theme.surface, in: .rect(cornerRadius: Theme.cardRadius))
-        }
-    }
-
-    private func standing(_ f: LetterboxdFilm) -> some View {
-        FlowLine(spacing: 14) {
-            HStack(spacing: 10) {
-                Text(tr("Your rating")).font(Typeface.body).foregroundStyle(Theme.inkMuted)
-                Stars(value: Int(((f.mine ?? 0) * 2).rounded()), pick: f.rate == nil ? nil : { n in film.rate(Double(n) / 2 == f.mine ? nil : n, model) })
-                if f.mine != nil, f.rate != nil { Button(tr("Remove rating")) { film.rate(nil, model) }.buttonStyle(.plain).font(Typeface.small).foregroundStyle(Theme.inkSubtle).transition(.opacity) }
-            }
-            .frame(height: 30)
-            HStack(spacing: 8) {
-                if f.watch != nil { mark("watched", .watched, f.watched, f.watched ? tr("Watched") : tr("Mark watched"), "eye") }
-                if f.like != nil { mark("liked", .liked, f.liked, f.liked ? tr("Liked") : tr("Like"), "heart") }
-                if f.save != nil { mark("watchlist", .watchlist, f.inWatchlist, f.inWatchlist ? tr("In Watchlist") : tr("Watchlist"), "bookmark") }
-            }
-            if let r = f.rating {
-                Text(tr("Avg ★ {rating}", ["rating": r.formatted(.number.precision(.fractionLength(1)))])).font(Typeface.body).monospacedDigit().foregroundStyle(Theme.inkMuted).frame(height: 30)
-            }
-        }
-        .disabled(film.changing)
-    }
-
-    private func mark(_ item: String, _ m: Letterboxd.Mark, _ on: Bool, _ words: String, _ symbol: String) -> some View {
-        let press = { film.set(m, !on, model) }
-        return Button(action: press) { Label(words, systemImage: on ? symbol + ".fill" : symbol).labelStyle(TightLabel()).contentTransition(.opacity) }
-            .buttonStyle(PillButton(on: on, lit: nav.lit(CardID(row: LetterboxdModel.panel, item: item)).on))
-            .accessibilityAddTraits(on ? .isSelected : [])
-            .stop(item, row: LetterboxdModel.panel, nav, press: press)
-    }
 }
 
 private struct ReviewCard: View {

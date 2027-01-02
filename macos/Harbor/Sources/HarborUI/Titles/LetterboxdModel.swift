@@ -1,47 +1,37 @@
 import HarborKit
 import SwiftUI
 
-/// A film on Letterboxd: how the viewer has it there (letterboxd-panel.tsx), and what is written about it (letterboxd-reviews.tsx).
+/// What is written about a film on Letterboxd (letterboxd-reviews.tsx).
 @MainActor @Observable
 final class LetterboxdModel {
-    static let row = "letterboxd", panel = "letterboxdFilm"
+    static let row = "letterboxd"
     private static let first = 5
 
     let imdb: String
-    /// Signed in, by this name. A public name alone has no standing and no friends.
+    /// The member whose friends wrote some of it, where a name is known.
     let member: String?
     private let site: Letterboxd
-    private let profile: String
 
     var sort = LetterboxdReviews.Sort.popular { didSet { if sort != oldValue { Task { await read() } } } }
     var friendsOnly = false { didSet { whole = false } }
     var ownLanguage = false { didSet { whole = false } }
     var whole = false
     var revealed = false
-    private(set) var film: LetterboxdFilm?
-    private(set) var filmMissed = false
-    private(set) var changing = false
     /// Nil while they are on their way.
     private(set) var reviews: LetterboxdReviews?
     private(set) var friends: [LetterboxdReview]?
     private var turn = 0
     private var looked = false
 
-    init(_ site: Letterboxd, profile: String, imdb: String, member: String?) { self.site = site; self.profile = profile; self.imdb = imdb; self.member = member }
+    init(_ site: Letterboxd, imdb: String, member: String?) { self.site = site; self.imdb = imdb; self.member = member }
 
-    func isFor(_ imdb: String, _ member: String?, _ profile: String) -> Bool { self.imdb == imdb && self.member == member && self.profile == profile }
+    func isFor(_ imdb: String, _ member: String?) -> Bool { self.imdb == imdb && self.member == member }
 
     /// Nothing is asked for until the section is on screen: the reviews are several pages of letterboxd.com.
     func look() {
         guard !looked else { return }
         looked = true
         Task { await read() }
-        if member != nil { Task { await stand() } }
-    }
-
-    private func stand() async {
-        let f = await site.film(profile, imdb: imdb)
-        withAnimation(Motion.quick) { film = f; filmMissed = f == nil }
     }
 
     func read() async {
@@ -70,35 +60,6 @@ final class LetterboxdModel {
         if s.isEmpty { return [] }
         return veiled && !revealed ? ["reveal"] : s.map(\.id) + (l.count > s.count ? ["more"] : [])
     }
-
-    var marks: [String] {
-        guard let f = film else { return [] }
-        return [f.watch.map { _ in "watched" }, f.like.map { _ in "liked" }, f.save.map { _ in "watchlist" }].compactMap { $0 }
-    }
-
-    /// Shown at once, and put back where it isn't taken. The bridge itself answers with the old state for minutes, so it isn't asked again.
-    func set(_ m: Letterboxd.Mark, _ on: Bool, _ model: AppModel) {
-        change(model) { f in switch m { case .watched: f.watched = on; case .liked: f.liked = on; case .watchlist: f.inWatchlist = on } } send: { [site] in await site.set(m, on, of: $0) }
-    }
-
-    /// One to ten, or nil.
-    func rate(_ n: Int?, _ model: AppModel) {
-        let stars = n.map { Double($0) / 2 }
-        change(model) { $0.mine = stars } send: { [site] in await site.rate(stars, $0) }
-    }
-
-    private func change(_ model: AppModel, _ edit: (inout LetterboxdFilm) -> Void, send: @escaping (LetterboxdFilm) async -> Bool) {
-        guard let was = film, !changing else { return }
-        changing = true
-        withAnimation(Motion.quick) { edit(&film!) }
-        Task {
-            if await !send(was) {
-                withAnimation(Motion.quick) { film = was }
-                model.say(tr("Couldn't save the change. Try again."), "exclamationmark.triangle")
-            }
-            changing = false
-        }
-    }
 }
 
 extension TitleModel {
@@ -107,8 +68,8 @@ extension TitleModel {
         guard let m = meta, let p = model.active, !p.kid else { return }
         let sites = model.extras.sites, imdb = [trackedIds?.imdb, m.imdbId, m.id].compactMap { $0 }.first { $0.hasPrefix("tt") }
         if sites.letterboxdOn, ref.isMovie, !isAnime, let imdb {
-            let member = sites.choice.full ? await sites.letterboxd.session(p.syncId)?.username : nil
-            if letterboxd?.isFor(imdb, member, p.syncId) != true { withAnimation(Motion.quick) { letterboxd = LetterboxdModel(sites.letterboxd, profile: p.syncId, imdb: imdb, member: member) } }
+            let member = sites.choice.username.isEmpty ? nil : sites.choice.username
+            if letterboxd?.isFor(imdb, member) != true { withAnimation(Motion.quick) { letterboxd = LetterboxdModel(sites.letterboxd, imdb: imdb, member: member) } }
         } else if letterboxd != nil { withAnimation(Motion.quick) { letterboxd = nil } }
         guard sites.publicMetaState.connected else { return pmdb = nil }
         let found = try? await sites.publicMeta.standing(p.syncId, m)

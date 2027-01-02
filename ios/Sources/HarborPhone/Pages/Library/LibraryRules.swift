@@ -3,19 +3,20 @@ import SwiftUI
 
 /// One line of My Library: a place in it, and how much there is.
 struct LibraryLine: Equatable, Identifiable {
-    enum Part: Hashable { case watchlist, downloads, collections, history, calendar }
+    enum Part: Hashable { case watchlist, downloads, collections, history, calendar, letterboxd }
     let part: Part
     /// Nil where a number would say nothing.
     let count: Int?
     var id: Part { part }
 
     /// Only the places the profile has (`AppModel.places`): one it hid or a PIN holds isn't counted either.
-    static func lines(places: Set<Place>, saved: Int, downloads: Int, collections: Int, history: Int, news: Int) -> [LibraryLine] {
+    static func lines(places: Set<Place>, saved: Int, downloads: Int, collections: Int, history: Int, news: Int, letterboxd: Bool = false) -> [LibraryLine] {
         [LibraryLine(part: .watchlist, count: saved),
          places.contains(.downloads) ? LibraryLine(part: .downloads, count: downloads) : nil,
          places.contains(.collections) ? LibraryLine(part: .collections, count: collections) : nil,
          LibraryLine(part: .history, count: history),
-         places.contains(.calendar) ? LibraryLine(part: .calendar, count: news > 0 ? news : nil) : nil].compactMap { $0 }
+         places.contains(.calendar) ? LibraryLine(part: .calendar, count: news > 0 ? news : nil) : nil,
+         letterboxd ? LibraryLine(part: .letterboxd, count: nil) : nil].compactMap { $0 }
     }
 }
 
