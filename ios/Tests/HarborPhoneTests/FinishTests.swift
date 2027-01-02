@@ -156,10 +156,6 @@ struct PageLookTests {
     }
 
     /// Where the words on the big picture are taller, the name on it is under the clock sooner.
-    @Test func theSoftEdgeComesAsTheNameReachesTheClock() {
-        #expect(abs(heroNames(874, .large) - (heroHeight(874) - 330)) < 4)
-        #expect(heroNames(874, .accessibility5) < heroNames(874, .large) - 40)
-    }
 
     @Test func aPictureIsFoundInMemoryAtWhateverSizeItIsThere() async throws {
         let png = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 200)).pngData { UIColor.red.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 300, height: 200)) }

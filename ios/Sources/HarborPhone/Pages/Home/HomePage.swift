@@ -10,7 +10,7 @@ struct HomePage: View {
     var body: some View {
         Group {
             if Self.isForAge(app) {
-                if let b = app.browse { FeedRows(session: b, place: .kids, feed: b.feed(.kids)).id(ObjectIdentifier(b)) } else { WaitingPage() }
+                if let b = app.browse { FeedRows(session: b, place: .kids, feed: b.feed(.kids)).id(ObjectIdentifier(b)).navigationTitle(Place.home.title).toolbarTitleDisplayMode(.inlineLarge) } else { WaitingPage() }
             } else { OwnHome() }
         }
         .environment(\.heroPlays, true)
@@ -95,14 +95,6 @@ struct OwnHome: View {
 
 /// Most of the page: what comes after it is seen to be there.
 func heroHeight(_ page: CGFloat) -> CGFloat { max(500, (page * 0.72).rounded()) }
-/// So far down, the name on it comes under the clock: what stands under the name is as tall as its words are set.
-func heroNames(_ page: CGFloat, _ size: DynamicTypeSize) -> CGFloat {
-    let of = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
-    func line(_ s: UIFont.TextStyle) -> CGFloat { UIFont.preferredFont(forTextStyle: s, compatibleWith: of).lineHeight }
-    // The facts and two lines of the story; set very large, two of facts and no story.
-    return heroHeight(page) - 256 - line(.subheadline) * (size.isAccessibilitySize ? 2 : 3) - line(.headline)
-}
-
 extension AppModel {
     /// Pulled down: it is over when Home stands anew.
     func homeAgain() async {

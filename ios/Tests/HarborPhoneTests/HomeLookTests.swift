@@ -30,6 +30,11 @@ struct HomeLookTests {
         #expect(HomePart.seeAllAfter([.hero, row("top", ranked: true)]) == nil)
     }
 
+    @Test func feedSeeAllSkipsTheTen() {
+        #expect(FeedOrder.seeAll([("ten", true, true), ("short", false, false), ("long", false, true), ("more", false, true)]) == "long")
+        #expect(FeedOrder.seeAll([("ten", true, true)]) == nil)
+    }
+
     @Test func heroIsSeventyTwoPercent() {
         #expect(heroHeight(874) == 629)
         #expect(heroHeight(600) == 500)

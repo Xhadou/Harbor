@@ -8,9 +8,9 @@ struct FeedPage: View {
 
     var body: some View {
         Group {
-            if let b = app.browse { FeedRows(session: b, place: place, feed: b.feed(place), named: true).id(ObjectIdentifier(b)) } else { WaitingPage() }
+            if let b = app.browse { FeedRows(session: b, place: place, feed: b.feed(place)).id(ObjectIdentifier(b)) } else { WaitingPage() }
         }
-        .navigationTitle(app.sidebar.all.first { $0.place == place }?.title ?? place.title).navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(app.sidebar.all.first { $0.place == place }?.title ?? place.title).navigationBarTitleDisplayMode(.large)
     }
 }
 
@@ -19,10 +19,7 @@ struct FeedRows: View {
     let session: BrowseSession
     let place: Place
     let given: FeedModel
-    /// The page's name stands at its top.
-    let named: Bool
     @Environment(AppModel.self) private var app
-    @Environment(\.dynamicTypeSize) private var type
     /// Made when the page was pulled down.
     @State private var anew: FeedModel?
     @State private var height: CGFloat = 860
@@ -30,7 +27,7 @@ struct FeedRows: View {
     @State private var asks = false
     @State private var narrowed: Narrowed?
 
-    init(session: BrowseSession, place: Place, feed: FeedModel, named: Bool = false) { self.session = session; self.place = place; given = feed; self.named = named }
+    init(session: BrowseSession, place: Place, feed: FeedModel) { self.session = session; self.place = place; given = feed }
 
     private var feed: FeedModel { anew ?? given }
     private var kinds: [String] { switch place { case .movies: ["movie"]; case .shows: ["tv"]; default: ["tv", "movie"] } }
@@ -48,30 +45,38 @@ struct FeedRows: View {
         let look = place == .kids ? PageRows() : app.pageRows(place)
         let grid = narrowed.flatMap { $0.grid != nil || $0.waits ? $0 : nil }
         let art = grid == nil && !feed.hero.isEmpty && feed.state == .ready
+        let shown = FeedOrder.shown(feed.rows, look), all = session.isKid ? nil : FeedOrder.seeAll(shown.map { ($0.key, $0.isTen, FeedShelf.opens($0)) })
         ScrollView {
             // The big picture isn't among the lazy rows: made again on the way back up, it cost a frame.
             VStack(alignment: .leading, spacing: Theme.rows) {
-                if art { HeroPager(titles: feed.hero, height: heroHeight(height), covered: asks).padding(.bottom, -8) }
+                if art { HeroPager(titles: feed.hero, height: heroHeight(height), covered: asks, inset: true) }
                 LazyVStack(alignment: .leading, spacing: Theme.rows) {
                     if let grid { GridView(id: "grid", grid: grid.waits ? nil : grid.grid) } else {
-                        if let kind, !going.isEmpty { ContinueShelf(kind: kind, title: place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")) }
+                        if let kind, !going.isEmpty {
+                            let title = place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")
+                            if session.isKid { ContinueShelf(kind: kind, title: title) } else { ContinueLead(kind: kind, title: title) }
+                        }
                         if place == .anime, !session.picks.items.isEmpty { TitleShelf(id: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items) }
                         if feed.state == .ready { RowGaps(feed: feed, height: height * 0.7) }
-                        ForEach(FeedOrder.shown(feed.rows, look)) { FeedShelf(row: $0, name: look.renamed[$0.key], place: place, feed: feed) }
+                        ForEach(shown) { row in
+                            VStack(spacing: 14) {
+                                FeedShelf(row: row, name: look.renamed[row.key], place: place, feed: feed)
+                                if row.key == all { SeeAllButton(title: row.called(look.renamed[row.key] ?? row.title)) { app.open(.list(.row(place, key: row.key, title: look.renamed[row.key] ?? row.title))) } }
+                            }
+                        }
                         foot
                     }
                 }
             }
-            .padding(.top, art ? 0 : 8).padding(.bottom, 40)
+            .padding(.top, 8).padding(.bottom, 40)
         }
-        .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
-        .bareTop(art, until: heroNames(height, type)).holdsStill()
-        // On the big picture, which may be a bright one.
-        .overlay(alignment: .top) { if art, named { LinearGradient(colors: [.black.opacity(0.4), .black.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom).frame(height: 150).ignoresSafeArea(edges: .top).allowsHitTesting(false).transition(.opacity) } }
+        .scrollIndicators(.hidden)
+        .background(alignment: .top) { SearchGlow(colour: app.active?.color).ignoresSafeArea() }
+        .background(Theme.canvas).holdsStill()
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .modifier(OffersFilter(state: $state, offer: offer, open: $asks))
         .animation(Motion.quick, value: feed.state)
-        .pullsAnew(place, session, art: art) { anew = $0 }
+        .pullsAnew(place, session) { anew = $0 }
         .task {
             feed.start()
             if narrowed == nil {
@@ -171,6 +176,17 @@ struct FeedShelf: View {
     let feed: FeedModel
     @Environment(AppModel.self) private var app
 
+    /// Whether there is more of it than the row shows.
+    static func opens(_ row: FeedModel.Row) -> Bool { row.key != "awards" && (row.hasMore || row.items.count > 6) }
+
+    /// The row's titles for the swipeable cards, as they are when asked.
+    private var deck: DeckSource {
+        let feed = feed, key = row.key, items = row.shown
+        var more: (@MainActor () -> Void)?
+        if !row.isTen { more = { feed.more(key) } }
+        return DeckSource(row: key, titles: { feed.rows.first { $0.key == key }?.shown ?? items }, goesOn: more)
+    }
+
     var body: some View {
         let title = row.called(name ?? row.title)
         if row.failed {
@@ -185,7 +201,8 @@ struct FeedShelf: View {
             }
         } else {
             TitleShelf(id: row.key, title: title, note: row.addon, items: row.shown, ranked: row.isTen,
-                       more: row.key != "awards" && (row.hasMore || row.items.count > 6) ? { app.open(.list(.row(place, key: row.key, title: name ?? row.title))) } : nil, goesOn: row.isTen ? nil : { feed.more(row.key) })
+                       more: Self.opens(row) ? { app.open(.list(.row(place, key: row.key, title: name ?? row.title))) } : nil, goesOn: row.isTen ? nil : { feed.more(row.key) },
+                       deck: deck)
         }
     }
 }
@@ -199,6 +216,9 @@ enum FeedOrder {
         let each = gaps(rows) == .each
         return rows.filter { !$0.items.isEmpty || each && $0.failed }
     }
+
+    /// The row that has "See all" under it: the first unnumbered one with more to it.
+    static func seeAll(_ rows: [(key: String, ten: Bool, more: Bool)]) -> String? { rows.first { !$0.ten && $0.more }?.key }
 
     /// The page's rows as the profile arranged them; one that came back empty isn't there.
     static func shown(_ rows: [FeedModel.Row], _ look: PageRows) -> [FeedModel.Row] {
