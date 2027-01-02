@@ -1,3 +1,4 @@
+import { startWindowsOpening } from "@/lib/windows-opening";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { StrictMode, Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -96,6 +97,12 @@ const isVideoPip = detectVideoPip();
 const isModal = detectModalOverlay();
 const isCaptions = detectCaptions();
 const isRemote = detectRemoteMode();
+const isAuxWindow = isPip || isVideoPip || isModal || isCaptions;
+const openingMark = document.querySelector<SVGSVGElement>("#harbor-boot.word > svg");
+const opening =
+  openingMark && !isAuxWindow && !isRemote && isWindowsDesktop()
+    ? startWindowsOpening(openingMark)
+    : null;
 applyOsDataset();
 if (isWindowsDesktop()) registerWording(WINDOWS_WORDING);
 startTitleArt();
@@ -208,12 +215,12 @@ function MainRoot() {
       const boot = document.getElementById("harbor-boot");
       if (boot) {
         boot.classList.add("gone");
-        setTimeout(() => boot.remove(), 280);
+        setTimeout(() => boot.remove(), boot.classList.contains("word") ? 620 : 280);
       }
     };
     if (isHarborDesktop()) {
       let cancelled = false;
-      void firstScreenPainted(MAC_FIRST_SCREEN_CAP_MS).then(() => {
+      void Promise.all([firstScreenPainted(MAC_FIRST_SCREEN_CAP_MS), opening]).then(() => {
         if (!cancelled) reveal();
       });
       return () => {
@@ -227,11 +234,6 @@ function MainRoot() {
 
   return <App onReady={markAppReady} />;
 }
-
-/** PIP, modal, captions and the detached player all load this same
- *  index.html and share its localStorage. Opening one must not evict caches the main window
- *  is in the middle of using. */
-const isAuxWindow = isPip || isVideoPip || isModal || isCaptions;
 
 async function mount() {
   // Must run before anything writes: on a full localStorage every setItem throws, and the

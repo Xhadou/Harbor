@@ -29,7 +29,6 @@ export function EditionCard() {
         <Row>
           <Ghost onClick={settleEditionNotice}>{t("Not now")}</Ghost>
           <Primary
-            fill="bg-ink"
             onClick={() => {
               settleEditionNotice();
               openSettings("updates", EDITION_ANCHOR);
