@@ -96,6 +96,84 @@ class SidebarTest {
         until("$to opens") { model.place == to }
     }
 
+    @Test fun rapidRowNavigationKeepsUpWithTheRemote() {
+        SystemClock.sleep(800)
+        repeat(3) {
+            repeat(10) { press(KeyEvent.KEYCODE_DPAD_RIGHT, 110) }
+            until("all right presses land") { words(focus()) == "Popular 10" }
+            repeat(10) { press(KeyEvent.KEYCODE_DPAD_LEFT, 110) }
+            until("all left presses land") { words(focus()) == "Popular 0" }
+        }
+        SystemClock.sleep(500)
+    }
+
+    @Test fun fullWidthSearchKeepsTheResultAndRestoresTheLastKey() {
+        found(films("Films", 40))
+        go(Place.Search)
+        until("keyboard takes focus") { words(focus()) == "A" }
+        repeat(6) { press(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        until("first result survives expansion") { words(focus()) == "Films 0" }
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        until("six titles across") { words(focus()) == "Films 6" }
+        press(KeyEvent.KEYCODE_DPAD_LEFT)
+        until("Left returns to the previous letter") { words(focus()) == "F" }
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        until("the grid opens again") { words(focus()) == "Films 0" }
+        press(KeyEvent.KEYCODE_DPAD_UP)
+        until("the edit action is reachable") { words(focus()) == "Edit search" }
+        press(KeyEvent.KEYCODE_DPAD_CENTER)
+        until("Edit returns to the previous letter") { words(focus()) == "F" }
+    }
+
+    @Test fun restedPosterUsesTheStageWithoutMovingTheRow() {
+        val mode = Trailers.mode
+        try {
+            instrumentation.runOnMainSync {
+                Trailers.mode = TrailerMode.Muted
+                val row = films("Popular", 12)
+                model.rows = listOf(Row(row.title, row.items.map { it.copy(background = "art-${it.id}") }))
+            }
+            press(KeyEvent.KEYCODE_DPAD_RIGHT, 350)
+            until("second poster focused") { words(focus()) == "Popular 1" }
+            val before = focus()!!.boundsInRoot
+            until("stage previews the poster") { Stage.trailer?.id == "Popular-1" }
+            SystemClock.sleep(500)
+            assertEquals(before, focus()!!.boundsInRoot)
+            press(KeyEvent.KEYCODE_DPAD_RIGHT)
+            until("moving clears the preview") { Stage.trailer == null }
+            instrumentation.runOnMainSync { Trailers.mode = TrailerMode.Off }
+            SystemClock.sleep(1200)
+            assertEquals(null, Stage.trailer)
+        } finally {
+            instrumentation.runOnMainSync { Trailers.mode = mode }
+        }
+    }
+
+    @Test fun settingsPreviewLeavesActivationToTheRemote() {
+        instrumentation.runOnMainSync { model.settingsNav.choose(SettingsTopic.Playback) }
+        go(Place.Settings)
+        until("the topic has focus") { words(focus()) == "Playback" }
+        assertTrue(!model.settingsNav.inPage)
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        until("Right enters playback settings") { words(focus()) == "Next episode" }
+        press(KeyEvent.KEYCODE_DPAD_LEFT)
+        until("Left returns to the topic") { words(focus()) == "Playback" }
+    }
+
+    @Test fun compactHomeGivesFocusBackToPlay() {
+        instrumentation.runOnMainSync {
+            model.returnTo.clear()
+            model.rows = listOf(Row(POPULAR_FILMS, listOf(Meta(id = "featured", type = "movie", name = "Featured", background = "featured-art"))))
+            model.continueWatching = listOf(LibItem("resume", "Resume me", "movie", state = LibState(60_000, 600_000)))
+            activity.setContent { HarborTheme { BrowseScreen(model) } }
+        }
+        until("hero takes focus") { words(focus()) == "Play" }
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        until("Continue Watching is first") { model.returnTo[Place.Home]?.endsWith("/resume") == true }
+        press(KeyEvent.KEYCODE_DPAD_UP)
+        until("Up returns to the hero") { words(focus()) == "Play" }
+    }
+
     @Test fun searchTakesTheRemoteAgainAfterAResultFarDown() {
         found(films("Films", 40))
         go(Place.Search)

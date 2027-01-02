@@ -35,6 +35,13 @@ private enum class LangList(val key: String, val field: String, val title: Strin
     companion object { fun of(key: String) = entries.firstOrNull { it.key == key } }
 }
 
+internal fun languageSummary(model: AppModel): String {
+    val audio = model.langList(LangList.Audio.field).firstOrNull()?.let(::langLabel)
+    val subs = if (model.settingOn("subtitlesOffByDefault", false)) "Subtitles off"
+    else model.langList(LangList.Subs.field).firstOrNull()?.let { "${langLabel(it)} subs" }
+    return listOfNotNull(audio, subs).joinToString(" · ")
+}
+
 @Composable
 private fun LanguagesTop(model: AppModel, nav: SettingsNav) {
     PageRow("Audio languages", "The first one a title has plays", summary(model.langList(LangList.Audio.field)), nav, SettingsStep("audio", "Audio languages"))

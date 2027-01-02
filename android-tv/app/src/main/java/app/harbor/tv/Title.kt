@@ -144,7 +144,10 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
     }
 
     val lib = model.libraryItem(d.type, d.id, meta?.id, meta?.imdb_id)
-    val episodes = meta?.videos.orEmpty().filter { it.season > 0 }.sortedWith(compareBy({ it.season }, { it.episode }))
+    val episodes = remember(meta?.videos) {
+        meta?.videos.orEmpty().filter { it.season > 0 }.sortedWith(compareBy({ it.season }, { it.episode }))
+    }
+    val bySeason = remember(episodes) { episodes.groupBy { it.season } }
     val series = meta != null && meta.type != "movie" && episodes.isNotEmpty()
     val partWay = lib?.inProgress(model.watchedPoint(lib._id)) == true
     // Where Play goes and the episodes open: the one left part-way, else the first not yet watched.
@@ -181,7 +184,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                 // on and leave nothing lit: only what is on the page takes focus.
                 Modifier.fillMaxSize().focusProperties { canFocus = false }.verticalScroll(pageScroll).onPlaced { page.content = it },
             ) {
-                val seasons = episodes.map { it.season }.distinct().size
+                val seasons = bySeason.size
                 val eyebrow = when {
                     meta == null -> null
                     series -> if (seasons > 1) "Series · $seasons seasons" else "Series"
@@ -228,7 +231,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                 if (parts > 0) Column(Modifier.arrive(d.id, 0)) {
                     // The episodes run to the screen's edges, as every row does; their heading keeps the margin.
                     if (series) Stop(page, rest = 28.dp) {
-                        Episodes(model, meta, episodes, start = next, lib = lib) { v, from ->
+                        Episodes(model, meta, bySeason, start = next, lib = lib) { v, from ->
                             opener = from
                             model.play(meta.type, v.id)
                         }
@@ -306,7 +309,7 @@ fun DetailScreen(model: AppModel, d: Screen.Detail) {
                         }
                         if (parts > 3 && meta != null && !model.kid) {
                             Spacer(Modifier.height(22.dp))
-                            Stop(page) { About(meta, episodes, model) }
+                            Stop(page) { About(meta, episodes, seasons, model) }
                         }
                     }
                 }
@@ -570,8 +573,7 @@ internal fun TitleRow(title: String, startIndex: Int = -1, content: androidx.com
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun About(meta: Meta, episodes: List<Video>, model: AppModel) {
-    val seasons = episodes.map { it.season }.distinct().size
+private fun About(meta: Meta, episodes: List<Video>, seasons: Int, model: AppModel) {
     val facts = listOfNotNull(
         meta.releaseInfo?.takeIf { it.isNotBlank() }?.let { "Released" to it },
         meta.runtime?.takeIf { it.isNotBlank() }?.let { "Runtime" to it },
@@ -682,8 +684,8 @@ private fun initials(name: String) = name.split(' ').filter { it.isNotBlank() }.
  */
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video?, lib: LibItem?, onPlay: (Video, FocusRequester) -> Unit) {
-    val seasons = all.map { it.season }.distinct()
+private fun Episodes(model: AppModel, meta: Meta, bySeason: Map<Int, List<Video>>, start: Video?, lib: LibItem?, onPlay: (Video, FocusRequester) -> Unit) {
+    val seasons = remember(bySeason) { bySeason.keys.toList() }
     // Follows the episode the page opens on until the viewer comes in here; from then on it is theirs.
     var picked by remember(meta.id) { mutableStateOf<Int?>(null) }
     val season = picked ?: start?.season ?: seasons.first()
@@ -712,7 +714,7 @@ private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video
     }
     FadeThrough(season) { s -> key(s) {
         // Each season's row is its own: where it is scrolled to, and where the focus last was.
-        val list = all.filter { it.season == s }
+        val list = bySeason[s].orEmpty()
         val following = seasons.getOrNull(seasons.indexOf(s) + 1)
         val startIndex = landingIn(list, start, model.watchedEpisodes, System.currentTimeMillis())
         val state = rememberLazyListState(initialFirstVisibleItemIndex = (startIndex - 1).coerceAtLeast(0))
@@ -743,7 +745,7 @@ private fun Episodes(model: AppModel, meta: Meta, all: List<Video>, start: Video
                     EpisodeTile(v, watched, progress, upNext = v.id == start?.id && !watched, toSeasons.then(if (i == land) Modifier.focusRequester(landing) else Modifier).onFocusChanged { if (it.isFocused) left = i }.holdMenu(model) { episodeMenu(model, meta, v, watched, it) }, onPlay, art = meta.background ?: backdropOf(meta.imdb_id ?: meta.id))
                 }
                 if (following != null) item(key = "season") {
-                    val count = all.count { it.season == following }
+                    val count = bySeason[following].orEmpty().size
                     NextSeason(following, count, toSeasons.then(if (land == list.size) Modifier.focusRequester(landing) else Modifier).onFocusChanged { if (it.isFocused) left = list.size }) {
                         stepping = following; picked = following
                     }

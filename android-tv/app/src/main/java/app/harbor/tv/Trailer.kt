@@ -53,19 +53,18 @@ private fun refused(error: PlaybackException): String? =
         ?.let { " (${it.responseCode}, itag ${it.dataSpec.uri.getQueryParameter("itag")})" }
 
 /**
- * A title's trailer over its picture, as Netflix plays them in its billboard and an opened card:
+ * A title's trailer over its backdrop:
  * after [waitMs] it fetches the trailer and plays it from [Trailers.LEAD_IN_MS] once through,
  * the picture fading in on its first frame and back out to the artwork at the end. Its sound
  * (where [Trailers.mode] keeps it) comes up slowly once the picture is in, and falls away
  * before anything stops it: while [paused] it holds still and silent; taken away, it fades out.
- * [onShowing] says when it is on screen; `corner` rounds it to a card's. Draws nothing where
+ * [onShowing] says when it is on screen. Draws nothing where
  * trailers are turned off.
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = false, corner: androidx.compose.ui.unit.Dp = 0.dp, onShowing: (Boolean) -> Unit = {}) {
+fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = false, onShowing: (Boolean) -> Unit = {}) {
     val fx = LocalFx.current
-    val cornerPx = with(androidx.compose.ui.platform.LocalDensity.current) { corner.toPx() }
     val mode = Trailers.mode
     if (mode == TrailerMode.Off) return
     val sound = mode == TrailerMode.Sound
@@ -169,15 +168,6 @@ fun TrailerLayer(meta: Meta, waitMs: Long, maxHeight: Int, paused: Boolean = fal
                 v.alpha = 0f
                 v.isFocusable = false
                 v.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> (v.tag as? Pair<*, *>)?.let { (a, b) -> v.cover(a as Float, b as Float?) } }
-                // In a card the picture keeps the card's corners: the view's own outline clip,
-                // which the renderer does for a rounded rectangle without a mask.
-                if (cornerPx > 0f) {
-                    v.outlineProvider = object : android.view.ViewOutlineProvider() {
-                        override fun getOutline(view: android.view.View, outline: android.graphics.Outline) =
-                            outline.setRoundRect(0, 0, view.width, view.height, cornerPx)
-                    }
-                    v.clipToOutline = true
-                }
             }
         },
         update = { v ->

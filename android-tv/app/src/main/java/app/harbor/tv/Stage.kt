@@ -47,6 +47,7 @@ object Stage {
     var image by mutableStateOf<String?>(null)
     /** The title whose trailer may play over the picture, after [trailerWaitMs] of rest. */
     var trailer by mutableStateOf<Meta?>(null)
+    var trailerHeight by androidx.compose.runtime.mutableIntStateOf(Trailers.bigHeight)
     var trailerWaitMs by mutableStateOf(2_500L)
     /** 0: the picture at full strength (a hero); 1: nearly gone behind the page (a list). */
     var dim by mutableFloatStateOf(0f)
@@ -58,8 +59,6 @@ object Stage {
     var drift by mutableStateOf(false)
     /** Kept but not drawn: a screen that covers everything (the player) is on top. */
     var hidden by mutableStateOf(false)
-    /** The pictures the focus can move to next: made while it rests. */
-    var ahead by mutableStateOf(Ahead())
 }
 
 /** `beside`: the cards either side, made after a short rest; `across`: those above and below, after a longer one. */
@@ -103,9 +102,15 @@ internal object StagePictures {
     }
 }
 
+/** Read focus here so changing the backdrop leaves the grid and keyboard composed. */
+@Composable
+internal fun GridStage(dim: Float, picture: () -> String?) {
+    StageOf(picture(), dim = dim)
+}
+
 /** Sets the stage while the calling screen is shown. */
 @Composable
-fun StageOf(image: String?, dim: Float = 0f, trailer: Meta? = null, trailerWaitMs: Long = 2_500L, paused: Boolean = false, drift: Boolean = false) {
+fun StageOf(image: String?, dim: Float = 0f, trailer: Meta? = null, trailerWaitMs: Long = 2_500L, paused: Boolean = false, drift: Boolean = false, trailerHeight: Int = Trailers.bigHeight) {
     // A screen kept underneath another says nothing; coming back, this runs again.
     if (LocalOffstage.current) return
     // Set during composition's apply, so the picture is asked for in the same frame as the page.
@@ -114,6 +119,7 @@ fun StageOf(image: String?, dim: Float = 0f, trailer: Meta? = null, trailerWaitM
         if (Stage.dim != dim) Stage.dim = dim
         if (Stage.trailer?.id != trailer?.id) Stage.trailer = trailer
         Stage.trailerWaitMs = trailerWaitMs
+        Stage.trailerHeight = trailerHeight
         if (Stage.paused != paused) Stage.paused = paused
         if (Stage.drift != drift) Stage.drift = drift
     }
@@ -135,6 +141,21 @@ fun StageHeld() {
 
 /** A picture on the stage: it goes up once it is made, so a slow picture never shows as a gap. */
 private class Layer(val url: String, val picture: androidx.compose.ui.graphics.ImageBitmap) { val alpha = Animatable(0f); val zoom = Animatable(1f) }
+
+/** Resolve neighbours only after focus rests, using the row positions after scrolling. */
+@Composable
+internal fun PrefetchStage(rows: AheadRows, card: String?) {
+    val context = LocalContext.current
+    val fx = LocalFx.current
+    LaunchedEffect(rows, card, fx) {
+        delay(STAGE_SETTLE_MS)
+        val ahead = rows.around(card)
+        Stage.image?.takeIf { StagePictures.isMaking(it) }?.let { StagePictures.make(context, it, fx) }
+        for (u in ahead.beside) StagePictures.make(context, u, fx, ahead = true)
+        delay(AHEAD_ACROSS_MS)
+        for (u in ahead.across) StagePictures.make(context, u, fx, ahead = true)
+    }
+}
 
 /** The stage itself: drawn once, under every screen. */
 @Composable
@@ -169,16 +190,6 @@ fun StageLayer() {
         layers.removeAll { it.url == wanted }
         layers.add(Layer(wanted, picture))
         while (layers.size > 3) layers.removeAt(0)
-    }
-    // Once the focus rests and its own picture is up, the ones it can move to next are made, in
-    // turn: along the row first; up and down only once it has stopped moving along the row.
-    val ahead = Stage.ahead
-    LaunchedEffect(ahead) {
-        delay(STAGE_SETTLE_MS)
-        Stage.image?.takeIf { StagePictures.isMaking(it) }?.let { StagePictures.make(context, it, fx) }
-        for (u in ahead.beside) StagePictures.make(context, u, fx, ahead = true)
-        delay(AHEAD_ACROSS_MS)
-        for (u in ahead.across) StagePictures.make(context, u, fx, ahead = true)
     }
     val dim = animateFloatAsState(Stage.dim, tween(fx.crossfadeMs * 2, easing = FastOutSlowInEasing), label = "stageDim")
     Box(Modifier.fillMaxSize().drawWithContent { if (!Stage.hidden) drawContent() }.background(H.bg)) {
@@ -218,8 +229,8 @@ fun StageLayer() {
         val mostlyDim by remember { derivedStateOf { dim.value > 0.5f } }
         val dimmed by remember { derivedStateOf { dim.value > 0f } }
         Stage.trailer?.let { m ->
-            key(m.id) {
-                TrailerLayer(m, waitMs = Stage.trailerWaitMs, maxHeight = Trailers.bigHeight, paused = Stage.paused || mostlyDim) { on -> Stage.playing = on }
+            key(m.id, Stage.trailerHeight) {
+                TrailerLayer(m, waitMs = Stage.trailerWaitMs, maxHeight = Stage.trailerHeight, paused = Stage.paused || mostlyDim) { on -> Stage.playing = on }
             }
         }
         DisposableEffect(Unit) { onDispose { Stage.playing = false } }
@@ -298,7 +309,7 @@ private fun trailerShade(tint: Int): androidx.compose.ui.graphics.ImageBitmap {
 }
 
 /** How long a picture must stay wanted before it is fetched: one move along a row is about 200 ms. */
-private const val STAGE_SETTLE_MS = 260L
+internal const val STAGE_SETTLE_MS = 260L
 /** When after the focus moves its picture starts coming in. */
 private const val STAGE_IN_MS = 300L
 

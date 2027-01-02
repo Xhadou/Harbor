@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -38,7 +39,7 @@ import androidx.tv.material3.Text
  * row white and lifts it. A row without an action is only read, and focus passes it by.
  */
 
-/** True on the faint page shown beside the topics: its rows are only seen, never focused. */
+/** True on the page shown beside the topics: its rows are only seen, never focused. */
 internal val LocalSettingsInert = staticCompositionLocalOf { false }
 
 /** True on a page that is fading out after Back or a change of layer: it must not act on what it finds. */
@@ -59,7 +60,7 @@ internal val LocalSettingsRows = staticCompositionLocalOf<SettingsRows?> { null 
 
 /**
  * Makes this the row called [key] on its page: the focus comes back to it after a page it opened
- * closes, and after a screen it opened (a sign-in, a PIN) is left. Nothing on the faint preview.
+ * closes, and after a screen it opened (a sign-in, a PIN) is left. Nothing on the preview.
  */
 @Composable
 fun Modifier.settingsSpot(key: String): Modifier {
@@ -90,7 +91,14 @@ fun SettingRow(title: String, detail: String = "", value: String? = null, key: S
                     .clickable(interactionSource = null, indication = null) { onClick() }
                 else Modifier,
             )
-            .padding(horizontal = 20.dp, vertical = 13.dp),
+            .drawBehind {
+                if (!focused) drawRect(
+                    Color.White.copy(alpha = 0.08f),
+                    topLeft = androidx.compose.ui.geometry.Offset(20.dp.toPx(), size.height - 1f),
+                    size = androidx.compose.ui.geometry.Size((size.width - 40.dp.toPx()).coerceAtLeast(0f), 1f),
+                )
+            }
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val ink = if (focused) H.onLight else H.text
@@ -104,7 +112,7 @@ fun SettingRow(title: String, detail: String = "", value: String? = null, key: S
         }
         if (value != null) {
             Spacer(Modifier.width(24.dp))
-            Text(value, style = H.label.copy(color = if (focused) H.onLight else H.dim, fontSize = 16.sp_()), maxLines = 1)
+            Text(value, style = H.label.copy(color = ink, fontSize = 16.sp_()), maxLines = 1)
         }
         if (mark != null) {
             Spacer(Modifier.width(10.dp))

@@ -41,6 +41,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -49,7 +51,7 @@ import kotlinx.coroutines.launch
 
 /*
  * Settings in layers, as Google TV's own: the topics stay in a column on the left, and the right
- * shows the focused topic's page faintly until Right or OK moves into it. A row with › opens a
+ * previews the focused topic until Right or OK moves into it. A row with › opens a
  * page that takes the right side's place, with its path above it. Back goes up one layer, then to
  * the topics, then to the rail.
  */
@@ -109,26 +111,23 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
         // The topics.
         Column(
             // The rail's pill already names the place; the first topic sits level with the page's first row.
-            Modifier.weight(0.34f).fillMaxHeight().padding(start = PageEdge, top = 88.dp, end = 12.dp, bottom = 28.dp),
+            Modifier.weight(0.36f).fillMaxHeight().padding(start = PageEdge, top = 74.dp, end = 12.dp, bottom = 20.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             topics.forEach { t ->
                 val r = topicSpots.getOrPut(t) { FocusRequester() }
                 TopicRow(
-                    t, chosen = nav.inPage && nav.topic == t,
+                    t, model, chosen = nav.inPage && nav.topic == t,
                     modifier = (if (t == nav.topic) Modifier.focusRequester(first) else Modifier)
                         .focusRequester(r).also { spots["topic:${t.name}"] = r },
                     onFocus = { if (!placing) { nav.choose(t); model.returnTo[Place.Settings] = "topic:${t.name}" } },
                 ) { nav.choose(t); nav.enter() }
             }
         }
-        // The page: the focused topic's, faint while the focus is in the topics, or one opened under it.
-        val faint by androidx.compose.animation.core.animateFloatAsState(if (nav.inPage) 1f else 0.38f, tween(LocalFx.current.liftMs + 80), label = "settingsPage")
         val depth = if (nav.inPage) 1 + nav.path.size else 0
         LayerSwap(
             target = PageView(nav.topic, nav.path.toList()), depth = depth,
-            modifier = Modifier.weight(0.66f).fillMaxHeight()
-                .graphicsLayer { alpha = faint; compositingStrategy = CompositingStrategy.ModulateAlpha }
+            modifier = Modifier.weight(0.64f).fillMaxHeight()
                 // Left goes up a layer, as Back does, unless a row used it (a tile with one on its left does).
                 .onKeyEvent {
                     if (it.key != Key.DirectionLeft || it.type != KeyEventType.KeyDown || !nav.inPage) return@onKeyEvent false
@@ -145,7 +144,7 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
             ) {
                 SettingsScroll(remember(pageId) { scrolls.getOrPut(pageId) { ScrollState(0) } }) {
                     if (view.path.isNotEmpty()) Crumb(view)
-                    else Text(view.topic.note, style = H.body.copy(color = H.faint), modifier = Modifier.padding(start = 20.dp, bottom = 10.dp))
+                    else Text(view.topic.label, style = H.headline.copy(fontSize = 24.sp_()), modifier = Modifier.padding(start = 20.dp, top = 12.dp, bottom = 8.dp))
                     when (view.topic) {
                         SettingsTopic.Account -> AccountPage(model, at, nav)
                         SettingsTopic.Playback -> PlaybackPage(model, at, nav)
@@ -160,19 +159,39 @@ internal fun SettingsPage(model: AppModel, first: FocusRequester) {
     }
 }
 
+/** Read the same preferences as the page. Do not load addons just to draw the sidebar. */
+private fun topicSummary(t: SettingsTopic, model: AppModel): String = when (t) {
+    SettingsTopic.Account -> when (val count = model.profiles.size) {
+        0 -> if (model.harbor.signedIn) "Signed in" else "Local profile"
+        1 -> "1 profile"
+        else -> "$count profiles"
+    }
+    SettingsTopic.Playback -> "Autoplay ${if (model.autoPlayNext()) "on" else "off"} · ${model.fit().label}"
+    SettingsTopic.Languages -> languageSummary(model)
+    SettingsTopic.Addons -> model.addonCollection.all?.let { "${it.size} installed" } ?: "Sources · ${model.tvSettings.sources.quality.label}"
+    SettingsTopic.Connections -> "${Tracker.entries.count { model.trackerSession(it) != null }} connected"
+    SettingsTopic.ThisTv -> Device.chosen?.let(::tierName) ?: "Auto · ${tierName(Device.auto)}"
+}
+
 /** One topic in the column: its icon and name; focus fills it white, the open one is marked. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun TopicRow(t: SettingsTopic, chosen: Boolean, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+private fun TopicRow(t: SettingsTopic, model: AppModel, chosen: Boolean, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     val fx = LocalFx.current
     var focused by remember { mutableStateOf(false) }
+    // Counting tracker sessions decodes saved sign-ins. Keep it off the focus path.
+    val summary by androidx.compose.runtime.produceState("", model, t) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            androidx.compose.runtime.snapshotFlow { topicSummary(t, model) }.collect { value = it }
+        }
+    }
     val lift by androidx.compose.animation.core.animateFloatAsState(if (focused) 1.03f else 1f, tween(fx.liftMs), label = "topicLift")
     val fill = androidx.compose.animation.animateColorAsState(
         when { focused -> H.light; chosen -> H.surfaceHi; else -> androidx.compose.ui.graphics.Color.Transparent },
         tween(fx.liftMs), label = "topicFill",
     )
     Row(
-        modifier.fillMaxWidth()
+        modifier.fillMaxWidth().height(64.dp)
             .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
             .onPreviewKeyEvent {
                 // Right moves into the page, as OK does.
@@ -181,13 +200,16 @@ private fun TopicRow(t: SettingsTopic, chosen: Boolean, modifier: Modifier, onFo
             .graphicsLayer { scaleX = lift; scaleY = lift }
             .roundFill(fill, 14.dp)
             .clickable(interactionSource = null, indication = null, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val ink = if (focused) H.onLight else H.text
         androidx.compose.foundation.Image(topicIcon(t), null, Modifier.size(22.dp), colorFilter = ColorFilter.tint(ink))
         Spacer(Modifier.width(14.dp))
-        Text(t.label, style = H.label.copy(color = ink, fontSize = 17.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column {
+            Text(t.label, style = H.label.copy(color = ink, fontSize = 17.sp_()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(summary, modifier = Modifier.clearAndSetSemantics { stateDescription = summary }, style = H.caption.copy(color = if (focused) H.onLight.copy(alpha = 0.72f) else H.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -246,7 +268,7 @@ private fun SettingsScroll(scroll: ScrollState, content: @Composable () -> Unit)
 /**
  * Swaps the page: the old fades out, then the new fades in. Going deeper it leaves to the left and
  * the new one comes from the right; coming back, the other way; across topics it only rises, as
- * the faint preview follows the focus down the column. While a layer changes, keys wait, so a
+ * the preview follows the focus down the column. While a layer changes, keys wait, so a
  * second press can't act on the page that is leaving; a preview never holds them.
  */
 @Composable
@@ -261,7 +283,9 @@ private fun LayerSwap(target: PageView, depth: Int, modifier: Modifier, content:
         if (target.id == shown.id) {
             shown = target
             shownDepth = depth
-            alpha.animateTo(1f, tween(fx.fadeInMs)); shift.animateTo(0f, tween(fx.fadeInMs)); return@LaunchedEffect
+            if (alpha.value != 1f) alpha.animateTo(1f, tween(fx.fadeInMs))
+            if (shift.value != 0f) shift.animateTo(0f, tween(fx.fadeInMs))
+            return@LaunchedEffect
         }
         val dir = when { depth > shownDepth && shownDepth > 0 -> 1f; depth < shownDepth && depth > 0 -> -1f; else -> 0f }
         sideways = dir != 0f

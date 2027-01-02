@@ -1,188 +1,38 @@
 package app.harbor.tv
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
-import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.Text
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/**
- * When a rested poster opens (the Mac's `lib/card-preview/policy.ts`, timed for a remote). The
- * owner chose 2 s on every card (2026-12-09): long enough that reading along a row opens nothing,
- * and the same on the next card, so a row never starts opening card after card on its own.
- */
-object Previews {
-    /** How long focus rests on a card before it opens. */
-    const val REST_MS = 1_000L
-    /** When the trailer is looked up, well before the card opens (`PREVIEW_LOOKUP_MS`). */
-    const val LOOKUP_MS = 400L
-    /** From the card opening to its trailer being fetched: the film comes in as the card settles. */
-    const val TRAILER_AFTER_MS = 450L
+private const val LOOKUP_MS = 400L
+private const val REST_MS = 1_000L
 
-    /** A card's trailer is on screen. */
-    var playing by mutableStateOf(false)
-    /** The card open now, if any: the stage steps further back behind it. */
-    var opened by mutableStateOf<String?>(null)
-}
-
-/**
- * A title's poster in a row. `opens`: rested on, it widens in place to the title's 16:9 picture,
- * the cards after it making way, and its trailer plays inside it (Netflix's TV cards, the Mac's
- * card previews); the title's details stay above the row. Grids leave it shut, since a card
- * that widens there would push a line apart. `label`: its name under it.
- */
+/** Only feature shelves have a preview. The poster stays in place while the stage plays it. */
 @Composable
-internal fun PreviewCard(meta: Meta, width: Dp, modifier: Modifier, label: Boolean = true, opens: Boolean = false, onFocus: () -> Unit, onClick: () -> Unit) {
-    val wide = meta.background ?: backdropOf(meta.imdb_id ?: meta.id)
-    if (opens && !label && wide != null) OpeningCard(meta, wide, width, modifier, onFocus, onClick)
-    else PosterTile(meta.name, meta.poster, width, modifier, label = label, sub = if (label) meta.releaseInfo else null, onFocus = onFocus, onClick = onClick)
-}
-
-/**
- * The poster that opens. Opened, it is as tall as before and 16:9 wide: the poster gives way to
- * the wide picture, then the trailer. Its lift eases off as it opens, so a wide card doesn't loom
- * over the row. Every frame of the opening only lays out and draws; nothing composes.
- */
-@OptIn(ExperimentalTvMaterial3Api::class, ExperimentalFoundationApi::class)
-@Composable
-private fun OpeningCard(meta: Meta, wideUrl: String, width: Dp, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    val fx = LocalFx.current
-    val context = LocalContext.current
-    val density = LocalDensity.current
-    var focused by remember { mutableStateOf(false) }
-    var open by remember { mutableStateOf(false) }
-    var wideWanted by remember { mutableStateOf(false) }
-    val height = width * 1.5f
-    val wide = height * 16f / 9f
-    val whole = remember { BringIntoViewRequester() }
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(focused) {
-        if (!focused) {
-            open = false
-            wideWanted = false
-            return@LaunchedEffect
-        }
-        delay(Previews.LOOKUP_MS)
-        // Focus rested: a card only passed over never loads its wide picture.
-        wideWanted = true
-        // Alongside the rest, so a slow answer doesn't put off the opening.
-        if (Trailers.mode != TrailerMode.Off) launch { Trailers.warm(meta, fx.trailerHeight) }
-        delay(Previews.REST_MS - Previews.LOOKUP_MS)
-        open = true
-        // At the row's end the opened card is wider than the room left: the row makes way.
-        scope.launch { whole.bringIntoView(with(density) { Rect(0f, 0f, wide.toPx(), height.toPx()) }) }
-    }
-    LaunchedEffect(open) {
-        if (open) Previews.opened = meta.id
-        else if (Previews.opened == meta.id) Previews.opened = null
-    }
-    // Left open (its title opened, the page gone): the stage mustn't stay stepped back for it.
-    androidx.compose.runtime.DisposableEffect(meta.id) { onDispose { if (Previews.opened == meta.id) Previews.opened = null } }
-    val progress = animateFloatAsState(
-        if (open) 1f else 0f,
-        tween(if (open) fx.previewOpenMs else fx.previewCloseMs, easing = Settle),
-        label = "opening",
+internal fun PreviewCard(meta: Meta, width: Dp, modifier: Modifier, label: Boolean = true, shelf: Spot? = null, onFocus: () -> Unit, onClick: () -> Unit) {
+    val preview = shelf?.takeIf { meta.background != null || backdropOf(meta.imdb_id ?: meta.id) != null }
+    PosterTile(
+        meta.name, meta.poster, width, modifier, label = label, sub = if (label) meta.releaseInfo else null,
+        preview = if (preview != null) ({ ShelfPreview(meta, preview) }) else null,
+        onFocus = onFocus, onClick = onClick,
     )
-    val shown by remember { derivedStateOf { progress.value > 0f } }
-    val covered by remember { derivedStateOf { progress.value >= 1f } }
-    // The trailer stays while the card closes, so its sound and picture fade instead of cutting.
-    var trailerLive by remember { mutableStateOf(false) }
-    LaunchedEffect(open, shown) { if (open) trailerLive = true else if (!shown) trailerLive = false }
-    val lift = animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 40, easing = Settle), label = "cardLift")
-    val squish = pressSquish(focused)
-    val closedPx = with(density) { width.roundToPx() }
-    val openPx = with(density) { wide.roundToPx() }
-    val widthNow = { closedPx + ((openPx - closedPx) * progress.value).roundToInt() }
+}
 
-    val posterPx = with(density) { (width.toPx() * fx.imageScale * fx.lift).toInt() }
-    val poster = remember(meta.poster, posterPx) {
-        ImageRequest.Builder(context).data(meta.poster).size(posterPx, (posterPx * 1.5f).toInt())
-            .allowHardware(true).crossfade(fx.crossfadeMs).build()
+@Composable
+private fun ShelfPreview(meta: Meta, shelf: Spot) {
+    if (LocalOffstage.current || Trailers.mode == TrailerMode.Off) return
+    val height = LocalFx.current.trailerHeight
+    LaunchedEffect(shelf, meta.id, height) {
+        delay(LOOKUP_MS)
+        launch { Trailers.warm(meta, height) }
+        delay(REST_MS - LOOKUP_MS)
+        shelf.previewId = meta.id
     }
-    val widePx = with(density) { (wide.toPx() * fx.imageScale).toInt() }
-    val picture = remember(wideUrl, widePx) {
-        ImageRequest.Builder(context).data(wideUrl).size(widePx, widePx * 9 / 16)
-            .allowHardware(true).crossfade(fx.crossfadeMs).build()
-    }
-    val posterShape = remember(fx) { fx.pictureShape() }
-    val pictureShape = remember(fx) { fx.pictureShape(lifted = false) }
-    var posterIn by remember(meta.poster) { mutableStateOf(false) }
-
-    Box(Modifier.zIndex(if (focused) 1f else 0f)) {
-        Box(
-            Modifier
-                .layout { m, _ ->
-                    val w = widthNow()
-                    val h = height.roundToPx()
-                    val p = m.measure(Constraints.fixed(w, h))
-                    layout(w, h) { p.place(0, 0) }
-                }
-                .bringIntoViewRequester(whole)
-                .then(modifier)
-                .graphicsLayer {
-                    // Lifted while focused, easing most of the way back as it opens wide.
-                    val s = (1f + (fx.lift - 1f) * lift.value * (1f - 0.7f * progress.value)) * squish.value
-                    scaleX = s; scaleY = s
-                }
-                .drawBehind { focusShadow(lift.value) }
-                .then(squish.keys)
-                // Opened, the card goes to its title from its wide picture, which the page then fills the screen with.
-                .morphSource(focused, if (open) picture else poster)
-                .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
-                .clickable(interactionSource = null, indication = null, onClick = onClick),
-        ) {
-            if (!posterIn) Box(Modifier.fillMaxSize().shimmer().padding(12.dp), contentAlignment = Alignment.BottomStart) {
-                Text(meta.name, style = H.label.copy(color = H.dim, fontSize = 14.sp_()), maxLines = 3, overflow = TextOverflow.Ellipsis)
-            }
-            if (!covered) AsyncImage(
-                poster, meta.name,
-                Modifier.fillMaxSize().graphicsLayer { shape = posterShape; clip = true; alpha = 1f - progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
-                contentScale = ContentScale.Crop, onSuccess = { posterIn = true }, onError = { posterIn = true },
-            )
-            // Fetched ahead of the opening; one that is late fades in rather than pops.
-            if (wideWanted || shown) AsyncImage(
-                picture, null,
-                Modifier.fillMaxSize().graphicsLayer { shape = pictureShape; clip = true; alpha = progress.value; compositingStrategy = CompositingStrategy.ModulateAlpha },
-                contentScale = ContentScale.Crop,
-            )
-            if (trailerLive) TrailerLayer(meta, waitMs = Previews.TRAILER_AFTER_MS, maxHeight = fx.trailerHeight, paused = !open, corner = CardRadius) { Previews.playing = it }
-            Sheen(focused)
-        }
+    DisposableEffect(shelf, meta.id) {
+        onDispose { if (shelf.previewId == meta.id) shelf.previewId = null }
     }
 }

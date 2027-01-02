@@ -339,6 +339,7 @@ internal fun Modifier.fadeAbove(gone: Float = 0.12f, whole: Float = 0.36f): Modi
  * else the first. Back from a title lands on the card that opened it, as on the Mac.
  */
 internal class Spot(model: AppModel, val place: Place, keys: List<String>, private val requesters: HashMap<String, FocusRequester>) {
+    var previewId by mutableStateOf<String?>(null)
     private val returns = model.returnTo
     val target: String? = returns[place]?.takeIf { it in keys } ?: keys.firstOrNull()
     /** Every card can be asked for by its key; the page's first card also answers to `first`. */
@@ -410,29 +411,26 @@ private fun FeaturePage(
     var slide by remember { mutableStateOf(slides.firstOrNull()) }
     var spotlight by remember { mutableStateOf(spotlights[place]) }
     val aheadRows = remember { AheadRows() }
-    val onSpot: (Spotlight) -> Unit = remember { { s -> heroMode = false; spotlight = s; spotlights[place] = s; Stage.ahead = aheadRows.around(model.returnTo[place]) } }
+    var card by remember { mutableStateOf(back) }
+    val onSpot: (Spotlight) -> Unit = remember {
+        { s ->
+            heroMode = false
+            spotlight = s
+            spotlights[place] = s
+            card = model.returnTo[place]
+        }
+    }
     val hero = heroMode && slides.isNotEmpty()
     // Each slide's place in its catalog, for the small capitals over its logo.
     val ranks = remember(slides, rankRows) { slides.associate { m -> m.id to rankRows.sortedByDescending { it.title.startsWith("Popular", true) }.firstNotNullOfOrNull { r -> r.items.indexOfFirst { it.id == m.id }.takeIf { it >= 0 }?.let { rankLabel(r.title, it) } } } }
-    StageOf(
-        image = if (hero) slide?.let { it.background ?: backdropOf(it.id) } else spotlight?.picture,
-        // In the rows an opened card plays the trailer itself: one film and one sound at a time.
-        trailer = if (hero) slide else null,
-        trailerWaitMs = 1_000L,
-        // The rows carry captions over the picture: it steps back a little once the focus is in
-        // them, and further while a card is open, so the eye goes to the card.
-        dim = if (hero) 0f else if (Previews.opened != null) 0.55f else 0.3f,
-        drift = hero,
-    )
     val heroPicture = if (slides.isNotEmpty()) slide?.let { it.background ?: backdropOf(it.id) } else null
-    androidx.compose.runtime.SideEffect { aheadRows.top = heroPicture }
     val list = rememberPageList(model, place)
     // Back up to the carousel: the whole of it comes back, from the top.
     LaunchedEffect(hero) { if (hero && (list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0)) list.animateScrollToItem(0) }
     val screen = LocalConfiguration.current.screenHeightDp
     val scroll = remember { FeatureScroll { heroMode } }
     Box(Modifier.fillMaxSize()) {
-        InfoPane(spotlight, visible = !hero, edge = PageEdge, brief = slides.isEmpty() && top != null)
+        FeatureHeader(hero, slide, heroPicture, aheadRows, spot, brief = slides.isEmpty() && top != null, card = { card }, spotlight = { spotlight })
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides scroll, LocalAheadRows provides aheadRows) {
             LazyColumn(
                 Modifier.fillMaxSize(), state = list, verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -440,9 +438,9 @@ private fun FeaturePage(
                 contentPadding = PaddingValues(bottom = (screen * 0.5f).dp),
             ) {
                 if (slides.isNotEmpty()) item(key = "hero") {
-                    Box(Modifier.onFocusChanged { if (it.hasFocus) { heroMode = true; Stage.ahead = aheadRows.around(null) } }) {
+                    Box(Modifier.onFocusChanged { if (it.hasFocus) { heroMode = true } }) {
                         HeroCarousel(
-                            slides, PageEdge, spot.modifier(HERO, first), shown = hero && !offstage, onFocus = { spot.left(HERO) }, onSlide = { slide = it },
+                            slides, PageEdge, spot.modifier(HERO, first), compact = place == Place.Home, shown = hero && !offstage, onFocus = { spot.left(HERO) }, onSlide = { slide = it },
                             resumes = { m -> model.partWay(m) != null },
                             onPlay = { m ->
                                 val left = model.partWay(m)
@@ -467,6 +465,26 @@ private fun FeaturePage(
             }
         }
     }
+}
+
+/** A move within a row changes the header without recomposing the list underneath. */
+@Composable
+private fun FeatureHeader(
+    hero: Boolean, slide: Meta?, heroPicture: String?, rows: AheadRows, shelf: Spot, brief: Boolean,
+    card: () -> String?, spotlight: () -> Spotlight?,
+) {
+    val spot = spotlight()
+    androidx.compose.runtime.SideEffect { rows.top = heroPicture }
+    if (!LocalOffstage.current) PrefetchStage(rows, if (hero) null else card())
+    StageOf(
+        image = if (hero) heroPicture else spot?.picture,
+        trailer = if (hero) slide else spot?.trailer?.takeIf { it.id == shelf.previewId },
+        trailerWaitMs = if (hero) 1_000L else 450L,
+        trailerHeight = if (hero) Trailers.bigHeight else LocalFx.current.trailerHeight,
+        dim = if (hero) 0f else 0.3f,
+        drift = hero,
+    )
+    InfoPane(spot, visible = !hero, edge = PageEdge, brief = brief)
 }
 
 /**
@@ -513,8 +531,8 @@ private fun HomePage(model: AppModel, first: FocusRequester) {
 private fun ContinueSection(model: AppModel, going: List<LibItem>, spot: Spot, first: FocusRequester, edge: androidx.compose.ui.unit.Dp, onSpot: (Spotlight) -> Unit = {}) {
     val width = wideWidth()
     val now = remember(going) { System.currentTimeMillis() }
-    val ahead = remember(going) { AheadCards(going.map { it._id }) { going[it].spotlight().picture } }
-    Section(CONTINUE, edge, spot.indexIn(CONTINUE, going.map { it._id }), ahead) {
+    val ahead = remember(going) { AheadCards(going.map { it._id }) { going[it].stagePicture() } }
+    Section(CONTINUE, edge, spot.indexIn(CONTINUE, ahead.ids), ahead) {
         items(going, key = { it._id }) { c ->
             val key = "$CONTINUE/${c._id}"
             // A press opens the title's page on its Resume, so another episode can be picked first.
@@ -529,8 +547,8 @@ private fun ContinueSection(model: AppModel, going: List<LibItem>, spot: Spot, f
 @Composable
 private fun NewEpisodesSection(model: AppModel, spot: Spot, first: FocusRequester, onSpot: (Spotlight) -> Unit) {
     val width = wideWidth()
-    val ahead = remember(model.newEpisodes) { val l = model.newEpisodes; AheadCards(l.map { it.key }) { l[it].spotlight("New").picture } }
-    Section(NEW, PageEdge, spot.indexIn(NEW, model.newEpisodes.map { it.key }), ahead) {
+    val ahead = remember(model.newEpisodes) { val l = model.newEpisodes; AheadCards(l.map { it.key }) { l[it].stagePicture() } }
+    Section(NEW, PageEdge, spot.indexIn(NEW, ahead.ids), ahead) {
         items(model.newEpisodes, key = { it.key }) { ep ->
             val key = "$NEW/${ep.key}"
             NewEpisodeCard(ep, width, spot.modifier(key, first).holdMenu(model) { newEpisodeMenu(model, ep, it) }, { spot.left(key); onSpot(ep.spotlight("New")) }) {
@@ -545,8 +563,8 @@ private fun NewEpisodesSection(model: AppModel, spot: Spot, first: FocusRequeste
 private fun ComingSoonSection(model: AppModel, spot: Spot, first: FocusRequester, onSpot: (Spotlight) -> Unit) {
     val width = wideWidth()
     val now = remember(model.comingSoon) { System.currentTimeMillis() }
-    val ahead = remember(model.comingSoon) { val l = model.comingSoon; AheadCards(l.map { it.key }) { l[it].spotlight(null).picture } }
-    Section(SOON, PageEdge, spot.indexIn(SOON, model.comingSoon.map { it.key }), ahead) {
+    val ahead = remember(model.comingSoon) { val l = model.comingSoon; AheadCards(l.map { it.key }) { l[it].stagePicture() } }
+    Section(SOON, PageEdge, spot.indexIn(SOON, ahead.ids), ahead) {
         items(model.comingSoon, key = { it.key }) { ep ->
             val key = "$SOON/${ep.key}"
             val due = NewEpisodes.whenDue(ep.released, now)
@@ -648,7 +666,9 @@ private fun GenreGrid(model: AppModel, place: Place, genres: List<String>, genre
     val room = LocalConfiguration.current.screenWidthDp - PageEdge.value - Gutter.value
     val width = ((room - CardGap.value * (perLine - 1)) / perLine).dp
     val lines = remember(picked, perLine) { picked.orEmpty().chunked(perLine) }
-    val keys = genres.map { "$FILTER/$it" } + picked.orEmpty().map { "$genre/${it.id}" }
+    val keys = remember(genres, genre, picked) {
+        genres.map { "$FILTER/$it" } + picked.orEmpty().map { "$genre/${it.id}" }
+    }
     val spot = rememberSpot(model, place, keys)
     var focusedMeta by remember { mutableStateOf<Meta?>(null) }
     // Before a title has focus, the genre's first title stands behind, drifting in.
@@ -710,11 +730,11 @@ private fun rankLabel(row: String, i: Int): String =
 private fun LazyListScope.metaRows(model: AppModel, rows: List<Row>, spot: Spot, first: FocusRequester, width: androidx.compose.ui.unit.Dp, onSpot: (Spotlight) -> Unit) {
     items(rows, key = { it.title }) { row ->
         Box(Modifier.fadeAbove()) {
-            val ahead = remember(row.items) { val l = row.items; AheadCards(l.map { it.id }) { l[it].spotlight().picture } }
-            Section(row.title, startIndex = spot.indexIn(row.title, row.items.map { it.id }), ahead = ahead, from = addonLabel(row.title, row.addon).takeIf { model.addonNames }) {
+            val ahead = remember(row.items) { val l = row.items; AheadCards(l.map { it.id }) { l[it].stagePicture() } }
+            Section(row.title, startIndex = spot.indexIn(row.title, ahead.ids), ahead = ahead, from = addonLabel(row.title, row.addon).takeIf { model.addonNames }) {
                 items(row.items, key = { m -> m.id }) { m ->
                     val key = "${row.title}/${m.id}"
-                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, opens = true, onFocus = { spot.left(key); model.cardFocused(m.id); onSpot(m.spotlight()) }) {
+                    PreviewCard(m, width, spot.modifier(key, first).holdMenu(model) { posterMenu(model, m, it) }, label = false, shelf = spot, onFocus = { spot.left(key); model.cardFocused(m.id); onSpot(m.spotlight()) }) {
                         model.openDetail(Screen.Detail(m.type, m.id, m.name, m.poster))
                     }
                 }
@@ -730,7 +750,7 @@ private const val SAVED = "Saved"
 private fun LibraryPage(model: AppModel, first: FocusRequester) {
     val width = cardWidth()
     var focusedPicture by remember { mutableStateOf<String?>(null) }
-    StageOf(focusedPicture, dim = 0.62f)
+    GridStage(dim = 0.62f) { focusedPicture }
     val spot = rememberSpot(model, Place.Library, keysOf(false, model.continueWatching, listOf(Row(SAVED, model.saved))))
     val saved = model.scrollOf[Place.Library]
     val list = androidx.compose.foundation.lazy.rememberLazyListState(saved?.first ?: 0, saved?.second ?: 0)

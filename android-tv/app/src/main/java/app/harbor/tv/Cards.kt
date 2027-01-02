@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -39,6 +40,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -62,19 +65,24 @@ internal fun Fx.pictureShape(lifted: Boolean = true) = RoundedCornerShape(CardRa
 /** The space between cards in a row: tvOS's 40 pt. */
 internal val CardGap = 20.dp
 
+/** Settle quickly enough that repeated presses don't leave several cards raised. */
+@Composable
+internal fun cardLiftProgress(focused: Boolean) =
+    animateFloatAsState(if (focused) 1f else 0f, tween(160, easing = Settle), label = "cardLift")
+
 /**
  * How a card shows focus, after the Apple TV app: it lifts toward you, larger, with a soft
- * shadow falling under it, and catches the light along its edge. No outline, on any tier: the
+ * shadow falling under it, and catches the light along its edge. The
  * shadow is [focusShadow]'s baked one, which every GPU affords.
  */
 @Composable
 internal fun Modifier.cardLift(focused: Boolean): Modifier {
     val fx = LocalFx.current
     val squish = pressSquish(focused)
-    val lift = animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 40, easing = Settle), label = "cardLift")
+    val lift = cardLiftProgress(focused)
     return this
         .graphicsLayer { val s = (1f + (fx.lift - 1f) * lift.value) * squish.value; scaleX = s; scaleY = s }
-        .drawBehind { focusShadow(lift.value) }
+        .cardFinish(lift)
         .then(squish.keys)
 }
 
@@ -93,7 +101,7 @@ internal class Squish(private val scale: State<Float>, val keys: Modifier) {
 internal fun pressSquish(focused: Boolean): Squish {
     var pressed by remember { mutableStateOf(false) }
     // A hold that opens a menu takes the focus before the key comes up: let go of the dip then.
-    androidx.compose.runtime.LaunchedEffect(focused) { if (!focused) pressed = false }
+    if (pressed && !focused) androidx.compose.runtime.SideEffect { pressed = false }
     val scale = animateFloatAsState(
         if (pressed) 0.95f else 1f,
         if (pressed) tween(90) else androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 700f),
@@ -107,29 +115,22 @@ internal fun pressSquish(focused: Boolean): Squish {
     return Squish(scale, keys)
 }
 
-/**
- * A lifted card's edge catching the light: one hairline, a little brighter along the top, and
- * nothing laid over the artwork. The lift and its shadow say where the focus is; a wash or a
- * band of light passing over the picture only fogs it. One stroked rounded rectangle, no layer.
- */
-@Composable
-internal fun Sheen(focused: Boolean) {
-    val fx = LocalFx.current
-    val alpha = animateFloatAsState(if (focused) 1f else 0f, tween(fx.liftMs + 60), label = "sheen")
-    val lit by remember { androidx.compose.runtime.derivedStateOf { alpha.value > 0f } }
-    if (!lit) return
-    Box(
-        Modifier.fillMaxSize().drawBehind {
-            val a = alpha.value
-            val r = androidx.compose.ui.geometry.CornerRadius(CardRadius.toPx())
-            val hair = 1.dp.toPx()
-            drawRoundRect(
-                Brush.verticalGradient(0f to Color.White.copy(alpha = 0.3f * a), 0.35f to Color.White.copy(alpha = 0.07f * a), 1f to Color.White.copy(alpha = 0.1f * a)),
-                topLeft = androidx.compose.ui.geometry.Offset(hair / 2, hair / 2), size = androidx.compose.ui.geometry.Size(size.width - hair, size.height - hair),
-                cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(hair),
-            )
-        },
+/** One lift drives the shadow and edge. Cache the stroke until the card changes size. */
+internal fun Modifier.cardFinish(lift: State<Float>): Modifier = drawWithCache {
+    val radius = androidx.compose.ui.geometry.CornerRadius(CardRadius.toPx())
+    val hair = 1.5.dp.toPx()
+    val stroke = androidx.compose.ui.graphics.drawscope.Stroke(hair)
+    val inset = androidx.compose.ui.geometry.Offset(hair / 2, hair / 2)
+    val bounds = androidx.compose.ui.geometry.Size(size.width - hair, size.height - hair)
+    val edge = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.78f), 0.45f to Color.White.copy(alpha = 0.42f), 1f to Color.White.copy(alpha = 0.54f),
     )
+    onDrawWithContent {
+        val strength = lift.value
+        focusShadow(strength)
+        drawContent()
+        if (strength > 0f) drawRoundRect(edge, inset, bounds, radius, alpha = strength, style = stroke)
+    }
 }
 
 /**
@@ -157,6 +158,17 @@ internal fun Modifier.shimmer(): Modifier {
 }
 
 
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+internal fun PosterPlaceholder(name: String, missing: Boolean) {
+    Box(
+        Modifier.fillMaxSize().then(if (missing) Modifier.background(H.surface, CardShape) else Modifier.shimmer()).padding(12.dp),
+        contentAlignment = Alignment.BottomStart,
+    ) {
+        Text(name, style = H.label.copy(color = H.dim, fontSize = 14.sp_()), maxLines = 3, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 /**
  * A poster. `label`: the name under it, for grids; rows leave it out, as the title's details
  * are shown above them. Until the picture comes the card shows the name on a quiet panel.
@@ -165,20 +177,21 @@ internal fun Modifier.shimmer(): Modifier {
 @Composable
 internal fun PosterTile(
     name: String, poster: String?, width: Dp, modifier: Modifier = Modifier, label: Boolean = false, sub: String? = null,
-    progress: Float = 0f, onFocus: () -> Unit = {}, onClick: () -> Unit,
+    progress: Float = 0f, preview: (@Composable () -> Unit)? = null, onFocus: () -> Unit = {}, onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
     val fx = LocalFx.current
     val context = LocalContext.current
     val density = LocalDensity.current
     val widthPx = with(density) { (width.toPx() * fx.imageScale * fx.lift).toInt() }
-    val request = remember(poster, widthPx) {
+    val request = if (poster == null) null else remember(poster, widthPx) {
         ImageRequest.Builder(context).data(poster).size(widthPx, (widthPx * 1.5f).toInt())
             .allowHardware(true).crossfade(fx.crossfadeMs).build()
     }
     var loaded by remember(poster) { mutableStateOf(false) }
     // No picture coming: the plain panel with the name, not a shimmer that never ends.
     var missing by remember(poster) { mutableStateOf(poster == null) }
+    if (focused) preview?.invoke()
     // The lifted card and its shadow lie over its neighbours, whichever side they are on.
     Column(Modifier.width(width).zIndex(if (focused) 1f else 0f)) {
         Box(
@@ -189,15 +202,12 @@ internal fun PosterTile(
                 .onFocusChanged { focused = it.isFocused; if (it.isFocused) onFocus() }
                 .clickable(interactionSource = null, indication = null, onClick = onClick),
         ) {
-            if (!loaded) Box(
-                Modifier.fillMaxSize().then(if (missing) Modifier.background(H.surface, CardShape) else Modifier.shimmer()).padding(12.dp),
-                contentAlignment = Alignment.BottomStart,
-            ) {
-                Text(name, style = H.label.copy(color = H.dim, fontSize = 14.sp_()), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (!loaded) {
+                if (label && missing) Box(Modifier.fillMaxSize().background(H.surface, CardShape).semantics { contentDescription = name })
+                else PosterPlaceholder(name, missing)
             }
-            if (poster != null) AsyncImage(request, name, Modifier.fillMaxSize().clip(fx.pictureShape()), contentScale = ContentScale.Crop, onSuccess = { loaded = true }, onError = { missing = true })
+            if (request != null) AsyncImage(request, name, Modifier.fillMaxSize().clip(fx.pictureShape()), contentScale = ContentScale.Crop, onSuccess = { loaded = true }, onError = { missing = true })
             if (progress > 0f) ProgressLine(progress, Modifier.align(Alignment.BottomStart).padding(10.dp))
-            Sheen(focused)
         }
         if (label) {
             Spacer(Modifier.height(12.dp))
@@ -261,7 +271,6 @@ internal fun LandscapeTile(
                     modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).background(H.light, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 2.dp),
                 )
             }
-            Sheen(focused)
         }
         if (caption != null) {
             Spacer(Modifier.height(12.dp))

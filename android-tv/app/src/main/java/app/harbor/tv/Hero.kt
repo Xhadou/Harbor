@@ -69,9 +69,9 @@ import kotlinx.coroutines.launch
 /** The Mac's hero turns over every 13 s (`ROTATE_MS` in hero-carousel.tsx). */
 private const val ROTATE_MS = 13_000
 
-/** The hero's height: nearly the whole screen, so only the first row's top shows under it. */
+/** Home leaves room for a complete Continue Watching tile. Other shelves also need their filters. */
 @Composable
-fun heroHeight(): Dp = (LocalConfiguration.current.screenHeightDp * 0.80f).dp
+private fun heroHeight(compact: Boolean): Dp = (LocalConfiguration.current.screenHeightDp * if (compact) 0.62f else 0.80f).dp
 
 /**
  * What the top of a page says about the card the focus is on, after the Apple TV app: the
@@ -89,19 +89,25 @@ data class Spotlight(
     val trailer: Meta?,
 )
 
+internal fun Meta.stagePicture() = background ?: backdropOf(imdb_id ?: id) ?: ambientOf(poster)
+
 internal fun Meta.spotlight() = Spotlight(
-    id, name, logo ?: logoOf(imdb_id ?: id), background ?: backdropOf(imdb_id ?: id) ?: ambientOf(poster), factsOf(this), listedScore(this),
+    id, name, logo ?: logoOf(imdb_id ?: id), stagePicture(), factsOf(this), listedScore(this),
     description?.takeIf { it.isNotBlank() }, this,
 )
 
+internal fun LibItem.stagePicture() = backdropOf(_id) ?: ambientOf(poster)
+
 internal fun LibItem.spotlight() = Spotlight(
-    _id, name, logoOf(_id), backdropOf(_id) ?: ambientOf(poster),
+    _id, name, logoOf(_id), stagePicture(),
     listOfNotNull(if (type == "series") "Series" else "Film", episodeLabel(this), timeLeft(this)).joinToString("  ·  "),
     null, null, null,
 )
 
+internal fun NewEpisode.stagePicture() = backdropOf(seriesId) ?: still
+
 internal fun NewEpisode.spotlight(due: String?) = Spotlight(
-    key, seriesName, logoOf(seriesId), backdropOf(seriesId) ?: still,
+    key, seriesName, logoOf(seriesId), stagePicture(),
     listOfNotNull("S$season · E$episode", due).joinToString("  ·  "), null,
     // "Episode 11" says nothing the line above doesn't.
     title.takeIf { it.isNotBlank() && !Regex("(?i)episode \\d+").matches(it.trim()) }, null,
@@ -116,7 +122,7 @@ internal fun NewEpisode.spotlight(due: String?) = Spotlight(
 @OptIn(ExperimentalTvMaterial3Api::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun HeroCarousel(
-    slides: List<Meta>, edge: Dp, playFocus: Modifier, shown: Boolean, onFocus: () -> Unit, onSlide: (Meta) -> Unit,
+    slides: List<Meta>, edge: Dp, playFocus: Modifier, compact: Boolean, shown: Boolean, onFocus: () -> Unit, onSlide: (Meta) -> Unit,
     resumes: (Meta) -> Boolean, onPlay: (Meta) -> Unit, onInfo: (Meta) -> Unit, top: (@Composable () -> Unit)? = null, eyebrow: (Meta) -> String? = { null },
 ) {
     if (slides.isEmpty()) return
@@ -145,14 +151,14 @@ fun HeroCarousel(
     }
     // Leaving for the rows, the words go up and out; coming back, they settle in again.
     val presence by animateFloatAsState(if (shown) 1f else 0f, tween(fx.crossfadeMs + 140), label = "heroPresence")
-    Box(Modifier.fillMaxWidth().height(heroHeight())) {
+    Box(Modifier.fillMaxWidth().height(heroHeight(compact))) {
         top?.let { Box(Modifier.align(Alignment.TopStart)) { it() } }
         Column(
-            Modifier.align(Alignment.BottomStart).padding(start = edge, bottom = 34.dp).fillMaxWidth()
+            Modifier.align(Alignment.BottomStart).padding(start = edge, bottom = if (compact) 24.dp else 34.dp).fillMaxWidth()
                 .graphicsLayer { alpha = presence; translationY = (1f - presence) * -24.dp.toPx(); compositingStrategy = CompositingStrategy.ModulateAlpha },
         ) {
-            SoftSwap(meta) { m -> HeroWords(m, eyebrow(m)) }
-            Spacer(Modifier.height(22.dp))
+            SoftSwap(meta) { m -> HeroWords(m, eyebrow(m), compact) }
+            Spacer(Modifier.height(if (compact) 16.dp else 22.dp))
             // Coming back to the hero from anywhere (the rows, the sidebar, the filters above),
             // the focus lands on Play, never on More info because it happened to be nearer.
             Row(
@@ -181,18 +187,18 @@ fun HeroCarousel(
 /** Logo (or the name where there is none), the facts, two lines about it: fixed heights, so nothing under them moves. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun HeroWords(m: Meta, eyebrow: String?) {
+private fun HeroWords(m: Meta, eyebrow: String?, compact: Boolean) {
     // Each part comes in its turn: the label, the logo, the facts, the words.
     Column(Modifier.widthIn(max = 500.dp)) {
-        Box(Modifier.height(150.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+        Box(Modifier.height(if (compact) 108.dp else 150.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
             Column {
                 eyebrow?.let { Box(Modifier.arrive(m.id, 0, rise = 8.dp)) { Eyebrow(it) }; Spacer(Modifier.height(12.dp)) }
                 Box(Modifier.arrive(m.id, 1)) {
-                    LogoOrName(m.name, m.logo ?: logoOf(m.imdb_id ?: m.id), maxHeight = 104.dp, maxWidth = 380.dp, style = H.display)
+                    LogoOrName(m.name, m.logo ?: logoOf(m.imdb_id ?: m.id), maxHeight = if (compact) 76.dp else 104.dp, maxWidth = 380.dp, style = H.display)
                 }
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(if (compact) 12.dp else 18.dp))
         Box(Modifier.arrive(m.id, 2)) { FactsLine(factsOf(m), listedScore(m), mal = m.id.startsWith("mal:")) }
         Spacer(Modifier.height(10.dp))
         Text(
@@ -205,8 +211,8 @@ private fun HeroWords(m: Meta, eyebrow: String?) {
 /**
  * Over the rows while the focus is in them: what the focused card is. Its foot rests just above
  * the focused row's heading, however much it has to say, so the words belong to the row under
- * them instead of hanging at the top of the screen. It fades with the focus between cards,
- * never holding a key back, so moving fast along a row stays fast. `brief`: one line about the
+ * them instead of hanging at the top of the screen. The name follows focus immediately.
+ * Logos load only once the remote rests. `brief`: one line about the
  * title instead of two, on a page whose filters share the room above.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -214,24 +220,32 @@ private fun HeroWords(m: Meta, eyebrow: String?) {
 fun InfoPane(spot: Spotlight?, visible: Boolean, edge: Dp, modifier: Modifier = Modifier, brief: Boolean = false) {
     val fx = LocalFx.current
     val presence by animateFloatAsState(if (visible && spot != null) 1f else 0f, tween(fx.crossfadeMs + 140), label = "infoPresence")
-    if (presence <= 0f || spot == null) return
+    val showing by remember { androidx.compose.runtime.derivedStateOf { presence > 0f } }
+    if (!showing || spot == null) return
     val line = (LocalConfiguration.current.screenHeightDp * FocusLine).dp
     Box(
         modifier.fillMaxWidth().height(line - RowHeadRoom - 20.dp).padding(start = edge, end = edge)
             .graphicsLayer { alpha = presence; translationY = (1f - presence) * 18.dp.toPx(); compositingStrategy = CompositingStrategy.ModulateAlpha },
         contentAlignment = Alignment.BottomStart,
     ) {
-        SoftSwap(spot) { s ->
-            Column(Modifier.widthIn(max = 560.dp)) {
-                LogoOrName(s.name, s.logo, maxHeight = 72.dp, maxWidth = 300.dp, style = H.title)
-                if (s.facts.isNotBlank() || s.rating != null) {
-                    Spacer(Modifier.height(12.dp))
-                    FactsLine(s.facts, s.rating, mal = s.key.startsWith("mal:"))
-                }
-                s.text?.let {
-                    Spacer(Modifier.height(6.dp))
-                    Text(it, style = H.body.copy(color = H.text.copy(alpha = 0.74f)), maxLines = if (brief) 1 else 2, overflow = TextOverflow.Ellipsis)
-                }
+        Column(Modifier.widthIn(max = 560.dp)) {
+            var logo by remember(spot.logo) { mutableStateOf<String?>(null) }
+            if (spot.logo != null) LaunchedEffect(spot.logo) {
+                kotlinx.coroutines.delay(STAGE_SETTLE_MS)
+                logo = spot.logo
+            }
+            if (logo == null) {
+                TitleName(spot.name, H.title, 72.dp, Modifier.heightIn(max = 72.dp).widthIn(max = 300.dp))
+            } else androidx.compose.runtime.key(logo) {
+                LogoOrName(spot.name, logo, maxHeight = 72.dp, maxWidth = 300.dp, style = H.title, showWhileLoading = true)
+            }
+            if (spot.facts.isNotBlank() || spot.rating != null) {
+                Spacer(Modifier.height(12.dp))
+                FactsLine(spot.facts, spot.rating, mal = spot.key.startsWith("mal:"))
+            }
+            spot.text?.let {
+                Spacer(Modifier.height(6.dp))
+                Text(it, style = H.body.copy(color = H.text.copy(alpha = 0.74f)), maxLines = if (brief) 1 else 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -301,13 +315,26 @@ internal class TrimMargins : coil.transform.Transformation {
     }
 }
 
+@OptIn(ExperimentalTvMaterial3Api::class)
+@Composable
+private fun TitleName(name: String, style: TextStyle, maxHeight: Dp, modifier: Modifier) {
+    // A long name takes a size whose two lines fit in the logo's height, instead of running
+    // out of it over whatever sits below.
+    val fitted = remember(name, style, maxHeight) {
+        val most = maxHeight.value / 2.4f
+        fun sp(v: Float) = androidx.compose.ui.unit.TextUnit(v, androidx.compose.ui.unit.TextUnitType.Sp)
+        if (name.length > 16 && style.fontSize.isSp && style.fontSize.value > most) style.copy(fontSize = sp(most), lineHeight = sp(most * 1.12f)) else style
+    }
+    Text(name, style = fitted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = modifier)
+}
+
 /**
  * A title's logo, or its name set large where it has none. The name waits a moment, so a logo on
  * its way doesn't flash the name first; either fades in.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-internal fun LogoOrName(name: String, logo: String?, maxHeight: Dp, maxWidth: Dp, style: TextStyle, pending: Boolean = false) {
+internal fun LogoOrName(name: String, logo: String?, maxHeight: Dp, maxWidth: Dp, style: TextStyle, pending: Boolean = false, showWhileLoading: Boolean = false) {
     val fx = LocalFx.current
     val context = LocalContext.current
     var ready by remember(logo) { mutableStateOf(false) }
@@ -315,21 +342,15 @@ internal fun LogoOrName(name: String, logo: String?, maxHeight: Dp, maxWidth: Dp
     var settled by remember(logo) { mutableStateOf(logo == null) }
     /** The logo's width over its height, once it is in. */
     var shape by remember(logo) { mutableStateOf<Float?>(null) }
-    LaunchedEffect(logo) { if (logo != null) { kotlinx.coroutines.delay(600); settled = true } }
+    LaunchedEffect(logo) { if (!showWhileLoading && logo != null) { kotlinx.coroutines.delay(600); settled = true } }
     // `pending`: the title's details are still on their way and may bring a logo, so the name waits.
-    val words = !pending && (failed && settled || (failed && logo == null))
+    val words = !pending && (if (showWhileLoading) !ready else failed && settled)
     val logoAlpha by animateFloatAsState(if (ready && !failed) 1f else 0f, tween(fx.fadeInMs * 2), label = "logo")
     val nameAlpha by animateFloatAsState(if (words) 1f else 0f, tween(fx.fadeInMs * 2), label = "name")
     Box(Modifier.heightIn(max = maxHeight).widthIn(max = maxWidth), contentAlignment = Alignment.BottomStart) {
-        // A long name takes a size whose two lines fit in the logo's height, instead of running
-        // out of it over whatever sits below.
-        val fitted = remember(name, style, maxHeight) {
-            val most = maxHeight.value / 2.4f
-            fun sp(v: Float) = androidx.compose.ui.unit.TextUnit(v, androidx.compose.ui.unit.TextUnitType.Sp)
-            if (name.length > 16 && style.fontSize.isSp && style.fontSize.value > most) style.copy(fontSize = sp(most), lineHeight = sp(most * 1.12f)) else style
-        }
-        if (nameAlpha > 0f) Text(
-            name, style = fitted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        val showingName by remember { androidx.compose.runtime.derivedStateOf { nameAlpha > 0f } }
+        if (showingName) TitleName(
+            name, style, maxHeight,
             modifier = Modifier.graphicsLayer { alpha = nameAlpha; compositingStrategy = CompositingStrategy.ModulateAlpha },
         )
         if (logo != null && !failed) {
@@ -393,13 +414,19 @@ internal fun PillButton(label: String, icon: ImageVector?, primary: Boolean, mod
 /** The slide markers: the one on show is long and fills as its time runs. */
 @Composable
 private fun Markers(count: Int, active: Int, progress: () -> Float, modifier: Modifier) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-        repeat(count) { i ->
-            val w by animateDpAsState(if (i == active) 34.dp else 7.dp, tween(LocalFx.current.liftMs + 120), label = "marker")
-            Box(
-                Modifier.width(w).height(7.dp).background(H.text.copy(alpha = 0.32f), RoundedCornerShape(4.dp))
-                    .drawBehind { if (i == active) drawRoundRect(H.text, size = Size(size.width * progress(), size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2)) },
-            )
-        }
+    val widths = List(count) { i ->
+        animateDpAsState(if (i == active) 34.dp else 7.dp, tween(LocalFx.current.liftMs + 120), label = "marker")
     }
+    // The active marker trades width with the previous one. Keep the strip fixed during the swap.
+    Box(modifier.width((34 + (count - 1) * 14).dp).height(7.dp).drawBehind {
+        val corner = androidx.compose.ui.geometry.CornerRadius(size.height / 2)
+        var x = 0f
+        widths.forEachIndexed { i, width ->
+            val w = width.value.toPx()
+            val start = androidx.compose.ui.geometry.Offset(x, 0f)
+            drawRoundRect(H.text, start, Size(w, size.height), corner, alpha = 0.32f)
+            if (i == active) drawRoundRect(H.text, start, Size(w * progress(), size.height), corner)
+            x += w + 7.dp.toPx()
+        }
+    })
 }

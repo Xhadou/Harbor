@@ -32,7 +32,7 @@ private fun PlaybackTop(model: AppModel, nav: SettingsNav) {
     }
     ChoiceRow(
         "Next episode prompt",
-        "When the Up Next card appears before an episode ends, when the credits' timing isn't known. With a timing, it appears as the credits start",
+        "Show Up Next at the credits, or this long before the end when credit timing is unknown",
         LEADS, model.nextEpisodeLeadSec().takeIf { it in LEADS } ?: -1, ::leadLabel,
     ) { model.setSetting("nextEpisodeLeadSec" to JsonPrimitive(it)) }
     PageRow("Skipping", "Intros, recaps and credits", skippingSummary(model), nav, SettingsStep("skipping", "Skipping"))
@@ -46,7 +46,7 @@ private fun PlaybackTop(model: AppModel, nav: SettingsNav) {
     }
     SettingRow(
         "Trailers while browsing",
-        if (model.tvSettings.trailers == TrailerMode.Off) "The Trailer button on a title still plays one" else "In the hero, an opened card and behind a title",
+        if (model.tvSettings.trailers == TrailerMode.Off) "The Trailer button on a title still plays one" else "Behind featured titles, focused posters and title pages",
         model.tvSettings.trailers.label,
     ) { model.tvSettings.nextTrailers() }
 }

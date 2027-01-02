@@ -185,7 +185,11 @@ fun <T : Any> ScreenSwitch(target: T, depth: Int, fromCard: (T) -> Boolean, modi
     val outMs = fx.fadeOutMs
     val inMs = fx.fadeInMs
     LaunchedEffect(target) {
-        if (target == shown) { alpha.animateTo(1f, tween(inMs)); zoom.animateTo(1f, tween(inMs)); return@LaunchedEffect }
+        if (target == shown) {
+            if (alpha.value != 1f) alpha.animateTo(1f, tween(inMs))
+            if (zoom.value != 1f) zoom.animateTo(1f, tween(inMs))
+            return@LaunchedEffect
+        }
         val forward = depth >= lastDepth
         val flight = if (forward) {
             Morph.source?.takeIf { depth > lastDepth && fromCard(target) }?.let { s -> s.where()?.let { Morph.Flight(it, s.picture, true, outMs + inMs, screen) } }

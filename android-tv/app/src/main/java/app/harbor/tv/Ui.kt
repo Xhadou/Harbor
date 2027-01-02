@@ -397,11 +397,13 @@ private fun StreamRow(s: Stream, marks: List<String>, modifier: Modifier, onClic
 @Composable
 internal fun WideCard(item: LibItem, width: androidx.compose.ui.unit.Dp, modifier: Modifier, onFocus: () -> Unit, newCount: Int = 0, still: String? = null, due: String? = null, onClick: () -> Unit) {
     val tt = imdbOf(item._id)
+    val badge = due ?: newCount.takeIf { it > 0 }?.let { "+$it" }
+    val left = timeLeft(item)
     WideTile(
         picture = still ?: tt?.let { "https://images.metahub.space/background/medium/$it/img" } ?: Arts[item._id]?.background ?: item.poster,
         logo = logoOf(item._id),
-        name = item.name, label = episodeLabel(item) ?: timeLeft(item), progress = item.progress,
-        badge = due ?: newCount.takeIf { it > 0 }?.let { "+$it" },
+        name = item.name, label = episodeLabel(item) ?: left?.takeIf { badge != null }, progress = item.progress,
+        badge = badge ?: left,
         width = width, modifier = modifier, onFocus = onFocus, onClick = onClick,
     )
 }

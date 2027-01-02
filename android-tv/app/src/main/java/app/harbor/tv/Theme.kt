@@ -144,7 +144,11 @@ fun <T> FadeThrough(target: T, modifier: Modifier = Modifier, depth: Int = 0, co
     val zoom = remember { androidx.compose.animation.core.Animatable(1f) }
     var lastDepth by remember { mutableStateOf(depth) }
     androidx.compose.runtime.LaunchedEffect(target) {
-        if (target == shown) { alpha.animateTo(1f, tween(fx.fadeInMs)); zoom.animateTo(1f, tween(fx.fadeInMs)); return@LaunchedEffect }
+        if (target == shown) {
+            if (alpha.value != 1f) alpha.animateTo(1f, tween(fx.fadeInMs))
+            if (zoom.value != 1f) zoom.animateTo(1f, tween(fx.fadeInMs))
+            return@LaunchedEffect
+        }
         val forward = depth >= lastDepth
         lastDepth = depth
         val dir = if (forward) 1f else -1f
@@ -197,7 +201,11 @@ fun <T> SoftSwap(target: T, modifier: Modifier = Modifier, content: @Composable 
     val alpha = remember { androidx.compose.animation.core.Animatable(1f) }
     val rise = remember { androidx.compose.animation.core.Animatable(0f) }
     androidx.compose.runtime.LaunchedEffect(target) {
-        if (target == shown) { alpha.animateTo(1f, tween(fx.fadeInMs)); rise.animateTo(0f, tween(fx.fadeInMs)); return@LaunchedEffect }
+        if (target == shown) {
+            if (alpha.value != 1f) alpha.animateTo(1f, tween(fx.fadeInMs))
+            if (rise.value != 0f) rise.animateTo(0f, tween(fx.fadeInMs))
+            return@LaunchedEffect
+        }
         kotlinx.coroutines.coroutineScope {
             launch { alpha.animateTo(0f, tween(fx.fadeOutMs, easing = androidx.compose.animation.core.FastOutLinearInEasing)) }
             launch { rise.animateTo(-1f, tween(fx.fadeOutMs)) }
