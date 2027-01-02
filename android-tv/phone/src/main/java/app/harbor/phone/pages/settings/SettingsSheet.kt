@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -82,6 +83,12 @@ fun SettingsSheet(opening: SettingsOpening) {
 
     val nav = remember(me.syncId) { SettingsNav() }
     val catalog = remember(me.syncId) { SettingsCatalog(app.phoneSettings, AppFacts(parts)) }
+    val context = LocalContext.current
+    remember(me.syncId) {
+        val store = recentStore(context)
+        // Of whoever is on when it is changed, and only what Settings has a row for.
+        app.phoneSettings.changed = { keys -> app.active?.let { p -> val found = catalog.hits().map { it.row.id }.toSet(); RecentChanges(store, p.syncId).record(keys.filter { it in found }) } }
+    }
     LaunchedEffect(opening.id) { nav.go(SettingsCatalog.way(opening.page)) }
     LaunchedEffect(nav.found) { if (nav.found != null) { delay(2_000); nav.found = null } }
     val note = app.settingsNote
@@ -124,7 +131,18 @@ private fun RootPage(catalog: SettingsCatalog, app: AppModel) {
         LaunchedEffect(Unit) { if (query.isEmpty()) field.requestFocus() }
         SetSearch(query, tr("Search settings"), Modifier.focusRequester(field)) { query = it }
         if (query.isNotEmpty()) Found(catalog, app, query)
+        else {
+            val nav = LocalSettingsNav.current
+            val focus = LocalFocusManager.current
+            BeforeSearch(catalog, app, refused(app), { query = it }) { h -> focus.clearFocus(); open(nav, h) }
+        }
     }
+}
+
+/** To what a search found, lit there for a moment. */
+private fun open(nav: SettingsNav, h: SettingsCatalog.Hit) {
+    nav.go(SettingsCatalog.way(h.page.id))
+    nav.found = h.row.id
 }
 
 /** What a search finds, under the page it is on. */
@@ -140,8 +158,7 @@ private fun ColumnScope.Found(catalog: SettingsCatalog, app: AppModel, query: St
             val page = tr(h.page.label)
             SetLine(tr(h.row.label), page.takeIf { it != tr(h.row.label) }) {
                 focus.clearFocus()
-                nav.go(SettingsCatalog.way(h.page.id))
-                nav.found = h.row.id
+                open(nav, h)
             }
         }
     }

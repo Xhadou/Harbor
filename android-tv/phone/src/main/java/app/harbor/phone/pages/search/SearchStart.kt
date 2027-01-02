@@ -2,7 +2,6 @@ package app.harbor.phone.pages.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -28,6 +26,24 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import app.harbor.phone.look.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.zIndex
+import app.harbor.phone.base.LocalCardDesk
+import app.harbor.phone.look.ListHead
+import app.harbor.phone.look.titleMenu
+import app.harbor.tv.Meta
 import app.harbor.core.base.tr
 import app.harbor.core.library.SearchState
 import app.harbor.phone.base.LocalWay
@@ -63,13 +79,21 @@ fun rememberStart(desk: SearchDesk): Start {
     return Start(kinds, if (bigText) 2 else CardSize.across(LocalPageWidth.current))
 }
 
-/** Before anything is typed: what was looked for last, and the kinds of title there are. */
-fun LazyListScope.start(desk: SearchDesk, state: SearchState, start: Start, look: (String) -> Unit) {
-    if (state.recent.isNotEmpty()) item("recent") { RecentRow(desk, state.recent, look) }
+/** Before anything is typed: what was looked for last, what is watched this week, and the kinds of title there are. */
+fun LazyListScope.start(desk: SearchDesk, state: SearchState, start: Start, trending: List<Meta>, look: (String) -> Unit) {
+    if (state.recent.isNotEmpty()) {
+        item("recent head") { ListHead(tr("Recent searches")) { WordButton(tr("Clear")) { desk.model.forget(null) } } }
+        item("recent") { RecentChips(desk, state.recent, look) }
+    }
+    if (trending.isNotEmpty()) {
+        item("trending head") { ListHead(tr("Trending This Week")) }
+        item("trending") { TrendingRow(trending) }
+    }
+    if (start.kinds.isNotEmpty()) item("browse head") { ListHead(tr("Browse")) }
     if (start.kinds.isEmpty()) item("hint") { Hint(desk) }
     val lines = start.kinds.chunked(start.across)
     items(lines.size, { "kinds " + lines[it].first().id }) { n ->
-        Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).padding(top = if (n == 0) 10.dp else 0.dp, bottom = Theme.gap), Arrangement.spacedBy(Theme.gap)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).padding(bottom = Theme.gap), Arrangement.spacedBy(Theme.gap)) {
             repeat(start.across) { i -> Box(Modifier.weight(1f)) { lines[n].getOrNull(i)?.let { KindTile(it, desk.pictures?.file(it)?.toURI()?.toString()) } } }
         }
     }
@@ -85,18 +109,58 @@ private fun Hint(desk: SearchDesk) = when {
     ) { desk.openSettings() }
 }
 
-/** What this profile looked for last, on one line that goes sideways, and at its end the way to forget it. */
+/** What this profile looked for last. Hold one to take it away. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RecentRow(desk: SearchDesk, recent: List<String>, look: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        Symbol("clock", size = 18.dp, tint = Theme.inkSubtle, label = tr("Recent searches"))
+private fun RecentChips(desk: SearchDesk, recent: List<String>, look: (String) -> Unit) {
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp)) {
         for (q in recent) {
             val press = remember(q) { MutableInteractionSource() }
             Box(Modifier.sinks(press).holdMenu(press, items = { listOf(MenuItem.Deed(tr("Remove"), "trash", danger = true) { desk.model.forget(q) }) }) { look(q) }.heightIn(min = 48.dp), Alignment.Center) {
-                Text(q, Modifier.widthIn(max = 220.dp).background(Theme.surface, app.harbor.phone.look.pill).padding(horizontal = 14.dp, vertical = 7.dp), style = Type.subheadline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(Modifier.background(Theme.surface, app.harbor.phone.look.pill).padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+                    Symbol("clock", size = 16.dp, tint = Theme.inkSubtle)
+                    Text(q, Modifier.widthIn(max = 220.dp), style = Type.subheadline, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
-        WordButton(tr("Clear")) { desk.model.forget(null) }
+    }
+}
+
+private val trendWide = 108.dp
+
+/** Ten posters that go sideways, each with its rank standing beside it. */
+@Composable
+private fun TrendingRow(titles: List<Meta>) {
+    val way = LocalWay.current
+    val cards = LocalCardDesk.current
+    LazyRow(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 6.dp), contentPadding = PaddingValues(horizontal = Theme.inset), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        itemsIndexed(titles, key = { _, t -> t.id }) { at, t ->
+            val from = "trend|${t.id}"
+            val press = remember { MutableInteractionSource() }
+            Row(
+                Modifier.sinks(press).semantics(mergeDescendants = true) { contentDescription = "${at + 1}. ${t.name}" }
+                    .holdMenu(press, t.name, items = { titleMenu(t, cards) }) { way.open(t, from) },
+                // The number stands a little over its poster's edge.
+                Arrangement.spacedBy((-12).dp), Alignment.Bottom,
+            ) {
+                Rank(at + 1)
+                Box(Modifier.size(trendWide, trendWide * 1.5f).growsPage(from).clip(Theme.posterShape).background(Theme.surface)) {
+                    Art(t.poster, trendWide * 1.5f, Modifier.fillMaxSize(), or = t.background, without = t.name)
+                }
+            }
+        }
+    }
+}
+
+/** A large number drawn in outline over the page's dark. */
+@Composable
+private fun Rank(number: Int) {
+    val size = with(LocalDensity.current) { 76.dp.toSp() }
+    val style = Type.largeTitle.copy(fontSize = size, lineHeight = size, fontWeight = FontWeight.Black, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Bottom, LineHeightStyle.Trim.Both))
+    val line = with(LocalDensity.current) { 3.dp.toPx() }
+    Box(Modifier.zIndex(1f).offset(y = 8.dp).clearAndSetSemantics { }) {
+        Text("$number", style = style.copy(drawStyle = Stroke(line, join = StrokeJoin.Round)), color = Color.White.copy(alpha = 0.7f))
+        Text("$number", style = style, color = Theme.canvas)
     }
 }
 

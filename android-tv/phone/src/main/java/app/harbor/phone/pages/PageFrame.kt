@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -111,7 +112,8 @@ fun topRoom(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPaddin
 @Composable
 fun PageFrame(
     title: String, modifier: Modifier = Modifier, state: LazyListState = rememberLazyListState(), art: Boolean = false, until: Dp = 0.dp,
-    spacing: Dp = Theme.rows, again: (suspend () -> Unit)? = null, note: String? = null, end: @Composable RowScope.() -> Unit = {}, content: LazyListScope.() -> Unit,
+    spacing: Dp = Theme.rows, again: (suspend () -> Unit)? = null, note: String? = null, end: @Composable RowScope.() -> Unit = {}, bare: Boolean = false, glow: Color? = null,
+    content: LazyListScope.() -> Unit,
 ) {
     val way = LocalWay.current
     val step = LocalStep.current
@@ -154,15 +156,17 @@ fun PageFrame(
     val past by remember(line) { derivedStateOf { down() > line } }
     val moved by remember { derivedStateOf { down() > 2f } }
 
-    Behind(modifier.fillMaxSize().background(Theme.canvas), {
+    Behind(modifier.fillMaxSize().background(Theme.canvas).drawBehind {
+        if (glow != null) drawRect(Brush.radialGradient(listOf(glow.copy(alpha = 0.45f), Color.Transparent), Offset(size.width / 2, 0f), 320.dp.toPx()))
+    }, {
         CompositionLocalProvider(LocalPageMoves provides remember(state, pull) { PageMoves(down, pulled) }) {
             LazyColumn(
                 Modifier.fillMaxSize().then(if (again != null) Modifier.pullToRefresh(asking, pull, threshold = 90.dp) { asking = true; scope.launch { try { again() } finally { asking = false } } } else Modifier)
                     .nestedScroll(moves).imePadding().graphicsLayer { translationY = pulled() },
-                state, PaddingValues(top = if (art) 0.dp else top, bottom = LocalBarRoom.current + (40.dp - spacing).coerceAtLeast(0.dp)),
+                state, PaddingValues(top = if (art) 0.dp else if (bare) top - topBar + 8.dp else top, bottom = LocalBarRoom.current + (40.dp - spacing).coerceAtLeast(0.dp)),
             ) {
                 softly(soft, spacing) {
-                    if (!art) item("name") {
+                    if (!art && !bare) item("name") {
                         Column(Modifier.fillMaxWidth().padding(start = Theme.inset, end = Theme.inset, bottom = if (spacing < 12.dp) 12.dp - spacing else 0.dp), Arrangement.spacedBy(2.dp)) {
                             Text(title, Modifier.semantics { heading() }, style = Type.largeTitle, maxLines = if (bigText) 4 else 2, overflow = TextOverflow.Ellipsis)
                             if (note != null) Text(note, color = Theme.inkMuted, style = Type.subheadline)
@@ -182,9 +186,9 @@ fun PageFrame(
         Middled(
             Modifier.fillMaxWidth().padding(top = top - topBar).padding(horizontal = 16.dp).heightIn(min = topBar),
             start = { if (step != null) RoundButton("chevron.backward", tr("Back"), size = 48.dp) { way.leave(step.page) } },
-            end = { Row(verticalAlignment = Alignment.CenterVertically) { if (step == null) { end(); MeButton() } else end() } },
+            end = { Row(verticalAlignment = Alignment.CenterVertically) { if (step == null) { end(); if (!bare) MeButton() } else end() } },
         ) {
-            AnimatedVisibility(past && !asking, enter = fadeIn(Motion.quick.here()), exit = fadeOut(Motion.quick.here())) {
+            AnimatedVisibility(past && !asking && !bare, enter = fadeIn(Motion.quick.here()), exit = fadeOut(Motion.quick.here())) {
                 Text(title, Modifier.clearAndSetSemantics { }, style = Type.headline, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
         }

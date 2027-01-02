@@ -544,6 +544,9 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
 
     fun page(id: String): CatalogPage? = pages.firstOrNull { it.id == id }
 
+    /** The rows of one choice's options, where `key` is such a choice. */
+    fun checksOf(key: String): List<Row> = pages.asSequence().flatMap { it.sections }.flatMap { it.rows }.filter { it.control is Control.Check && it.id.startsWith("$key=") }.toList()
+
     fun row(id: String): Row? = pages.asSequence().flatMap { it.sections }.flatMap { it.rows }.firstOrNull { it.id == id }
 
     class Hit(val page: CatalogPage, val row: Row)

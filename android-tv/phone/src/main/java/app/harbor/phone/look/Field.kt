@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 
@@ -31,16 +33,16 @@ import app.harbor.core.base.tr
 @Composable
 fun Field(
     text: String, change: (String) -> Unit, prompt: String, modifier: Modifier = Modifier, search: Boolean = true,
-    focus: FocusRequester? = null, lines: Int = 1, done: () -> Unit = {},
+    focus: FocusRequester? = null, lines: Int = 1, done: () -> Unit = {}, shape: Shape = RoundedCornerShape(14.dp),
 ) {
     val keys = LocalFocusManager.current
     Row(
-        modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.surface, RoundedCornerShape(14.dp)).padding(start = 14.dp, end = 2.dp),
+        modifier.fillMaxWidth().heightIn(min = 48.dp).background(Theme.surface, shape).padding(start = 14.dp, end = 2.dp),
         Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
     ) {
         if (search) Symbol("magnifyingglass", size = 20.dp, tint = Theme.inkMuted)
         Box(Modifier.weight(1f).padding(vertical = 10.dp)) {
-            if (text.isEmpty()) Text(prompt, color = Theme.inkSubtle, style = Type.body, maxLines = lines)
+            if (text.isEmpty()) Text(prompt, color = Theme.inkSubtle, style = Type.body, maxLines = lines, overflow = TextOverflow.Ellipsis)
             BasicTextField(
                 text, change, Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier).semantics { contentDescription = prompt },
                 textStyle = Type.body.copy(color = Theme.ink), cursorBrush = SolidColor(Theme.ink), singleLine = lines == 1, maxLines = lines,

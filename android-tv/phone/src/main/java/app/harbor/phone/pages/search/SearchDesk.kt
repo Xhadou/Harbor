@@ -64,6 +64,10 @@ interface SearchDesk {
     val pictures: KindPictures?
     /** Each prize with the first twenty of its titles that aren't held. Throws where it can't be had. */
     suspend fun prizes(): List<Pair<Award, List<Meta>>>
+    /** What is watched this week, films and shows, as last asked; empty for a child and without a key. */
+    val trending: Pair<List<Meta>, List<Meta>>
+    /** Asks again. What fails keeps what there was. */
+    suspend fun lookTrending()
 }
 
 /** Null until the app has a profile in: the pages show their waiting shape. */

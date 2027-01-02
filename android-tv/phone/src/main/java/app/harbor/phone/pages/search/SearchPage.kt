@@ -31,7 +31,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.unit.dp
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import app.harbor.core.base.tr
+import app.harbor.phone.look.LocalInFront
+import app.harbor.phone.look.cssColor
+import app.harbor.phone.look.pill
+import app.harbor.phone.pages.LocalMe
 import app.harbor.core.debrid.PastedLink
 import app.harbor.core.library.SearchState
 import app.harbor.phone.base.LocalCardDesk
@@ -79,6 +87,9 @@ fun SearchPage() {
     var text by rememberSaveable(desk.model) { mutableStateOf(desk.model.state.value.text) }
     var scope by rememberSaveable { mutableStateOf(SearchScope.all) }
     var sagas by remember { mutableStateOf<List<SagaRef>>(emptyList()) }
+    /** Of the trending row, before anything is typed. */
+    var resting by rememberSaveable { mutableStateOf(SearchScope.all) }
+    var focused by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     fun type(next: String) {
         text = next
@@ -102,17 +113,41 @@ fun SearchPage() {
     val remember = { if (desk.keepsSearches) desk.model.remember() }
     val link = desk.links.link
     val start = if (q.isEmpty() && link == null) rememberStart(desk) else null
+    LaunchedEffect(desk, desk.held, desk.hasKey, Reach.on) { desk.lookTrending() }
+    val top = SearchTrending.mix(desk.trending.first, desk.trending.second, resting, desk.held)
+    // While it is written the field has the top of the page to itself.
+    val writing = focused || text.isNotEmpty()
+    val keys = LocalFocusManager.current
+    fun leave() { type(""); keys.clearFocus() }
+    BackHandler(writing && LocalInFront.current) { leave() }
+    val prompt = if (desk.kid) tr("Search movies, shows…")
+    else top.firstOrNull()?.let { tr("Search “{title}”", "title" to it.name) } ?: tr("Search movies, shows, people...")
+    val me = LocalMe.current
+    // The large name comes back over the field: the list would stay on the field, with the name above the screen.
+    val list = rememberLazyListState()
+    var wrote by remember { mutableStateOf(false) }
+    LaunchedEffect(writing) {
+        if (!writing && wrote) list.scrollToItem(0)
+        wrote = writing
+    }
 
-    PageFrame(tr("Search"), spacing = 0.dp) {
+    PageFrame(tr("Search"), spacing = 0.dp, state = list, bare = writing, glow = if (writing) null else me?.let { cssColor(it.profile.color) }) {
         item("field") {
-            Field(
-                text, ::type, if (desk.kid) tr("Search movies, shows…") else tr("Search movies, shows, people..."),
-                Modifier.padding(horizontal = Theme.inset).padding(bottom = 6.dp), focus = focus, done = remember,
-            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = Theme.inset).padding(bottom = 6.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                Field(text, ::type, prompt, Modifier.weight(1f).onFocusChanged { focused = it.hasFocus }, focus = focus, done = remember, shape = pill)
+                if (writing) WordButton(tr("common.cancel")) { leave() }
+            }
+        }
+        if (link == null) item("scopes") {
+            val offered = if (writing) scopes else scopes.filter { it != SearchScope.people }
+            val on = if (writing) scope else resting
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp)) {
+                for (s in offered) Chip(s.title, s == (if (on in offered) on else SearchScope.all)) { if (writing) scope = s else resting = s }
+            }
         }
         when {
             link != null -> item("link") { LinkCard(desk.links) }
-            start != null -> start(desk, state, start) { type(it) }
+            start != null -> start(desk, state, start, top) { type(it) }
             else -> found(desk, state, q, sagas, if (scope in scopes) scope else SearchScope.all, scopes, { scope = it }, remember)
         }
     }
@@ -129,11 +164,6 @@ private fun LazyListScope.found(
         state.rows, state.people, state.person, if (desk.collections) sagas else emptyList(), own, scope, desk.held,
         if (current) desk.top(state.query) else null,
     )
-    item("scopes") {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp)) {
-            for (s in scopes) Chip(s.title, s == scope) { pick(s) }
-        }
-    }
     val intent = app.harbor.core.library.SearchIntent.of(q)
     if (intent != null && scope == SearchScope.all && desk.hasKey && !desk.kid && desk.held.leaves(listOf(intent.kind)).isNotEmpty()) item("intent") {
         val way = LocalWay.current

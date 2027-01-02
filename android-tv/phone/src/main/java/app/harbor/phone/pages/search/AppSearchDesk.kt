@@ -14,6 +14,8 @@ import app.harbor.core.titles.TmdbAsk
 import app.harbor.core.titles.textless
 import app.harbor.core.browse.BrowseOptions
 import app.harbor.core.browse.TmdbBrowse
+import app.harbor.core.browse.cards
+import app.harbor.phone.pages.title.quietly
 import app.harbor.core.data.Award
 import app.harbor.core.library.KidsGate
 import app.harbor.core.library.PeopleStore
@@ -148,6 +150,18 @@ class AppSearchDesk(private val parts: ProfileParts, private val library: AppLib
             if (!r.isSuccessful) throw IOException()
             r.body?.bytes()?.let(KindPictures::pixels)
         }
+    }
+
+    override var trending by mutableStateOf(Pair(emptyList<Meta>(), emptyList<Meta>()))
+        private set
+
+    override suspend fun lookTrending() {
+        // TMDB's list isn't filtered by age.
+        if (kid || key == null) { trending = Pair(emptyList(), emptyList()); return }
+        val from = tmdb().let { if (Held.anime in held) it.withoutAnime else it }
+        val movies = quietly { from.trending("movie").cards() }.orEmpty()
+        val shows = quietly { from.trending("tv").cards() }.orEmpty()
+        if (movies.isNotEmpty() || shows.isNotEmpty()) trending = Pair(movies, shows)
     }
 
     override suspend fun prizes(): List<Pair<Award, List<Meta>>> {

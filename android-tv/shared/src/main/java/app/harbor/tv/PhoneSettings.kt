@@ -19,6 +19,9 @@ class PhoneSettings(
     private val device: () -> JsonObject,
     private val write: (Map<String, JsonElement?>) -> Unit,
 ) {
+    /** Told the fields a hand changed here: the phone remembers them for the search of Settings. */
+    var changed: (Set<String>) -> Unit = {}
+
     /** A setting as the profile (or this device) has it, else the Mac's default. */
     fun raw(key: String): JsonElement? {
         val doc = document()
@@ -44,6 +47,7 @@ class PhoneSettings(
             if ("libraryPerProfile" in changes) put("_libraryPerProfileV1", JsonPrimitive(true))
         }
         write(changes + marks)
+        changed(changes.keys)
     }
 
     /** One field: what it is now, and another choice for it. */
