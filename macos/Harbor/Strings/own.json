@@ -5716,23 +5716,6 @@
     "tr": "değeri bilinmemiş 90'lar bilimkurgu gerilimleri",
     "vi": "phim giật gân viễn tưởng thập niên 90 bị đánh giá thấp"
   },
-  "Could not reach Stremboxd. Check your connection.": {
-    "ar": "تعذّر الوصول إلى Stremboxd. تحقق من اتصالك.",
-    "zh": "无法连接 Stremboxd。请检查网络连接。",
-    "fr": "Impossible de joindre Stremboxd. Vérifiez votre connexion.",
-    "de": "Stremboxd ist nicht erreichbar. Prüfe deine Verbindung.",
-    "hi": "Stremboxd तक नहीं पहुँचा जा सका। अपना कनेक्शन जाँचें।",
-    "id": "Tidak dapat menjangkau Stremboxd. Periksa koneksimu.",
-    "it": "Impossibile raggiungere Stremboxd. Controlla la connessione.",
-    "ja": "Stremboxd に接続できませんでした。接続を確認してください。",
-    "ko": "Stremboxd에 연결할 수 없습니다. 연결을 확인하세요.",
-    "pl": "Nie można połączyć się ze Stremboxd. Sprawdź połączenie.",
-    "pt": "Não foi possível contactar o Stremboxd. Verifique a sua ligação.",
-    "ru": "Не удалось связаться со Stremboxd. Проверьте подключение.",
-    "es": "No se pudo conectar con Stremboxd. Comprueba tu conexión.",
-    "tr": "Stremboxd'ye ulaşılamadı. Bağlantını kontrol et.",
-    "vi": "Không thể kết nối Stremboxd. Hãy kiểm tra kết nối của bạn."
-  },
   "Couldn't add this title to the PublicMetaDB list. Try again.": {
     "ar": "تعذّرت إضافة هذا العنوان إلى قائمة PublicMetaDB. حاول مرة أخرى.",
     "zh": "无法将此影片添加到 PublicMetaDB 列表。请重试。",
@@ -5817,227 +5800,6 @@
     "es": "Esta lista de PublicMetaDB no está disponible. Elige otra en la biblioteca.",
     "tr": "Bu PublicMetaDB listesi kullanılamıyor. Kitaplıktan başka bir liste seç.",
     "vi": "Danh sách PublicMetaDB này không khả dụng. Hãy chọn danh sách khác trong Thư viện."
-  },
-  "Disconnect Letterboxd? Your diary, friends and ratings will stop showing until you reconnect.": {
-    "ar": "قطع الاتصال بـ Letterboxd؟ لن تظهر يومياتك وأصدقاؤك وتقييماتك حتى تعيد الاتصال.",
-    "zh": "要断开 Letterboxd 吗？在重新连接之前，你的日记、好友和评分将不再显示。",
-    "fr": "Déconnecter Letterboxd ? Votre journal, vos amis et vos notes ne s'afficheront plus jusqu'à la reconnexion.",
-    "de": "Letterboxd trennen? Dein Tagebuch, deine Freunde und Bewertungen erscheinen erst wieder, wenn du dich neu verbindest.",
-    "hi": "Letterboxd डिस्कनेक्ट करें? दोबारा कनेक्ट करने तक आपकी डायरी, मित्र और रेटिंग नहीं दिखेंगी।",
-    "id": "Putuskan Letterboxd? Buku harian, teman, dan ratingmu tidak akan tampil sampai kamu terhubung lagi.",
-    "it": "Disconnettere Letterboxd? Diario, amici e voti non saranno più mostrati finché non ti ricolleghi.",
-    "ja": "Letterboxd の接続を解除しますか？再接続するまで、日記、友達、評価は表示されません。",
-    "ko": "Letterboxd 연결을 해제할까요? 다시 연결할 때까지 다이어리, 친구, 평점이 표시되지 않습니다.",
-    "pl": "Odłączyć Letterboxd? Dziennik, znajomi i oceny znikną do czasu ponownego połączenia.",
-    "pt": "Desligar o Letterboxd? O seu diário, amigos e avaliações deixam de aparecer até voltar a ligar.",
-    "ru": "Отключить Letterboxd? Дневник, друзья и оценки не будут показываться, пока вы не подключитесь снова.",
-    "es": "¿Desconectar Letterboxd? Tu diario, amigos y puntuaciones dejarán de mostrarse hasta que vuelvas a conectarte.",
-    "tr": "Letterboxd bağlantısı kesilsin mi? Yeniden bağlanana kadar günlüğün, arkadaşların ve puanların görünmez.",
-    "vi": "Ngắt kết nối Letterboxd? Nhật ký, bạn bè và điểm đánh giá của bạn sẽ không hiển thị cho đến khi bạn kết nối lại."
-  },
-  "Invalid configuration.": {
-    "ar": "إعداد غير صالح.",
-    "zh": "配置无效。",
-    "fr": "Configuration non valide.",
-    "de": "Ungültige Konfiguration.",
-    "hi": "अमान्य कॉन्फ़िगरेशन।",
-    "id": "Konfigurasi tidak valid.",
-    "it": "Configurazione non valida.",
-    "ja": "設定が無効です。",
-    "ko": "구성이 올바르지 않습니다.",
-    "pl": "Nieprawidłowa konfiguracja.",
-    "pt": "Configuração inválida.",
-    "ru": "Неверная конфигурация.",
-    "es": "Configuración no válida.",
-    "tr": "Geçersiz yapılandırma.",
-    "vi": "Cấu hình không hợp lệ."
-  },
-  "Letterboxd account": {
-    "ar": "حساب Letterboxd",
-    "zh": "Letterboxd 账户",
-    "fr": "Compte Letterboxd",
-    "de": "Letterboxd-Konto",
-    "hi": "Letterboxd खाता",
-    "id": "Akun Letterboxd",
-    "it": "Account Letterboxd",
-    "ja": "Letterboxd アカウント",
-    "ko": "Letterboxd 계정",
-    "pl": "Konto Letterboxd",
-    "pt": "Conta do Letterboxd",
-    "ru": "Аккаунт Letterboxd",
-    "es": "Cuenta de Letterboxd",
-    "tr": "Letterboxd hesabı",
-    "vi": "Tài khoản Letterboxd"
-  },
-  "Letterboxd did not return a watchlist for this username. Check the username is correct and public.": {
-    "ar": "لم يُرجع Letterboxd قائمة مشاهدة لاسم المستخدم هذا. تأكد من أن الاسم صحيح وأن الحساب عام.",
-    "zh": "Letterboxd 没有返回此用户名的待看清单。请检查用户名是否正确且公开。",
-    "fr": "Letterboxd n'a renvoyé aucune liste à voir pour ce nom d'utilisateur. Vérifiez qu'il est correct et public.",
-    "de": "Letterboxd hat für diesen Benutzernamen keine Merkliste geliefert. Prüfe, ob er richtig und öffentlich ist.",
-    "hi": "Letterboxd ने इस यूज़रनेम की वॉचलिस्ट नहीं दी। जाँचें कि यूज़रनेम सही और सार्वजनिक है।",
-    "id": "Letterboxd tidak memberikan daftar tontonan untuk nama pengguna ini. Pastikan namanya benar dan publik.",
-    "it": "Letterboxd non ha restituito una watchlist per questo nome utente. Controlla che sia corretto e pubblico.",
-    "ja": "このユーザー名のウォッチリストは Letterboxd から返されませんでした。ユーザー名が正しく公開されているか確認してください。",
-    "ko": "Letterboxd에서 이 사용자 이름의 관심 목록을 찾지 못했습니다. 이름이 정확하고 공개 상태인지 확인하세요.",
-    "pl": "Letterboxd nie zwrócił listy do obejrzenia dla tej nazwy użytkownika. Sprawdź, czy jest poprawna i publiczna.",
-    "pt": "O Letterboxd não devolveu uma lista para este nome de utilizador. Confirme que está correto e é público.",
-    "ru": "Letterboxd не вернул список просмотра для этого имени пользователя. Проверьте, что оно верное и открытое.",
-    "es": "Letterboxd no devolvió una lista para este usuario. Comprueba que el nombre sea correcto y público.",
-    "tr": "Letterboxd bu kullanıcı adı için izleme listesi döndürmedi. Adın doğru ve herkese açık olduğunu kontrol et.",
-    "vi": "Letterboxd không trả về danh sách xem cho tên người dùng này. Hãy kiểm tra tên đúng và công khai."
-  },
-  "No catalogs returned for this configuration.": {
-    "ar": "لم تُرجَع أي قوائم لهذا الإعداد.",
-    "zh": "此配置没有返回任何目录。",
-    "fr": "Aucun catalogue renvoyé pour cette configuration.",
-    "de": "Für diese Konfiguration wurden keine Kataloge geliefert.",
-    "hi": "इस कॉन्फ़िगरेशन के लिए कोई कैटलॉग नहीं मिला।",
-    "id": "Tidak ada katalog untuk konfigurasi ini.",
-    "it": "Nessun catalogo restituito per questa configurazione.",
-    "ja": "この設定に対するカタログはありませんでした。",
-    "ko": "이 구성에 해당하는 카탈로그가 없습니다.",
-    "pl": "Brak katalogów dla tej konfiguracji.",
-    "pt": "Nenhum catálogo devolvido para esta configuração.",
-    "ru": "Для этой конфигурации каталогов нет.",
-    "es": "No se devolvió ningún catálogo para esta configuración.",
-    "tr": "Bu yapılandırma için katalog döndürülmedi.",
-    "vi": "Không có danh mục nào cho cấu hình này."
-  },
-  "Shows everything you have logged, most recent first.": {
-    "ar": "يعرض كل ما سجلته، الأحدث أولًا.",
-    "zh": "显示你记录过的所有影片，最新的在前。",
-    "fr": "Affiche tout ce que vous avez consigné, du plus récent au plus ancien.",
-    "de": "Zeigt alles, was du eingetragen hast, das Neueste zuerst.",
-    "hi": "आपने जो भी दर्ज किया है वह सब, सबसे नया पहले।",
-    "id": "Menampilkan semua yang sudah kamu catat, terbaru lebih dulu.",
-    "it": "Mostra tutto ciò che hai registrato, dal più recente.",
-    "ja": "記録したすべての作品を新しい順に表示します。",
-    "ko": "기록한 모든 작품을 최신순으로 보여 줍니다.",
-    "pl": "Pokazuje wszystko, co zapisano, od najnowszych.",
-    "pt": "Mostra tudo o que registou, do mais recente para o mais antigo.",
-    "ru": "Показывает всё, что вы отметили, начиная с последнего.",
-    "es": "Muestra todo lo que has registrado, lo más reciente primero.",
-    "tr": "Kaydettiğin her şeyi en yeniden başlayarak gösterir.",
-    "vi": "Hiển thị mọi thứ bạn đã ghi lại, mới nhất trước."
-  },
-  "Shows the films the whole of Letterboxd is watching right now.": {
-    "ar": "يعرض الأفلام التي يشاهدها جميع مستخدمي Letterboxd الآن.",
-    "zh": "显示整个 Letterboxd 此刻都在看的电影。",
-    "fr": "Affiche les films que tout Letterboxd regarde en ce moment.",
-    "de": "Zeigt die Filme, die ganz Letterboxd gerade schaut.",
-    "hi": "वे फ़िल्में जो अभी पूरा Letterboxd देख रहा है।",
-    "id": "Menampilkan film yang sedang ditonton seluruh Letterboxd.",
-    "it": "Mostra i film che tutto Letterboxd sta guardando ora.",
-    "ja": "いま Letterboxd 全体で見られている映画を表示します。",
-    "ko": "지금 Letterboxd 전체에서 보고 있는 영화를 보여 줍니다.",
-    "pl": "Pokazuje filmy, które teraz ogląda cały Letterboxd.",
-    "pt": "Mostra os filmes que todo o Letterboxd está a ver agora.",
-    "ru": "Показывает фильмы, которые сейчас смотрит весь Letterboxd.",
-    "es": "Muestra las películas que todo Letterboxd está viendo ahora.",
-    "tr": "Şu anda tüm Letterboxd'nin izlediği filmleri gösterir.",
-    "vi": "Hiển thị những phim cả Letterboxd đang xem lúc này."
-  },
-  "Shows the films you have hearted on Letterboxd.": {
-    "ar": "يعرض الأفلام التي أعجبتك على Letterboxd.",
-    "zh": "显示你在 Letterboxd 上点过喜欢的电影。",
-    "fr": "Affiche les films que vous avez aimés sur Letterboxd.",
-    "de": "Zeigt die Filme, die du auf Letterboxd mit einem Herz markiert hast.",
-    "hi": "वे फ़िल्में जिन्हें आपने Letterboxd पर पसंद किया है।",
-    "id": "Menampilkan film yang kamu sukai di Letterboxd.",
-    "it": "Mostra i film a cui hai messo il cuore su Letterboxd.",
-    "ja": "Letterboxd でハートを付けた映画を表示します。",
-    "ko": "Letterboxd에서 하트를 누른 영화를 보여 줍니다.",
-    "pl": "Pokazuje filmy polubione na Letterboxd.",
-    "pt": "Mostra os filmes de que gostou no Letterboxd.",
-    "ru": "Показывает фильмы, которые вы отметили сердечком на Letterboxd.",
-    "es": "Muestra las películas que has marcado con corazón en Letterboxd.",
-    "tr": "Letterboxd'de kalp verdiğin filmleri gösterir.",
-    "vi": "Hiển thị những phim bạn đã thả tim trên Letterboxd."
-  },
-  "Shows the films you have saved to watch on Letterboxd.": {
-    "ar": "يعرض الأفلام التي حفظتها للمشاهدة على Letterboxd.",
-    "zh": "显示你在 Letterboxd 上存为待看的电影。",
-    "fr": "Affiche les films que vous avez gardés à voir sur Letterboxd.",
-    "de": "Zeigt die Filme, die du dir auf Letterboxd vorgemerkt hast.",
-    "hi": "वे फ़िल्में जिन्हें आपने Letterboxd पर देखने के लिए सहेजा है।",
-    "id": "Menampilkan film yang kamu simpan untuk ditonton di Letterboxd.",
-    "it": "Mostra i film che hai salvato da vedere su Letterboxd.",
-    "ja": "Letterboxd で「見たい」に保存した映画を表示します。",
-    "ko": "Letterboxd에서 볼 영화로 저장한 작품을 보여 줍니다.",
-    "pl": "Pokazuje filmy zapisane do obejrzenia na Letterboxd.",
-    "pt": "Mostra os filmes que guardou para ver no Letterboxd.",
-    "ru": "Показывает фильмы, которые вы отложили на Letterboxd.",
-    "es": "Muestra las películas que has guardado para ver en Letterboxd.",
-    "tr": "Letterboxd'de izlemek için kaydettiğin filmleri gösterir.",
-    "vi": "Hiển thị những phim bạn đã lưu để xem trên Letterboxd."
-  },
-  "Shows the highest rated narrative features of all time.": {
-    "ar": "يعرض الأفلام الروائية الأعلى تقييمًا على الإطلاق.",
-    "zh": "显示有史以来评分最高的剧情长片。",
-    "fr": "Affiche les longs métrages de fiction les mieux notés de tous les temps.",
-    "de": "Zeigt die am besten bewerteten Spielfilme aller Zeiten.",
-    "hi": "अब तक की सबसे ऊँची रेटिंग वाली कथा फ़िल्में।",
-    "id": "Menampilkan film cerita dengan rating tertinggi sepanjang masa.",
-    "it": "Mostra i lungometraggi di finzione più votati di sempre.",
-    "ja": "歴代で最も評価の高い劇映画を表示します。",
-    "ko": "역대 최고 평점의 극영화를 보여 줍니다.",
-    "pl": "Pokazuje najwyżej oceniane filmy fabularne wszech czasów.",
-    "pt": "Mostra as longas-metragens de ficção mais bem avaliadas de sempre.",
-    "ru": "Показывает игровые фильмы с самыми высокими оценками за всё время.",
-    "es": "Muestra los largometrajes de ficción mejor valorados de todos los tiempos.",
-    "tr": "Tüm zamanların en yüksek puanlı kurmaca filmlerini gösterir.",
-    "vi": "Hiển thị những phim truyện được đánh giá cao nhất mọi thời đại."
-  },
-  "Shows the picks Letterboxd makes from your own viewing history.": {
-    "ar": "يعرض ما يختاره Letterboxd بناءً على سجل مشاهدتك.",
-    "zh": "显示 Letterboxd 根据你的观看记录挑选的影片。",
-    "fr": "Affiche les choix de Letterboxd d'après votre historique.",
-    "de": "Zeigt, was Letterboxd aus deinem Verlauf für dich auswählt.",
-    "hi": "आपके देखने के इतिहास से Letterboxd की पसंद दिखाता है।",
-    "id": "Menampilkan pilihan Letterboxd dari riwayat tontonanmu.",
-    "it": "Mostra le scelte di Letterboxd in base alla tua cronologia.",
-    "ja": "視聴履歴をもとに Letterboxd が選んだ作品を表示します。",
-    "ko": "시청 기록을 바탕으로 Letterboxd가 고른 작품을 보여 줍니다.",
-    "pl": "Pokazuje propozycje Letterboxd na podstawie twojej historii.",
-    "pt": "Mostra as escolhas do Letterboxd com base no seu histórico.",
-    "ru": "Показывает подборку Letterboxd по вашей истории просмотров.",
-    "es": "Muestra lo que Letterboxd elige según tu historial.",
-    "tr": "Letterboxd'nin izleme geçmişine göre seçtiklerini gösterir.",
-    "vi": "Hiển thị lựa chọn của Letterboxd dựa trên lịch sử xem của bạn."
-  },
-  "Shows what the people you follow have been watching lately.": {
-    "ar": "يعرض ما شاهده مؤخرًا من تتابعهم.",
-    "zh": "显示你关注的人最近在看什么。",
-    "fr": "Affiche ce que les personnes que vous suivez ont regardé récemment.",
-    "de": "Zeigt, was die Leute, denen du folgst, zuletzt geschaut haben.",
-    "hi": "जिन लोगों को आप फ़ॉलो करते हैं, वे हाल में क्या देख रहे हैं।",
-    "id": "Menampilkan yang baru-baru ini ditonton orang yang kamu ikuti.",
-    "it": "Mostra cosa hanno guardato di recente le persone che segui.",
-    "ja": "フォローしている人が最近見た作品を表示します。",
-    "ko": "팔로우하는 사람들이 최근에 본 작품을 보여 줍니다.",
-    "pl": "Pokazuje, co ostatnio oglądały osoby, które obserwujesz.",
-    "pt": "Mostra o que as pessoas que segue têm visto ultimamente.",
-    "ru": "Показывает, что недавно смотрели люди, на которых вы подписаны.",
-    "es": "Muestra lo que han visto últimamente las personas que sigues.",
-    "tr": "Takip ettiğin kişilerin son zamanlarda izlediklerini gösterir.",
-    "vi": "Hiển thị những gì người bạn theo dõi xem gần đây."
-  },
-  "Unexpected response from Stremboxd.": {
-    "ar": "رد غير متوقع من Stremboxd.",
-    "zh": "Stremboxd 返回了意外的响应。",
-    "fr": "Réponse inattendue de Stremboxd.",
-    "de": "Unerwartete Antwort von Stremboxd.",
-    "hi": "Stremboxd से अप्रत्याशित जवाब मिला।",
-    "id": "Respons tak terduga dari Stremboxd.",
-    "it": "Risposta inattesa da Stremboxd.",
-    "ja": "Stremboxd から予期しない応答がありました。",
-    "ko": "Stremboxd에서 예상치 못한 응답을 받았습니다.",
-    "pl": "Nieoczekiwana odpowiedź ze Stremboxd.",
-    "pt": "Resposta inesperada do Stremboxd.",
-    "ru": "Неожиданный ответ от Stremboxd.",
-    "es": "Respuesta inesperada de Stremboxd.",
-    "tr": "Stremboxd'den beklenmeyen yanıt.",
-    "vi": "Phản hồi không mong đợi từ Stremboxd."
   },
   "Could not load this MDBList list. Please try again.": {
     "ar": "تعذر تحميل قائمة MDBList هذه. حاول مرة أخرى.",
@@ -6582,23 +6344,6 @@
     "es": "Se muestra al abrir Loaf.",
     "tr": "Loaf açılırken gösterilir.",
     "vi": "Hiển thị khi mở Loaf."
-  },
-  "Liked": {
-    "ar": "أعجبني",
-    "zh": "已喜欢",
-    "fr": "Aimé",
-    "de": "Gefällt mir",
-    "hi": "पसंद है",
-    "id": "Disukai",
-    "it": "Ti piace",
-    "ja": "いいね済み",
-    "ko": "좋아함",
-    "pl": "Lubisz",
-    "pt": "Curtido",
-    "ru": "Понравилось",
-    "es": "Te gusta",
-    "tr": "Beğenildi",
-    "vi": "Đã thích"
   },
   "Added to {list}": {
     "ar": "تمت الإضافة إلى {list}",
@@ -10798,23 +10543,6 @@
     "tr": "E-posta, Facebook ve Apple hesaplarıyla çalışır.",
     "vi": "Dùng được với tài khoản email, Facebook và Apple."
   },
-  "Diary, friends and recommendations need the full mode.": {
-    "ar": "تحتاج اليوميات والأصدقاء والتوصيات إلى الوضع الكامل.",
-    "zh": "日记、好友和推荐需要完整模式。",
-    "fr": "Le journal, les amis et les recommandations nécessitent le mode complet.",
-    "de": "Tagebuch, Freunde und Empfehlungen brauchen den vollen Modus.",
-    "hi": "डायरी, दोस्त और सुझावों के लिए पूरा मोड चाहिए।",
-    "id": "Diari, teman, dan rekomendasi memerlukan mode penuh.",
-    "it": "Diario, amici e consigli richiedono la modalità completa.",
-    "ja": "日記、フレンド、おすすめにはフルモードが必要です。",
-    "ko": "다이어리, 친구, 추천은 전체 모드가 필요합니다.",
-    "pl": "Dziennik, znajomi i polecenia wymagają pełnego trybu.",
-    "pt": "Diário, amigos e recomendações precisam do modo completo.",
-    "ru": "Для дневника, друзей и рекомендаций нужен полный режим.",
-    "es": "El diario, los amigos y las recomendaciones necesitan el modo completo.",
-    "tr": "Günlük, arkadaşlar ve öneriler için tam mod gerekir.",
-    "vi": "Nhật ký, bạn bè và đề xuất cần chế độ đầy đủ."
-  },
   "The first one that is there is used.": {
     "ar": "يُستخدم أول ما يتوفر منها.",
     "zh": "使用第一个可用的。",
@@ -10942,17 +10670,9 @@
     "ar": "مسح تقدّم المشاهدة لدى الخدمات أيضًا",
     "ru": "Удалять прогресс и в подключённых сервисах"
   },
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge.": {
-    "ar": "انقل قائمة المشاهدة واليوميات والأفلام التي أعجبتك وقوائمك من Letterboxd إلى Loaf عبر جسر Stremboxd.",
-    "ru": "Перенесите список просмотра, дневник, понравившиеся фильмы и списки из Letterboxd в Loaf через мост Stremboxd."
-  },
   "Built on": {
     "ar": "مبني على",
     "ru": "Создано на основе"
-  },
-  "Connected. {n} catalogs are available.": {
-    "ar": "تم الاتصال. يتوفر {n} من الكتالوجات.",
-    "ru": "Подключено. Доступно каталогов: {n}."
   },
   "Connection failed": {
     "ar": "فشل الاتصال",
@@ -10990,10 +10710,6 @@
     "ar": "يفرض الحجم والخط واللون الذي اخترته على الترجمات المنسّقة لتظهر كل الملفات بالشكل نفسه. الأفضل للعربية أو للترجمات التي تظهر كمربعات.",
     "ru": "Применяет ваш размер, шрифт и цвет к оформленным субтитрам, чтобы все файлы выглядели одинаково. Лучше всего для арабского языка и субтитров, где видны квадратики."
   },
-  "Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.": {
-    "ar": "يسجّل الوضع الكامل الدخول بكلمة مرور Letterboxd لتعمل اليوميات ونشاط الأصدقاء وتقييماتك أيضًا. تُرسل كلمة المرور إلى Stremboxd فقط للحصول على رمز، ولا يحفظها Loaf أبدًا.",
-    "ru": "В полном режиме вход выполняется с паролем Letterboxd, поэтому работают дневник, активность друзей и личные оценки. Пароль отправляется только в Stremboxd для получения токена, Loaf его не хранит."
-  },
   "Get an API key": {
     "ar": "احصل على مفتاح API",
     "ru": "Получить ключ API"
@@ -11026,14 +10742,6 @@
     "ar": "مفتاح API غير صالح أو يتعذّر الوصول إلى PublicMetaDB",
     "ru": "Неверный ключ API или PublicMetaDB недоступен"
   },
-  "Letterboxd asked for a second step. Enter the six digit code, then connect again.": {
-    "ar": "يطلب Letterboxd خطوة ثانية. أدخل الرمز المكوّن من ستة أرقام ثم اتصل مجددًا.",
-    "ru": "Letterboxd запрашивает второй шаг. Введите шестизначный код и подключитесь снова."
-  },
-  "Paste the address of any public Letterboxd list to add it as its own row.": {
-    "ar": "ألصق عنوان أي قائمة عامة في Letterboxd لإضافتها كصفّ مستقل.",
-    "ru": "Вставьте адрес любого публичного списка Letterboxd, чтобы добавить его отдельным рядом."
-  },
   "Playback scrobbling and resume point sync with PublicMetaDB will stop for this profile.": {
     "ar": "سيتوقف تسجيل المشاهدة ومزامنة مواضع المتابعة مع PublicMetaDB لهذا الملف الشخصي.",
     "ru": "Отправка просмотров и синхронизация позиций с PublicMetaDB прекратятся для этого профиля."
@@ -11045,10 +10753,6 @@
   "Prefer episode still artwork": {
     "ar": "تفضيل صور الحلقات",
     "ru": "Предпочитать кадры из серий"
-  },
-  "Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed.": {
-    "ar": "يقرأ الوضع العام حسابك باسم المستخدم فقط. تحصل على قائمة المشاهدة والأفلام التي أعجبتك والأكثر رواجًا هذا الأسبوع وأفضل 250 فيلمًا، دون الحاجة إلى كلمة مرور.",
-    "ru": "В публичном режиме нужен только ваш логин. Доступны список просмотра, понравившиеся фильмы, популярное за неделю и Топ-250; пароль не требуется."
   },
   "PublicMetaDB progress": {
     "ar": "تقدّم PublicMetaDB",
@@ -11069,10 +10773,6 @@
   "Searching works without a key. Adding one lets Loaf line subtitles up with the audio on its own.": {
     "ar": "يعمل البحث دون مفتاح. وبإضافة مفتاح يستطيع Loaf مواءمة الترجمة مع الصوت تلقائيًا.",
     "ru": "Поиск работает и без ключа. С ключом Loaf может сам подгонять субтитры под звук."
-  },
-  "Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it.": {
-    "ar": "تُرسل مرة واحدة إلى Stremboxd للحصول على رمز دخول. ولا يحتفظ بها Loaf أبدًا.",
-    "ru": "Отправляется один раз в Stremboxd для получения токена входа. Loaf его не хранит."
   },
   "Show each addon's results in the order it returned them, grouped by your addon list, as Stremio does.": {
     "ar": "عرض نتائج كل إضافة بالترتيب الذي أعادتها به، مجمّعة حسب قائمة إضافاتك، كما يفعل Stremio.",
@@ -11097,10 +10797,6 @@
   "Sync watch progress with MyAnimeList": {
     "ar": "مزامنة تقدّم المشاهدة مع MyAnimeList",
     "ru": "Синхронизировать прогресс с MyAnimeList"
-  },
-  "The handle in your profile address, letterboxd.com/your-name.": {
-    "ar": "الاسم الظاهر في عنوان ملفك، letterboxd.com/your-name.",
-    "ru": "Имя из адреса вашего профиля, letterboxd.com/your-name."
   },
   "These organisations provide their services to Loaf at no cost.": {
     "ar": "تقدّم هذه الجهات خدماتها لـ Loaf دون مقابل.",

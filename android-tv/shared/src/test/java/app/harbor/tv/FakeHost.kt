@@ -1,7 +1,7 @@
 package app.harbor.tv
 
 /** An app that shares the model, for tests: its preferences in memory, and what it was asked to put on the home screen. */
-internal class FakeHost(override val hasIntro: Boolean = false, val prefs: FakePrefs = FakePrefs(), private val homes: java.io.File? = null) : AppHost {
+internal class FakeHost(override val hasIntro: Boolean = false, val prefs: FakePrefs = FakePrefs(), private val homes: java.io.File? = null, override val keepsEverySignin: Boolean = false) : AppHost {
     override val appName = "Loaf Test"
     override val deviceName = "Test device"
     override val thisDevice = "this device"

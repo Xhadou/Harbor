@@ -181,16 +181,17 @@ data class LibraryView(
 
 /** One line of My Library: a place in it, and how much there is. */
 data class LibraryLine(val part: Part, /** Null where a number would say nothing. */ val count: Int?) {
-    enum class Part { watchlist, downloads, collections, history, calendar }
+    enum class Part { watchlist, downloads, collections, history, calendar, letterboxd }
 
     companion object {
         /** Only the places the profile has: one it hid or a PIN holds isn't counted either. */
-        fun lines(places: Set<Part>, saved: Int, downloads: Int, collections: Int, history: Int, news: Int): List<LibraryLine> = listOfNotNull(
+        fun lines(places: Set<Part>, saved: Int, downloads: Int, collections: Int, history: Int, news: Int, letterboxd: Boolean = false): List<LibraryLine> = listOfNotNull(
             LibraryLine(Part.watchlist, saved),
             LibraryLine(Part.downloads, downloads).takeIf { Part.downloads in places },
             LibraryLine(Part.collections, collections).takeIf { Part.collections in places },
             LibraryLine(Part.history, history),
             LibraryLine(Part.calendar, news.takeIf { it > 0 }).takeIf { Part.calendar in places },
+            LibraryLine(Part.letterboxd, null).takeIf { letterboxd },
         )
     }
 
@@ -200,6 +201,7 @@ data class LibraryLine(val part: Part, /** Null where a number would say nothing
         Part.collections -> tr("Collections")
         Part.history -> tr("History")
         Part.calendar -> tr("Calendar")
+        Part.letterboxd -> "Letterboxd"
     }
 }
 

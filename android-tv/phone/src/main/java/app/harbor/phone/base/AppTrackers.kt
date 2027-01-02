@@ -11,7 +11,6 @@ import app.harbor.core.titles.animeIds
 import app.harbor.core.titles.trackedIds
 import app.harbor.core.tracking.Letterboxd
 import app.harbor.core.tracking.LetterboxdChoice
-import app.harbor.core.tracking.LetterboxdRow
 import app.harbor.core.tracking.PublicMetaLists
 import app.harbor.core.tracking.TitleStanding
 import app.harbor.core.tracking.TrackerLists
@@ -28,8 +27,12 @@ import app.harbor.phone.pages.title.LetterboxdTalkModel
 import app.harbor.phone.pages.title.ThreadsModel
 import app.harbor.phone.pages.title.TrackingModel
 import app.harbor.shared.BuildConfig
+import app.harbor.tv.Addon
+import app.harbor.tv.AddonManager
 import app.harbor.tv.AppModel
 import app.harbor.tv.Meta
+import app.harbor.tv.SettingsTopic
+import app.harbor.tv.Stremio
 import app.harbor.tv.Tracker
 import app.harbor.tv.TrackerSession
 import app.harbor.tv.TvProfile
@@ -54,15 +57,27 @@ class AppTrackers(
     private val who = profile.syncId
     val lists = TrackerLists(telling.calls, who, kept) { english, romaji, native -> BrowseOptions.from(app.settingsNow).animeNaming.pick(english, romaji, native) }
     val publicMeta = PublicMetaLists(app.publicMeta, app.trackers, kept)
-    val letterboxd = Letterboxd(TrackerSignins(app.trackers), telling.calls.send)
+    private val reviews = Letterboxd(TrackerSignins(app.trackers), telling.calls.send)
     private fun choice() = LetterboxdChoice(app.settingsNow)
+
+    /** The Stremboxd addon as Home asks it: one that is switched off here isn't there. Nothing of Letterboxd's is rated for a child. */
+    private fun films(): Addon? = if (profile.kid) null else app.addonDesk.run {
+        all.firstOrNull { AddonManager.idOf(it) == Letterboxd.ADDON && isOn(AddonManager.urlOf(it).orEmpty()) }
+    }?.let(Stremio::addonOf)
+
+    /** Letterboxd is connected, with its watchlist and reviews. */
+    val letterboxd: Boolean get() = films() != null
 
     /** Settings' pages of them. */
     val settings = TrackersModel(
-        app.trackers, telling.calls, lists, app.publicMeta, letterboxd, who,
+        app.trackers, telling.calls, lists, app.publicMeta, who,
         mainName = if (profile.isPrimary) null else app.profiles.firstOrNull { it.isPrimary }?.name,
         malClientId = BuildConfig.MAL_CLIENT_ID,
         scope = scope,
+        addons = app.addonDesk,
+        child = profile.kid,
+        onNow = { app.active?.syncId == who },
+        mayManage = { app.accountEdits.topicShown(SettingsTopic.Addons) },
         readChoice = ::choice,
         writeChoice = { app.setSetting("letterboxd" to it.stored) },
         watchlist = Watchlist(
@@ -77,10 +92,6 @@ class AppTrackers(
     init { telling.follow(who, scope) }
 
     // ------------------------------------------------------------ rows on Home and Discover
-
-    /** What Letterboxd's rows hang on; null where there are none. Nothing there is rated for a child. */
-    val filmsFrom: Any? get() = choice().takeIf { !profile.kid && letterboxd.active(who, it) }?.stored
-    suspend fun filmRows(): List<LetterboxdRow> = if (profile.kid) emptyList() else letterboxd.rows(who, choice())
 
     /** Whose lists Anime has over its own rows. */
     val animeFrom: List<String?> get() = listOf(Tracker.Mal, Tracker.AniList).map { t -> app.trackers.session(who, t)?.let { it.username.orEmpty() } }
@@ -99,10 +110,10 @@ class AppTrackers(
             LibraryTab.Mal -> account(Tracker.Mal)
             LibraryTab.AniList -> account(Tracker.AniList)
             LibraryTab.PublicMeta -> app.publicMeta.session(who)
-            LibraryTab.Letterboxd -> choice().let { c -> Triple(letterboxd.active(who, c), c.full, c.username) }
+            LibraryTab.Letterboxd -> films()?.base
         }
         return tabs.getOrPut(tab to account) {
-            TrackerListModel(tab, who, lists, publicMeta.takeIf { app.publicMeta.session(who) != null }, letterboxd, ::choice)
+            TrackerListModel(tab, who, lists, publicMeta.takeIf { app.publicMeta.session(who) != null }, ::films)
         }
     }
 
@@ -153,7 +164,7 @@ class AppTrackers(
             if (!app.flag("showAnilistComments")) return emptyList()
             return listOfNotNull(lists.aniListThreads(ids)?.let { ElsewhereTalk.Threads(ThreadsModel(it, page)) })
         }
-        val film = ids.imdb?.takeIf { ids.isMovie && letterboxd.active(who, choice()) } ?: return emptyList()
-        return listOf(ElsewhereTalk.Letterboxd(LetterboxdTalkModel(letterboxd, film, page)))
+        val film = ids.imdb?.takeIf { ids.isMovie && letterboxd } ?: return emptyList()
+        return listOf(ElsewhereTalk.Letterboxd(LetterboxdTalkModel(reviews, film, page)))
     }
 }

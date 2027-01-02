@@ -1,5 +1,6 @@
 package app.harbor.phone
 
+import app.harbor.core.library.LibraryLine
 import app.harbor.core.library.CollectionRows
 import app.harbor.core.library.LibraryEntry
 import app.harbor.core.library.LibraryKind
@@ -47,6 +48,13 @@ class LibraryTest {
     @Test fun whatIsHeldStaysWhereItIsWhenTheRestIsMoved() {
         val items = listOf(item("a", "series"), item("held"), item("b", "series"))
         assertEquals(listOf("b", "held", "a"), CollectionActions.move(items, 0, 1, setOf(Held.movies)).map { it.id })
+    }
+
+    @Test fun letterboxdIsAPlaceOnlyWhereItsAddonIs() {
+        val some = LibraryLine.lines(emptySet(), 0, 0, 0, 0, 0, letterboxd = true)
+        assertEquals(listOf(LibraryLine.Part.watchlist, LibraryLine.Part.history, LibraryLine.Part.letterboxd), some.map { it.part })
+        assertEquals(null, some.last().count)
+        assertEquals(2, LibraryLine.lines(emptySet(), 0, 0, 0, 0, 0).size)
     }
 
     @Test fun sortAndFilter() {

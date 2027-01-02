@@ -413,6 +413,8 @@ class Trackers(
 
     internal fun signin(profile: String, key: String): String? { rev; return signins()[holding(profile, key)]?.get(key)?.v }
 
+    internal fun kept(profile: String, key: String): String? { rev; return signins()[profile]?.get(key)?.v }
+
     internal fun connectOwn(profile: String, key: String, value: String) {
         if (source(profile, key) != "own") setSource(profile, key, "own")
         keep(profile, key, value)

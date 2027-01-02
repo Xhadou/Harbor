@@ -46,7 +46,7 @@ internal fun trackersConnected(): String? {
 internal fun TrackerTop(id: String) {
     val model = LocalApp.current?.mine?.trackers?.settings ?: return
     when (id) {
-        "letterboxd" -> LetterboxdPart(model)
+        "letterboxd" -> LocalApp.current?.let { LetterboxdPart(model, it.app) }
         "publicmeta" -> PublicMetaPart(model)
         else -> Tracker.entries.firstOrNull { it.name.lowercase() == id }?.let { TrackerPart(model, it) }
     }

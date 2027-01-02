@@ -55,6 +55,7 @@ internal class AppFacts(private val parts: PhoneParts) : SettingsFacts {
     override fun connected(t: Tracker): Boolean = app.trackerSession(t) != null
     override fun offers(t: Tracker): Boolean = parts.mine?.trackers?.settings?.offers(t) ?: true
     override val publicMetaConnected: Boolean get() = me?.let { app.publicMeta.session(it) } != null
+    override val letterboxdConnected: Boolean get() = parts.mine?.trackers?.settings?.letterboxdConnected() == true
     override fun speak(code: String) = Speech.speak(code)
     override fun offerLanguages(languages: Region.Languages, native: String) = Says.ask(
         Question(tr("Switch Loaf to {language}?", "language" to native), tr("This sets the interface, metadata, subtitle, and audio languages to match."),

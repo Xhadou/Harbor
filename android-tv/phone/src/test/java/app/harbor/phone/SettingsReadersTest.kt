@@ -136,7 +136,7 @@ class SettingsReadersTest {
         "#Add profile", "#Active sessions", "#Add a device", "#Recovery key", "#Sign out", "#Delete Loaf account", "#Stremio account",
         "#Installed addons", "#Add from URL", "look#preview", "#Downloads", "#Pictures", "#Lists and pages", "#Temporary files", "#Delete what I've watched", "#Mobile data", "#Wi-Fi",
         "#Version", "#Terms of Use", "#Privacy Policy", "#Acknowledgements",
-        "trakt#", "trakt#export", "trakt#import", "simkl#", "anilist#", "mal#", "letterboxd#", "publicmetadb#",
+        "trakt#", "trakt#export", "trakt#import", "simkl#", "anilist#", "mal#", "letterboxd#site", "letterboxd#address", "publicmetadb#",
     )
 
     private val catalog = SettingsCatalog(

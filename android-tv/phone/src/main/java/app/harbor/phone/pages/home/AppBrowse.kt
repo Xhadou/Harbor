@@ -96,7 +96,7 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
         val p = app.active?.takeIf { it.syncId == profile } ?: return null
         return BrowseInputs(
             profile, Viewer.of(p).kidAge, app.keyInUse(TMDB), app.settingsNow, mine.all.collection.takeIf { mine.addonsRead }, doc.now,
-            listOf(access.username(Tracker.Trakt), access.username(Tracker.Simkl)), mine.trackers.filmsFrom, mine.trackers.animeFrom, seen,
+            listOf(access.username(Tracker.Trakt), access.username(Tracker.Simkl)), mine.trackers.animeFrom, seen,
         )
     }
 
@@ -138,7 +138,6 @@ class AppBrowse(private val mine: ProfileParts) : BrowseHost {
     override fun change(key: String, value: JsonElement) { if (here) app.setSetting(key to value) }
     override fun arrangeHome(edit: (JsonObject) -> JsonObject) { if (here && !app.kid) doc.change(edit) }
 
-    override suspend fun filmRows() = mine.trackers.filmRows()
     override suspend fun animeSession(t: Tracker) = mine.trackers.animeSession(t)
 
     override suspend fun again(): BrowseInputs? {

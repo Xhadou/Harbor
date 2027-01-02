@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
 import app.harbor.core.tracking.Letterboxd
-import app.harbor.core.tracking.LetterboxdChoice
 import app.harbor.core.tracking.PublicMetaLists
 import app.harbor.core.tracking.SimklLists
 import app.harbor.core.tracking.TrackedTitle
@@ -29,6 +28,7 @@ import app.harbor.phone.look.Nothing
 import app.harbor.phone.look.TitleRow
 import app.harbor.phone.pages.PageFrame
 import app.harbor.phone.pages.title.quietly
+import app.harbor.tv.Addon
 import app.harbor.tv.Meta
 import app.harbor.tv.Tracker
 import kotlinx.coroutines.launch
@@ -48,8 +48,8 @@ class TrackerListModel(
     private val profile: String,
     private val lists: TrackerLists,
     private val publicMeta: PublicMetaLists?,
-    private val letterboxd: Letterboxd?,
-    private val choice: () -> LetterboxdChoice,
+    /** The Stremboxd addon in use; null where there is none. */
+    private val letterboxd: () -> Addon?,
 ) {
     var sections by mutableStateOf<List<TrackerSection>?>(null)
         private set
@@ -75,9 +75,23 @@ class TrackerListModel(
             LibraryTab.Mal -> lists.connected(Tracker.Mal)
             LibraryTab.Simkl -> lists.connected(Tracker.Simkl)
             LibraryTab.PublicMeta -> publicMeta != null
-            LibraryTab.Letterboxd -> letterboxd?.active(profile, choice()) == true
+            LibraryTab.Letterboxd -> letterboxd() != null
             LibraryTab.Saved, LibraryTab.History -> false
         }
+
+    /** What stands where there is nothing to list. */
+    val empty: String
+        get() = when {
+            tab != LibraryTab.Letterboxd -> tr("Nothing here yet.")
+            letterboxd()?.let(Letterboxd::watchlist) == null -> tr("Your stremboxd.com address has no watchlist.")
+            else -> tr("Your Letterboxd watchlist is empty.")
+        }
+
+    /** The films on the address's watchlist; none where it has no such list. */
+    private suspend fun watchlist(): List<TrackerRow> {
+        val a = letterboxd() ?: return emptyList()
+        return Letterboxd.films(a).map { TrackerRow(Meta(id = it._id, type = it.type, name = it.name, poster = it.poster)) }
+    }
 
     suspend fun load() {
         if (!connected) {
@@ -99,7 +113,7 @@ class TrackerListModel(
         LibraryTab.Mal, LibraryTab.AniList -> lists.anime(if (tab == LibraryTab.Mal) Tracker.Mal else Tracker.AniList)
             .map { section(it.status?.let { status -> tr(status.label) } ?: it.name, it.items) }
         LibraryTab.PublicMeta -> publicMeta!!.let { p -> p.lists(profile, anew = true).map { l -> TrackerSection(l.name, p.items(profile, l.id).map { TrackerRow(it.meta) }) } }
-        LibraryTab.Letterboxd -> listOf(TrackerSection(tr("Watchlist"), letterboxd!!.watchlist(profile, choice()).map { TrackerRow(Meta(id = it._id, type = it.type, name = it.name, poster = it.poster)) }))
+        LibraryTab.Letterboxd -> listOf(TrackerSection(tr("Watchlist"), watchlist()))
         LibraryTab.Saved, LibraryTab.History -> emptyList()
     }
 }
@@ -118,7 +132,7 @@ fun TrackerListPage(model: TrackerListModel) {
             sections == null -> items(6, key = { "wait-$it" }) { LineWaiting() }
             else -> {
                 if (model.failed) item(key = "old") { Again(model) }
-                if (sections.isEmpty()) item(key = "empty") { Nothing("bookmark", tr("Nothing here yet.")) }
+                if (sections.isEmpty()) item(key = "empty") { Nothing("bookmark", model.empty) }
                 sections.forEachIndexed { n, section ->
                     item(key = "head-$n") { ListHead(section.name) }
                     itemsIndexed(section.rows, key = { i, r -> "$n-$i-${r.meta.id}" }) { _, r ->

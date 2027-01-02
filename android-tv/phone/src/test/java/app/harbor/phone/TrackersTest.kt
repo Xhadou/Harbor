@@ -93,6 +93,9 @@ class TrackersTest {
     private fun scope() = CoroutineScope(SupervisorJob() + Dispatchers.Main).also { scopes += it }
 
     private fun answer(url: String): Pair<Int, String> = when {
+        url == "https://stremboxd.test/x/manifest.json" -> 200 to """{"id":"community.stremboxd","name":"Stremboxd","version":"1","types":["movie"],"resources":["catalog"],"catalogs":[{"type":"movie","id":"letterboxd-popular","name":"Popular"},{"type":"movie","id":"letterboxd-watchlist","name":"Watchlist"}]}"""
+        url == "https://other.test/manifest.json" -> 200 to """{"id":"other","name":"Other","version":"1","types":["movie"],"resources":["catalog"],"catalogs":[]}"""
+        url == "https://stremboxd.test/x/catalog/movie/letterboxd-watchlist.json" -> 200 to """{"metas":[{"id":"tt1","type":"movie","name":"Heat"},{"id":"tt1","type":"movie","name":"Heat"}]}"""
         "api.ani.zip" in url && "imdb_id=tt7" in url -> 200 to """{"mappings":{"anilist_id":4,"mal_id":6,"type":"TV"},"episodes":{"1":{"seasonNumber":1,"episodeNumber":1}}}"""
         "api.ani.zip" in url && "anilist_id=5" in url -> 200 to """{"mappings":{"anilist_id":5,"mal_id":7,"type":"TV"},"episodes":{"1":{"seasonNumber":2,"episodeNumber":1},"2":{"seasonNumber":2,"episodeNumber":2}}}"""
         "api.ani.zip" in url && "imdb_id=tt8" in url -> 200 to """{"mappings":{"anilist_id":5,"mal_id":7,"type":"MOVIE"},"episodes":{"1":{"seasonNumber":0,"episodeNumber":3}}}"""
@@ -191,6 +194,72 @@ class TrackersTest {
         assertSame(anns, mine.list(LibraryTab.AniList))
         signIn("ben", "u", System.currentTimeMillis() + 5)
         assertNotSame(anns, mine.list(LibraryTab.AniList))
+    }
+
+    // ------------------------------------------------------------ Letterboxd, by an address from stremboxd.com
+
+    private class Changing(words: String) : ProfileSettingsStore {
+        var kept = Json.parseToJsonElement(words) as JsonObject
+        override fun read(syncId: String): JsonObject = kept
+        override suspend fun write(syncId: String, changes: Map<String, JsonElement?>): Boolean {
+            kept = JsonObject(kept + changes.mapNotNull { (k, v) -> v?.let { k to it } })
+            return true
+        }
+    }
+
+    private val film = TrackedIds(imdb = "tt1", isMovie = true, isAnime = false)
+    private val address = "https://stremboxd.test/x/manifest.json"
+
+    private fun install(mine: AppTrackers, typed: String = address) = runBlocking { mine.settings.installStremboxd(typed) }
+
+    @Test fun `only an address of stremboxd's is installed from Letterboxd's page`() {
+        val mine = trackers()
+        assertTrue(!mine.settings.letterboxdConnected())
+        assertEquals("That address isn't from stremboxd.com.", install(mine, "https://other.test/manifest.json"))
+        assertEquals("Couldn't read that addon URL.", install(mine, "https://nobody.test/manifest.json"))
+        assertTrue(!mine.settings.letterboxdConnected())
+        assertNull(install(mine))
+        assertTrue(mine.settings.letterboxdConnected())
+    }
+
+    @Test fun `connected, it has reviews and a watchlist, and switched off on this phone neither`() {
+        val mine = trackers()
+        assertTrue(mine.talk(scope(), film).isEmpty())
+        assertNull(install(mine))
+        assertEquals(1, mine.talk(scope(), film).size)
+        assertTrue(mine.letterboxd)
+        val list = mine.list(LibraryTab.Letterboxd)!!
+        assertTrue(list.connected)
+        runBlocking { list.load() }
+        assertEquals(listOf("tt1"), list.sections!!.single().rows.map { it.meta.id })
+        app.addonDesk.turn(address, false)
+        // Settings still say so.
+        assertTrue(mine.settings.letterboxdConnected())
+        assertTrue(!mine.letterboxd)
+        assertTrue(mine.talk(scope(), film).isEmpty())
+        assertTrue(!mine.list(LibraryTab.Letterboxd)!!.connected)
+    }
+
+    @Test fun `a child's Letterboxd is never connected`() {
+        assertNull(install(trackers()))
+        val child = AppTrackers(app, me.copy(kid = true), scope(), telling, MemoryNotes())
+        assertTrue(!child.settings.letterboxdConnected())
+        assertTrue(!child.letterboxd)
+        assertTrue(child.talk(scope(), film).isEmpty())
+    }
+
+    @Test fun `removed on Letterboxd's page it isn't asked to be set up again`() {
+        val store = Changing("""{"letterboxd":{"enabled":true,"username":"kay"}}""")
+        app.profileSettings = store
+        val mine = trackers()
+        assertTrue(mine.settings.setUpAgain)
+        assertNull(install(mine))
+        assertTrue(!mine.settings.setUpAgain)
+        assertTrue(runBlocking { mine.settings.removeStremboxd(mine.settings.stremboxd!!) })
+        until { "false" in store.kept["letterboxd"].toString() }
+        assertTrue(!mine.settings.letterboxdConnected())
+        assertTrue(!mine.settings.setUpAgain)
+        assertTrue("kay" in store.kept["letterboxd"].toString())
     }
 
     @Test fun `nothing is said of a film or an anime where neither was asked for`() {

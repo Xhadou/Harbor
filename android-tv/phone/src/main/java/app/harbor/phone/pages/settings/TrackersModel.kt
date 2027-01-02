@@ -9,7 +9,6 @@ import app.harbor.core.base.tr
 import app.harbor.core.base.trKey
 import app.harbor.core.tracking.Letterboxd
 import app.harbor.core.tracking.LetterboxdChoice
-import app.harbor.core.tracking.LetterboxdFailure
 import app.harbor.core.tracking.TrackerCalls
 import app.harbor.core.tracking.TrackerLists
 import app.harbor.core.tracking.WatchlistMove
@@ -17,6 +16,8 @@ import app.harbor.core.tracking.call
 import app.harbor.phone.look.Question
 import app.harbor.phone.look.Says
 import app.harbor.phone.pages.title.quietly
+import app.harbor.tv.AddonDesk
+import app.harbor.tv.AddonManager
 import app.harbor.tv.DeviceCode
 import app.harbor.tv.Meta
 import app.harbor.tv.PublicMetaDb
@@ -66,12 +67,16 @@ class TrackersModel(
     private val calls: TrackerCalls,
     private val lists: TrackerLists,
     val publicMeta: PublicMetaDb,
-    val letterboxd: Letterboxd,
     val profile: String,
     /** The main profile's name, where this is another one that may use its sign-ins. */
     val mainName: String?,
     private val malClientId: String,
     private val scope: CoroutineScope,
+    val addons: AddonDesk,
+    private val child: Boolean,
+    /** Whether this profile is still the one that is on. */
+    private val onNow: () -> Boolean,
+    private val mayManage: () -> Boolean,
     private val readChoice: () -> LetterboxdChoice,
     private val writeChoice: (LetterboxdChoice) -> Unit,
     val watchlist: Watchlist?,
@@ -341,76 +346,53 @@ class TrackersModel(
         },
     )
 
-    // ------------------------------------------------------------ Letterboxd
+    // ------------------------------------------------------------ Letterboxd, by an address from stremboxd.com
 
-    val choice: LetterboxdChoice get() { seen(); return readChoice() }
+    private val choice: LetterboxdChoice get() { seen(); return readChoice() }
 
-    fun change(how: LetterboxdChoice.() -> Unit) {
-        writeChoice(readChoice().copy().apply(how))
+    /** The Stremboxd addon as the profile has it, also where it is switched off on this phone. */
+    val stremboxd: JsonObject? get() { seen(); return addons.own(Letterboxd.ADDON) }
+
+    /** Nothing of Letterboxd's is rated for a child. */
+    fun letterboxdConnected(): Boolean = !child && stremboxd != null
+
+    /** Letterboxd was in use here and has no address yet. */
+    val setUpAgain: Boolean get() = choice.enabled && stremboxd == null
+
+    val mayManageAddons: Boolean get() = mayManage()
+
+    /** Installs an address from stremboxd.com as any addon is; what is wrong with it, or null once it is in. */
+    suspend fun installStremboxd(typed: String): String? {
+        val unread = tr("Couldn't read that addon URL.")
+        val url = AddonManager.normalise(typed) ?: return unread
+        if (addons.account == null) addons.read()
+        val found = addons.look(url) ?: return unread
+        if (AddonManager.idOf(found) != Letterboxd.ADDON) return tr("That address isn't from stremboxd.com.")
+        // It was pasted for who was on then.
+        val kept = (if (onNow()) addons.install(found) else null) ?: return tr("Install failed.")
+        Says.say("${if (kept == AddonDesk.Kept.Shelf) tr("Installed") else tr("Installed locally")} · ${AddonManager.nameOf(found)}", "checkmark")
         touched()
-    }
-
-    fun letterboxdName(): String? { seen(); return letterboxd.session(profile)?.username }
-
-    fun letterboxdConnected(): Boolean { seen(); return letterboxd.session(profile) != null }
-
-    /** Null when the name is taken, else why not. */
-    suspend fun publicName(typed: String): String? {
-        val name = typed.trim()
-        val c = readChoice().copy().apply { username = name }
-        return try {
-            val n = letterboxd.check(c)
-            change { username = name }
-            Says.say(tr("Connected. {n} catalogs are available.", "n" to n), "checkmark")
-            null
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            tr((e as? LetterboxdFailure)?.words ?: "Something went wrong. Try again.")
-        }
-    }
-
-    /** Null when the list is added, else why not. */
-    suspend fun addList(address: String): String? {
-        val l = quietly { letterboxd.list(address) } ?: return tr("Could not resolve that Letterboxd list URL.")
-        change { add(l) }
         return null
     }
 
-    var asksCode by mutableStateOf(false)
-        private set
-
-    fun signInLetterboxd(username: String, password: String, code: String, done: () -> Unit) {
-        if (busy || username.isBlank() || password.isEmpty()) return
-        busy = true
-        error = null
-        scope.launch {
-            when (val got = quietly { letterboxd.signIn(profile, username, password, code.takeIf { asksCode }, readChoice()) }) {
-                is Letterboxd.SignIn.Done -> {
-                    change { enabled = true; full = true; this.username = got.username }
-                    asksCode = false
-                    done()
-                }
-                is Letterboxd.SignIn.NeedsCode -> asksCode = true
-                is Letterboxd.SignIn.Failed -> error = tr(got.words)
-                null -> error = tr("Something went wrong. Try again.")
+    /** Taken off from Letterboxd's own page: it isn't asked to be set up again. False where it couldn't be. */
+    suspend fun removeStremboxd(a: JsonObject): Boolean {
+        if (!addons.remove(a)) return false
+        if (onNow()) {
+            val next = readChoice()
+            if (next.enabled) {
+                next.enabled = false
+                writeChoice(next)
             }
-            busy = false
         }
+        touched()
+        return true
     }
-
-    fun disconnectLetterboxd() = Says.ask(
-        Question(tr("Disconnect"), tr("Disconnect Letterboxd? Your diary, friends and ratings will stop showing until you reconnect."), tr("Disconnect"), danger = true) {
-            letterboxd.disconnect(profile)
-            touched()
-        },
-    )
 
     /** A sheet that waited here goes; what it half did is put away. */
     fun leave() {
         error = null
         keyError = null
-        asksCode = false
         signedIn = null
         if (!moving) move = MoveStep.Idle
     }

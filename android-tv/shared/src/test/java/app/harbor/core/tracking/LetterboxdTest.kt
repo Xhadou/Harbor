@@ -1,19 +1,16 @@
 package app.harbor.core.tracking
 
-import app.harbor.core.streams.array
 import app.harbor.core.streams.content
-import app.harbor.core.streams.looseInt
 import app.harbor.core.streams.obj
+import app.harbor.tv.Addon
+import app.harbor.tv.Catalog
+import app.harbor.tv.Meta
 import app.harbor.tv.Parser
-import java.util.Base64
 import java.util.Collections
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import okhttp3.Request
-import okio.Buffer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,124 +18,90 @@ import org.junit.Test
 class LetterboxdTest {
     private class FakeSignins : Signins {
         val kept = mutableMapOf<Pair<String, String>, String>()
-        private val sources = mutableMapOf<Pair<String, String>, String>()
-        override fun signin(profile: String, key: String) = kept[profile to key]
-        override fun source(profile: String, key: String) = sources[profile to key] ?: "own"
+        override fun kept(profile: String, key: String) = kept[profile to key]
         override fun keep(owner: String, key: String, value: String?, quiet: Boolean) {
             if (value == null) kept.remove(owner to key) else kept[owner to key] = value
-        }
-        override fun connectOwn(profile: String, key: String, value: String) {
-            sources[profile to key] = "own"
-            keep(profile, key, value)
         }
     }
 
     private class FakeSend(private val answer: (Request) -> Pair<Int, String>) : Send {
         val sent: MutableList<Request> = Collections.synchronizedList(mutableListOf<Request>())
-        val last: String get() = sent.last().url.toString()
         override fun invoke(r: Request): Pair<Int, String> {
             sent += r
             return answer(r)
         }
     }
 
-    private val clock = 1_800_000_000_000L
     private val signins = FakeSignins()
-    private fun made(http: Send) = Letterboxd(signins, http) { clock }
+    private fun made(http: Send = FakeSend { 404 to "" }) = Letterboxd(signins, http)
     private fun json(text: String): JsonObject = Parser.parseToJsonElement(text).obj!!
     private fun choice(text: String) = LetterboxdChoice(json("""{"letterboxd":$text}"""))
 
     @Test fun theChoiceKeepsWhatItDoesntKnow() {
-        val c = choice("""{"enabled":true,"mode":"public","username":"kay","selectedCatalogs":["letterboxd-watchlist","letterboxd-top250"],"listRefs":[],"hiddenCatalogs":[],"catalogOrder":[],"later":5}""")
-        assertTrue(c.enabled && !c.full && c.ratingsOnPosters)
-        c.add(LetterboxdChoice.List("42", "Best", "ann", 12))
-        assertEquals("letterboxd-list-42", c.picked.last())
-        val o = c.stored
-        assertEquals(5, o["later"].looseInt)
-        // The address the released app builds from the same choice.
-        val text = String(Base64.getUrlDecoder().decode(o["encodedConfig"].content!!))
-        assertEquals(json("""{"u":"kay","c":{"popular":false,"top250":true,"watchlist":true},"l":["42"],"r":true}"""), json(text))
-        c.remove(c.lists[0])
-        assertTrue(c.lists.isEmpty())
-        assertEquals(listOf("letterboxd-watchlist", "letterboxd-top250"), c.picked)
-    }
-
-    @Test fun signingInAsksForTheCodeAndKeepsNoPassword() = runTest {
-        val http = FakeSend { r ->
-            if (r.url.encodedPath.endsWith("/auth/login")) {
-                val body = Buffer().also { r.body!!.writeTo(it) }.readUtf8()
-                if ("totp" in body) 200 to """{"userToken":"tok","user":{"id":"u1","username":"kay","displayName":"Kay"},"lists":[{"id":"1"}]}"""
-                else 401 to """{"code":"2FA_REQUIRED","error":"code"}"""
-            } else 200 to "{}"
-        }
-        val l = made(http)
-        val c = choice("""{"enabled":true,"mode":"full","selectedCatalogs":["letterboxd-diary"]}""")
-        assertEquals(Letterboxd.SignIn.NeedsCode, l.signIn("me", "kay", "secret", null, c))
-        assertEquals(Letterboxd.SignIn.Done("kay"), l.signIn("me", "kay", "secret", "123456", c))
-        val kept = signins.kept["me" to Letterboxd.KEY]!!
-        assertFalse("secret" in kept)
-        assertEquals(json("""{"userToken":"tok","userId":"u1","username":"kay","displayName":"Kay","loginAt":$clock,"lists":[{"id":"1"}]}"""), json(kept))
-        assertEquals("https://api.stremboxd.com/auth/preferences", http.last)
-        // Told once; the same again is nothing new.
-        l.tell("me", c)
-        assertEquals(3, http.sent.size)
-        assertTrue(l.active("me", c))
-        l.disconnect("me")
-        assertFalse(l.active("me", c))
-    }
-
-    @Test fun rowsComeInTheOrderArranged() = runTest {
-        val http = FakeSend { r ->
-            val url = r.url.toString()
-            if (url.endsWith("manifest.json")) 200 to """{"id":"community.stremboxd","catalogs":[{"id":"letterboxd-watchlist","name":"kay's Watchlist"}]}"""
-            else 200 to """{"metas":[${(1..if ("popular" in url) 3 else 5).joinToString(",") { """{"id":"tt$it","name":"F$it","year":2001}""" }}]}"""
-        }
-        val l = made(http)
-        val c = choice("""{"enabled":true,"mode":"public","username":"kay","selectedCatalogs":["letterboxd-top250","letterboxd-popular","letterboxd-diary","letterboxd-watchlist","letterboxd-list-9"]}""")
-        c.lists = listOf(LetterboxdChoice.List("9", "Best", "ann"))
-        // Popular has too few films; the diary needs signing in.
-        val rows = l.rows("me", c)
-        assertEquals(listOf("kay's Watchlist", "Top 250", "Best · ann"), rows.map { it.name })
-        assertEquals(listOf("letterboxd-letterboxd-watchlist", "letterboxd-letterboxd-top250", "letterboxd-letterboxd-list-9"), rows.map { it.id })
-        assertEquals("2001", rows[0].items[0].releaseInfo)
-        c.hidden = listOf("letterboxd-watchlist")
-        assertEquals(2, l.rows("me", c).size)
+        val c = choice("""{"enabled":true,"mode":"full","username":" kay ","encodedConfig":"abc","later":5}""")
+        assertTrue(c.enabled)
+        assertEquals("kay", c.username)
+        c.username = "ann"
         c.enabled = false
-        assertTrue(l.rows("me", c).isEmpty())
+        assertEquals(json("""{"enabled":false,"mode":"full","username":"ann","encodedConfig":"abc","later":5}"""), c.stored)
     }
 
-    @Test fun aFilmsStandingIsReadFromTheBridge() {
-        val streams = Parser.parseToJsonElement("""[{"name":"Letterboxd","externalUrl":"https://letterboxd.com/film/heat/","description":"★ 4.27 / 5 (1.2M ratings)\n✓ Watched · ♥ Liked\nYour rating: ★★★★½ 4.5"},{"name":"Rate","externalUrl":"https://api.stremboxd.com/action/rate/x"},{"name":"W","externalUrl":"https://api.stremboxd.com/action/watchlist/x"}]""").array!!
-        val f = Letterboxd.film(streams)
-        assertEquals(4.27, f.rating!!, 1e-9)
-        assertEquals(1_200_000, f.ratings)
-        assertEquals(4.5, f.mine!!, 1e-9)
-        assertTrue(f.watched && f.liked && !f.inWatchlist)
-        assertEquals("https://letterboxd.com/film/heat/", f.page)
-        assertNotNull(f.rate)
-        assertNotNull(f.save)
-        assertNull(f.like)
+    private fun addon(vararg lists: Catalog) = Addon("https://a.test/x", "Stremboxd", emptyList(), lists.toList())
+    private fun list(id: String, browsable: Boolean = true) = Catalog("movie", id, id, emptyList(), browsable)
+
+    @Test fun theWatchlistIsTheListThatSaysSo() {
+        assertEquals("letterboxd-Watchlist", Letterboxd.watchlist(addon(list("letterboxd-popular"), list("watchlist-search", false), list("letterboxd-Watchlist")))?.id)
+        assertNull(Letterboxd.watchlist(addon(list("letterboxd-popular"))))
     }
 
-    @Test fun marksAndRatingsGoToTheBridgeAlone() = runTest {
-        val http = FakeSend { r -> (if ("/liked/" in r.url.encodedPath) 500 else 200) to "<p>ok</p>" }
-        val l = made(http)
-        val f = LetterboxdFilm()
-        f.watch = "https://api.stremboxd.com/action/u1/watched/9?tok=a%2Bb&imdb=tt1&set=true"
-        f.like = "https://api.stremboxd.com/action/u1/liked/9?tok=a"
-        f.save = "https://elsewhere.test/action/u1/watchlist/9?tok=a"
-        f.rate = "https://api.stremboxd.com/action/u1/rate/9?tok=a&imdb=tt1&more=1"
-        assertTrue(l.set(Letterboxd.Mark.watched, false, f))
-        assertEquals("https://api.stremboxd.com/action/u1/watched/9?tok=a%2Bb&imdb=tt1&set=false", http.last)
-        assertFalse(l.set(Letterboxd.Mark.liked, true, f))
-        assertFalse(l.set(Letterboxd.Mark.watchlist, true, f))
-        assertEquals(2, http.sent.size)
-        assertTrue(l.rate(3.5, f))
-        assertEquals("https://api.stremboxd.com/action/u1/rate/9/submit?tok=a&imdb=tt1&rating=3.5", http.last)
-        assertTrue(l.rate(null, f))
-        assertTrue(http.last.endsWith("&rating=remove"))
-        f.rate = "https://api.stremboxd.com/action/rate/x"
-        assertFalse(l.rate(1.0, f))
+    @Test fun itsFilmsAreSavedEachOnce() {
+        val films = listOf(Meta("tt1", "movie", "Heat", poster = "p"), Meta("tt2", "movie", "Ran"), Meta("tt1", "movie", "Heat"))
+        val saved = Letterboxd.saved(films)
+        assertEquals(listOf("tt1", "tt2"), saved.map { it._id })
+        assertEquals("p", saved[0].poster)
+    }
+
+    // The old sign-in
+
+    private val session = """{"userToken":"tok","userId":"u1","username":"kay","loginAt":1}"""
+    private val saved = mutableListOf<JsonObject>()
+
+    private suspend fun drop(own: String?, takes: Boolean = true) = made().dropOldSignIn(
+        "me", own = { own?.let(::json) }, seen = { json(own ?: """{"letterboxd":{"enabled":true,"later":5}}""") },
+    ) { saved += it; takes }
+
+    @Test fun theOldSignInGoesOnceItsNameIsSaved() = runTest {
+        signins.kept["me" to Letterboxd.KEY] = session
+        drop("""{"letterboxd":{"enabled":true,"later":5}}""")
+        assertEquals(listOf(json("""{"enabled":true,"later":5,"username":"kay"}""")), saved)
+        assertNull(signins.kept["me" to Letterboxd.KEY])
+    }
+
+    @Test fun aNameAlreadyInTheSettingsStays() = runTest {
+        signins.kept["me" to Letterboxd.KEY] = session
+        drop("""{"letterboxd":{"username":"ann"}}""")
+        assertTrue(saved.isEmpty())
+        assertNull(signins.kept["me" to Letterboxd.KEY])
+    }
+
+    @Test fun aProfileWithoutSettingsOfItsOwnHasTheNameSaved() = runTest {
+        signins.kept["me" to Letterboxd.KEY] = session
+        drop(null)
+        assertEquals("kay", saved.single()["username"].content)
+    }
+
+    @Test fun theSignInStaysWhereItsNameCouldntBeSaved() = runTest {
+        signins.kept["me" to Letterboxd.KEY] = session
+        drop("""{}""", takes = false)
+        assertEquals(session, signins.kept["me" to Letterboxd.KEY])
+    }
+
+    @Test fun oneThatCantBeReadGoesAndNoneSavesNothing() = runTest {
+        signins.kept["me" to Letterboxd.KEY] = "nonsense"
+        drop("""{}""")
+        assertNull(signins.kept["me" to Letterboxd.KEY])
+        drop("""{}""")
+        assertTrue(saved.isEmpty())
     }
 
     private val review = """

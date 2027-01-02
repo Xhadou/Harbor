@@ -27,6 +27,8 @@ interface LibraryDesk {
     val model: LibraryModel
     /** The places the profile has: one it hid or a PIN holds is left out. */
     val places: Set<LibraryLine.Part>
+    /** Letterboxd is connected: its watchlist is a place of its own. */
+    val letterboxd: Boolean get() = false
     /** What a PIN holds of the titles. */
     val held: Set<Held>
     val kid: Boolean

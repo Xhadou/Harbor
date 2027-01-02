@@ -93,7 +93,7 @@ fun LibraryPage() {
     // The card is of the whole list, whatever the wall below is narrowed to.
     val posters = view.everything.groups(dated).flatMap { it.items }.take(3).map { it.title }
     val collections = remember(desk, desk.collectionsVersion) { desk.collections.all.size }
-    val lines = LibraryLine.lines(desk.places, saved.size, desk.downloads, collections, desk.history(state.library).size, news.unseen.size)
+    val lines = LibraryLine.lines(desk.places, saved.size, desk.downloads, collections, desk.history(state.library).size, news.unseen.size, desk.letterboxd)
     val across = wallAcross()
 
     fun go(part: LibraryLine.Part) = way.open(
@@ -103,6 +103,7 @@ fun LibraryPage() {
             LibraryLine.Part.downloads -> Page.Downloads
             LibraryLine.Part.collections -> Page.Collections
             LibraryLine.Part.calendar -> Page.Calendar
+            LibraryLine.Part.letterboxd -> Page.Entries(LibraryTab.Letterboxd)
         },
     )
     val me = LocalMe.current
@@ -157,6 +158,7 @@ fun symbol(p: LibraryLine.Part): String = when (p) {
     LibraryLine.Part.collections -> "rectangle.stack"
     LibraryLine.Part.history -> "clock"
     LibraryLine.Part.calendar -> "calendar"
+    LibraryLine.Part.letterboxd -> "film"
 }
 
 private fun counted(n: Int) = NumberFormat.getIntegerInstance(Locale.forLanguageTag(Words.current.language)).format(n)
@@ -192,6 +194,7 @@ private fun LibraryTile(line: LibraryLine, modifier: Modifier, go: () -> Unit) {
         LibraryLine.Part.collections -> tr("yours")
         LibraryLine.Part.history -> tr("watched")
         LibraryLine.Part.calendar -> if (line.count == null) null else tr("new episodes")
+        LibraryLine.Part.letterboxd -> tr("Watchlist")
         LibraryLine.Part.watchlist -> null
     }
     val title = line.title
@@ -202,7 +205,7 @@ private fun LibraryTile(line: LibraryLine, modifier: Modifier, go: () -> Unit) {
         Arrangement.spacedBy(2.dp),
     ) {
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-            // The calendar has a number only when there is news.
+            // The calendar has a number only when there is news, and Letterboxd isn't asked before it is opened.
             Text(number ?: "0", Modifier.clearAndSetSemantics { }, if (number == null) Color.Transparent else Theme.ink, Type.largeTitle)
             Symbol(symbol(line.part), size = 20.dp, tint = Theme.inkMuted)
         }

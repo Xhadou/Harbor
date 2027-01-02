@@ -52,7 +52,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.harbor.core.base.tr
-import app.harbor.core.tracking.LetterboxdChoice
+import app.harbor.core.tracking.Letterboxd
+import app.harbor.tv.AddonManager
+import app.harbor.tv.AppModel
 import app.harbor.phone.base.lastingScope
 import app.harbor.phone.look.Detents
 import app.harbor.phone.look.HarborSheet
@@ -276,94 +278,63 @@ private fun ColumnScope.AniList(model: TrackersModel, onClose: () -> Unit) {
 
 // ---------------------------------------------------------------- Letterboxd
 
+/** An address from stremboxd.com, installed as the addon it is. */
 @Composable
-fun LetterboxdPart(model: TrackersModel) {
-    var asks by remember { mutableStateOf<Ask?>(null) }
-    var signs by remember { mutableStateOf(false) }
+fun LetterboxdPart(model: TrackersModel, app: AppModel) {
+    val context = LocalContext.current
+    val scope = lastingScope()
+    var address by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
     DisposableEffect(model) { onDispose { model.leave() } }
-    val c = model.choice
-    Part {
-        Card { Switch(tr("Enable Letterboxd integration"), c.enabled) { on -> model.change { enabled = on } } }
-        Foot(tr("Bring your Letterboxd watchlist, diary, liked films and lists into Loaf through the Stremboxd bridge."))
-        if (!c.enabled) return@Part
-        val connected = model.letterboxdConnected()
-        val own = model.own(app.harbor.core.tracking.Letterboxd.KEY)
-        Head(tr("Mode"))
-        Card {
-            Line(tr("Public"), symbol = if (c.full) null else "checkmark") { model.change { full = false } }
-            Line(tr("Full"), symbol = if (c.full) "checkmark" else null) { model.change { full = true } }
-            if (c.full) {
-                Whose(model, app.harbor.core.tracking.Letterboxd.KEY, tr("Letterboxd account"))
-                when {
-                    connected -> {
-                        Line(tr("Signed in"), trailing = model.letterboxdName())
-                        if (own) Line(tr("Disconnect"), danger = true) { model.disconnectLetterboxd() }
-                    }
-                    own -> Line(tr("Connect")) { signs = true }
-                    else -> Line(tr("Not connected"), muted = true)
-                }
-            } else {
-                Line(tr("Letterboxd username"), trailing = c.username.ifEmpty { tr("Not set") }) {
-                    asks = Ask(
-                        tr("Letterboxd username"), tr("The handle in your profile address, letterboxd.com/your-name."),
-                        tr("Letterboxd username"), tr("Connect"), c.username, model::publicName,
-                    )
-                }
-            }
-        }
-        Foot(
-            if (c.full) tr("Full mode signs in with your Letterboxd password so your diary, friends activity and personal ratings work too. The password goes only to Stremboxd to fetch a token, and Loaf never stores it.")
-            else tr("Public mode reads your account with nothing but your username. You get your watchlist, liked films, popular this week and the Top 250, and no password is needed."),
-        )
-        val full = c.full && connected
-        Head(tr("Catalogs to show"))
-        Card {
-            for (k in LetterboxdChoice.catalogues) {
-                val locked = k.signedIn && !full
-                Switch(tr(k.label), k.id in c.picked && !locked, enabled = !locked) { on ->
-                    model.change {
-                        picked = picked.filter { it != k.id } + (if (on) listOf(k.id) else emptyList())
-                        if (on) hidden = hidden.filter { it != k.id }
-                    }
-                }
-            }
-        }
-        if (!full) Foot(tr("Diary, friends and recommendations need the full mode."))
-        Head(tr("Custom lists"))
-        Card {
-            for (l in c.lists) Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(l.name, Modifier.weight(1f).padding(vertical = 12.dp), style = Type.body)
-                WordButton(tr("common.remove"), danger = true) { model.change { remove(l) } }
-            }
-            Line(tr("Add a list"), symbol = "plus") {
-                asks = Ask(
-                    tr("Add a list"), tr("Paste the address of any public Letterboxd list to add it as its own row."),
-                    tr("letterboxd.com/username/list/slug"), tr("Add"), "", model::addList,
-                )
+    // Once: each look reads the addons' manifests.
+    LaunchedEffect(model) { if (model.addons.account == null) model.addons.read() }
+    val addon = model.stremboxd
+    val site = @Composable { Line(tr("Open stremboxd.com"), symbol = "arrow.up.forward") { open(context, Letterboxd.SITE) } }
+    val install: () -> Unit = {
+        if (!busy && address.isNotBlank()) {
+            busy = true
+            problem = null
+            scope.launch {
+                problem = model.installStremboxd(address)
+                if (problem == null) address = ""
+                busy = false
             }
         }
     }
-    AskSheet(asks) { asks = null }
-    HarborSheet(signs, { signs = false }, Detents.Large) { LetterboxdSignIn(model) { signs = false } }
-}
-
-@Composable
-private fun LetterboxdSignIn(model: TrackersModel, onClose: () -> Unit) {
-    var name by remember { mutableStateOf(model.choice.username) }
-    var password by remember { mutableStateOf("") }
-    var code by remember { mutableStateOf("") }
-    val send = { model.signInLetterboxd(name, password, code, onClose) }
-    SheetHead(tr("Connect {service}", "service" to "Letterboxd"), onClose)
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Theme.inset, vertical = 16.dp), Arrangement.spacedBy(12.dp)) {
-        Field(name, tr("Letterboxd username")) { name = it }
-        Field(password, tr("Letterboxd password"), secret = true) { password = it }
-        if (model.asksCode) Field(code, tr("Two-factor authentication code"), keyboard = KeyboardType.Number) { code = it }
-        model.error?.let { Why(it) }
-        Foot(
-            if (model.asksCode) tr("Letterboxd asked for a second step. Enter the six digit code, then connect again.")
-            else tr("Sent once to Stremboxd to obtain a sign-in token. Loaf never keeps it."),
-        )
-        MainButton(tr("Connect"), busy = model.busy, enabled = name.isNotBlank() && password.isNotEmpty(), go = send)
+    when {
+        addon != null -> Part {
+            Card {
+                Line(tr("Connected"))
+                site()
+            }
+            Foot(tr("What it shows is chosen at stremboxd.com."))
+            if (model.mayManageAddons) Card {
+                val name = AddonManager.nameOf(addon)
+                Line(tr("Remove {name}", "name" to name), danger = true, busy = AddonManager.urlOf(addon).orEmpty() in model.addons.busy) {
+                    askToRemove(name) { model.removeStremboxd(addon) }
+                }
+            }
+        }
+        model.addons.account == null && !model.addons.unreadable -> Part { Waiting(tr("Loading")) }
+        !model.mayManageAddons -> Restricted(app, tr("Addons and their install links are restricted to the primary profile."))
+        else -> Part {
+            Card { site() }
+            Foot(
+                if (model.setUpAgain) tr("Letterboxd has to be set up again, with an address from stremboxd.com.")
+                else tr("Letterboxd comes through Stremboxd. Get an address at stremboxd.com and paste it here."),
+            )
+            Head(tr("Your stremboxd.com address"))
+            Field(address, "https://…/manifest.json") { address = it; problem = null }
+            Card {
+                Line(tr("Paste"), enabled = !busy) {
+                    val board = context.getSystemService(ClipboardManager::class.java)
+                    board?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let { address = it; problem = null }
+                }
+            }
+            problem?.let { Why(it) }
+            MainButton(tr("Install"), busy = busy, enabled = address.isNotBlank(), go = install)
+        }
     }
 }
 

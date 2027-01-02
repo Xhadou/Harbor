@@ -1,5 +1,8 @@
 package app.harbor.tv
 
+import app.harbor.core.tracking.Letterboxd
+import app.harbor.core.tracking.TrackerSignins
+import kotlinx.coroutines.sync.Mutex
 import app.harbor.core.browse.Browsing
 import app.harbor.core.home.heroWatchable
 import app.harbor.core.base.tr
@@ -896,7 +899,23 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         forgetProfiles(harbor.removed(docs))
         // Signed out from another device that was on the account first.
         if (runCatching { sessions.settle(docs) }.getOrDefault(false)) signOutHarbor(announce = false)
-        else { pulledAt = System.currentTimeMillis(); accountSync.reached(); sendPlacesSoon(); viewModelScope.launch { addonDesk.settle() } }
+        else { pulledAt = System.currentTimeMillis(); accountSync.reached(); sendPlacesSoon(); dropOldLetterboxdSignIn(); viewModelScope.launch { addonDesk.settle() } }
+    }
+
+    private val oldSignIns = Mutex()
+
+    /** The Letterboxd sign-in of earlier versions goes from the profile that is on, once the account was read. */
+    private fun dropOldLetterboxdSignIn() {
+        val me = active?.syncId ?: return
+        if (pulledAt == null) return
+        val among = profiles
+        viewModelScope.launch {
+            oldSignIns.withLock {
+                Letterboxd(TrackerSignins(trackers)).dropOldSignIn(me, own = { profileSettings.read(me) }, seen = { settingsOf(me) }) {
+                    saveSetting(profileSettings, tvSettings, me, mapOf("letterboxd" to it), among).also { ok -> if (ok) shareLater(me, setOf("letterboxd"), among) }
+                }
+            }
+        }
     }
 
     /**
@@ -1053,6 +1072,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
     fun enter(p: TvProfile) {
         if (active?.syncId != p.syncId) { unlockedFor = null; vault.closeOpened() }
         active = p
+        dropOldLetterboxdSignIn()
         prefs.edit().putString(DeviceOwner.LAST_PROFILE, p.syncId).apply()
         continueReady = false
         kidHero = emptyList()

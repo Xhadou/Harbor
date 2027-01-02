@@ -15,7 +15,6 @@ import app.harbor.core.library.OtherIds
 import app.harbor.core.library.PeopleStore
 import app.harbor.core.library.TitleCollection
 import app.harbor.core.library.TrackerAccess
-import app.harbor.core.tracking.LetterboxdRow
 import app.harbor.phone.base.Feed
 import app.harbor.phone.look.PlayShown
 import app.harbor.phone.pages.home.BrowseHost
@@ -80,9 +79,7 @@ class BrowseSessionTest {
     }
 
     private inner class Host(profile: String, scope: CoroutineScope) : BrowseHost {
-        var films = emptyList<LetterboxdRow>()
         var sessions = mapOf<Tracker, TrackerSession>()
-        override suspend fun filmRows() = films
         override suspend fun animeSession(t: Tracker) = sessions[t]
         override var settings: JsonObject? = null
         override val lists: BundledLists? = null
@@ -209,25 +206,6 @@ class BrowseSessionTest {
         assertEquals("collection-$id", s.rows.first())
         assertEquals(before, asked.size)
         assertNotSame(movies, s.feed(app.harbor.phone.base.Feed.Movies))
-    }
-
-    @Test fun letterboxdsRowsComeAndGoWithIt() = runTest(UnconfinedTestDispatcher()) {
-        val host = Host("p", backgroundScope)
-        host.films = listOf(LetterboxdRow("letterboxd-watchlist", "Watchlist", (1..5).map { Meta("tt$it", "movie", "F$it") }))
-        val s = session(inputs().copy(films = 1), host)
-        s.start()
-        advanceUntilIdle()
-        assertTrue("letterboxd-watchlist" in s.rows)
-        val movies = s.feed(Feed.Movies)!!.also { it.start() }
-        advanceUntilIdle()
-        assertEquals("letterboxd-watchlist", movies.state.value.rows.first().key)
-        assertEquals("letterboxd-watchlist", s.discover().also { it.start(); advanceUntilIdle() }.state.value.rows.first().key)
-
-        host.films = emptyList()
-        s.take(inputs())
-        testScheduler.advanceTimeBy(1_000)
-        assertFalse("letterboxd-watchlist" in s.rows)
-        assertFalse(movies.state.value.rows.any { it.key == "letterboxd-watchlist" })
     }
 
     @Test fun animeHasTheProfilesOwnListsWhileItIsSignedIn() = runTest(UnconfinedTestDispatcher()) {

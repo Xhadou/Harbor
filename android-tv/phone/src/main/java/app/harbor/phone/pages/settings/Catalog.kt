@@ -51,6 +51,7 @@ interface SettingsFacts {
     val hasMetaAddon: Boolean get() = false
     fun connected(t: Tracker): Boolean = false
     val publicMetaConnected: Boolean get() = false
+    val letterboxdConnected: Boolean get() = false
     fun offers(t: Tracker): Boolean = true
     /** The interface speaks it at once, before the change is saved. */
     fun speak(code: String) {}
@@ -516,7 +517,10 @@ class SettingsCatalog(private val s: PhoneSettings, private val f: SettingsFacts
         tracker("anilist", "AniList", top("anilist", "AniList"), progress(Tracker.AniList, s.anilistAutoSync, trKey("Sync watch progress with AniList"), s.anilistCountRewatches, trKey("Count AniList rewatches"))),
         tracker("mal", "MyAnimeList", top("mal", "MyAnimeList"), progress(Tracker.Mal, s.malAutoSync, trKey("Sync watch progress with MyAnimeList"), s.malCountRewatches, trKey("Count MyAnimeList rewatches")))
             .takeIf { f.offers(Tracker.Mal) },
-        tracker("letterboxd", "Letterboxd", Section(places = listOf(Row("letterboxd#", trKey("Letterboxd username"), Control.Place)))),
+        tracker("letterboxd", "Letterboxd", Section(places = listOf(
+            Row("letterboxd#site", trKey("Open stremboxd.com"), Control.Place),
+            Row("letterboxd#address", trKey("Your stremboxd.com address"), Control.Place, shown = { !f.letterboxdConnected }),
+        ))),
         tracker("publicmeta", "PublicMetaDB", top("publicmetadb", "PublicMetaDB"),
             Section(listOf(toggle(s.publicmetadbScrobbleEnabled, trKey("Scrobble playback progress"))), shown = { f.publicMetaConnected })),
     )

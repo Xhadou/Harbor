@@ -98,6 +98,7 @@ class AppLibraryDesk(private val mine: ProfileParts) : LibraryDesk {
         get() = if (kid) setOf(LibraryLine.Part.watchlist, LibraryLine.Part.history)
         else LibraryLine.Part.entries.filter { it != LibraryLine.Part.calendar || !app.holds("calendar") }.toSet()
     override val kid: Boolean get() = mine.profile.kid
+    override val letterboxd: Boolean get() = mine.trackers.letterboxd
     override val hasKey: Boolean get() = app.keyInUse("tmdbKey") != null
     override var downloads by mutableIntStateOf(0)
         private set

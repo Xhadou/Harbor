@@ -1,0 +1,88 @@
+package app.harbor.tv
+
+import android.app.Application
+import androidx.lifecycle.viewModelScope
+import app.harbor.core.tracking.Letterboxd
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Before
+import org.junit.Test
+
+/** The Letterboxd sign-in of earlier versions, as the app that keeps it lets it go. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class LetterboxdSignInTest {
+    private val docs = ConcurrentHashMap<String, Pair<Long, JsonElement>>()
+    private val prefs = FakePrefs().apply {
+        map["harborUserId"] = "acct"; map["harborUser"] = "ann"; map["harborToken"] = "t"
+        map["vaultKey.acct"] = VaultCrypto.toBase64(ByteArray(32) { it.toByte() })
+    }
+    private lateinit var model: AppModel
+    private val before = Net.client
+
+    private fun answer(url: String, body: String): Pair<Int, String> = when {
+        url.endsWith("/sync/v1/state") -> 200 to buildJsonObject {
+            put("docs", JsonArray(docs.map { (k, v) -> buildJsonObject { put("key", k); put("rev", v.first); put("value", v.second) } }))
+        }.toString()
+        url.endsWith("/sync/v1/push") -> {
+            val w = Parser.parseToJsonElement(body).jsonObject["writes"]!!.jsonArray.first().jsonObject
+            docs.compute(w["key"]!!.jsonPrimitive.content) { _, held -> (held?.first ?: 0L) + 1 to w["value"]!! }
+            200 to """{"results":[{"ok":true}]}"""
+        }
+        else -> 404 to "{}"
+    }
+
+    @Before fun begin() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        docs["account:profiles"] = 1L to doc("""{"profiles":[{"syncId":"m","name":"Ann","isPrimary":true}]}""")
+        Net.client = OkHttpClient.Builder().addInterceptor { chain ->
+            val (code, said) = answer(chain.request().url.toString(), Buffer().also { chain.request().body?.writeTo(it) }.readUtf8())
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("").body(said.toResponseBody("application/json".toMediaType())).build()
+        }.build()
+        model = AppModel(Application(), FakeHost(prefs = prefs, keepsEverySignin = true))
+        until { model.profiles.size == 1 && !model.rosterLoading }
+    }
+
+    @After fun end() {
+        Net.client = OkHttpClient.Builder().addInterceptor { throw java.io.IOException("the test is over") }.build()
+        runBlocking { withTimeout(10_000) { model.viewModelScope.coroutineContext.job.cancelAndJoin() } }
+        Net.client = before
+        Dispatchers.resetMain()
+    }
+
+    private fun until(what: () -> Boolean) = runBlocking { withTimeout(10_000) { while (!what()) delay(10) } }
+
+    private fun signedIn() = model.trackers.signin("m", Letterboxd.KEY)
+
+    @Test fun enteringAProfileSavesTheNameAndLetsTheSignInGo() {
+        model.trackers.merge("m", mapOf(Letterboxd.KEY to SigninEntry(System.currentTimeMillis(), """{"userToken":"tok","userId":"u1","username":"kay","loginAt":1}""")), emptyMap())
+        assertNotNull(signedIn())
+        model.enter(model.profiles.first())
+        until { signedIn() == null }
+        assertEquals("kay", model.vault.settings("m")?.get("letterboxd")?.jsonObject?.get("username")?.jsonPrimitive?.content)
+    }
+}
