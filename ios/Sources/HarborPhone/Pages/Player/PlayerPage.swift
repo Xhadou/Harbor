@@ -127,7 +127,7 @@ struct PlayerStage: View {
             if !covered, model.state.buffering || model.state.seeking, !bars { ProgressView().controlSize(.large).tint(.white).allowsHitTesting(false).transition(.opacity) }
             if let skipped { SkipSign(skipped: skipped).transition(.opacity) }
             // Not only unseen: VoiceOver would find them, and iOS would show no volume of its own.
-            ZStack { if bars, drawn == 0 { PlayerBars(model: model, app: app, stands: stands, beside: pills.width, foot: $foot).transition(.opacity) } }
+            ZStack { if bars, drawn == 0 { PlayerBars(model: model, app: app, stands: stands, beside: pills.width, foot: $foot, upright: room.height > room.width).transition(.opacity) } }
                 .animation(Motion.pick(bars ? Motion.quick : .easeOut(duration: 0.35), reduce: reduceMotion), value: bars && drawn == 0)
             PlayerPills(model: model, app: app, over: bars ? foot : nil, inRow: bars && stands.inRow, size: $pills).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             if model.tools.held != nil { FastSign(model: model).transition(.opacity) }

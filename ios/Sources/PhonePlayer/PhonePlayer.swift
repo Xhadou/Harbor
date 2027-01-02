@@ -520,6 +520,8 @@ public struct PhoneVideo: UIViewRepresentable {
 
     public final class Host: UIView {
         private let player: PhonePlayer
+        /// Looks again once a turn has had its time.
+        private var settles: Task<Void, Never>?
         init(_ player: PhonePlayer) {
             self.player = player
             super.init(frame: .zero)
@@ -539,15 +541,15 @@ public struct PhoneVideo: UIViewRepresentable {
             CATransaction.setDisableActions(true)
             if video.frame != bounds {
                 video.frame = bounds
-                // A phone's film lies down over the whole screen: it has that size from the first frame, though the page
-                // passes through others while it turns, and mpv would keep one of those.
-                // Said outright: once a frame was drawn the layer no longer follows its own bounds.
-                let all = window?.screen.bounds.size ?? bounds.size
-                let size = traitCollection.userInterfaceIdiom == .phone ? CGSize(width: max(all.width, all.height), height: min(all.width, all.height)) : bounds.size
-                video.drawableSize = CGSize(width: size.width * video.contentsScale, height: size.height * video.contentsScale)
-                player.fit()
-                player.shaped()
-                if PhonePlayer.simulated, player.state.paused { player.again() }
+                size(turning: true)
+                settles?.cancel()
+                // Still upright after that: iOS did not turn the screen, and the picture is not to be drawn for one that lies.
+                if traitCollection.userInterfaceIdiom == .phone, bounds.height > bounds.width {
+                    settles = Task { [weak self] in
+                        guard (try? await Task.sleep(for: .milliseconds(1_200))) != nil else { return }
+                        self?.size(turning: false)
+                    }
+                }
             }
             player.black.frame = bounds
             // Only as large as the film: iOS grows and shrinks its window from here.
@@ -555,5 +557,23 @@ public struct PhoneVideo: UIViewRepresentable {
             player.sample.frame = player.onSample == nil ? AVMakeRect(aspectRatio: CGSize(width: max(1, w), height: max(1, h)), insideRect: bounds) : bounds
             CATransaction.commit()
         }
+
+        private func size(turning: Bool) {
+            let video = player.layer
+            guard video.superlayer === layer else { return }
+            let size = PhoneVideo.surface(page: bounds.size, screen: window?.screen.bounds.size ?? bounds.size, phone: traitCollection.userInterfaceIdiom == .phone, turning: turning)
+            // Said outright: once a frame was drawn the layer no longer follows its own bounds.
+            video.drawableSize = CGSize(width: size.width * video.contentsScale, height: size.height * video.contentsScale)
+            player.fit()
+            player.shaped()
+            if PhonePlayer.simulated, player.state.paused { player.again() }
+        }
+    }
+
+    /// A phone's film lies down over the whole screen: it has that size from the first frame, though the page passes
+    /// through others while it turns, and mpv would keep one of those.
+    static func surface(page: CGSize, screen: CGSize, phone: Bool, turning: Bool) -> CGSize {
+        guard phone, turning || page.width > page.height else { return page }
+        return CGSize(width: max(screen.width, screen.height), height: min(screen.width, screen.height))
     }
 }

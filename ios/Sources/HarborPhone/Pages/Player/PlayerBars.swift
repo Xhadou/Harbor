@@ -12,6 +12,8 @@ struct PlayerBars: View {
     /// How wide Skip Intro or Up Next are, where they stand beside the buttons at the foot.
     let beside: CGFloat
     @Binding var foot: BarsFoot
+    /// iOS left the screen upright: the rows are nearer the sides, and clear of what the screen has at its top and foot.
+    var upright = false
     @State private var volume = PhoneVolume()
     /// A finger moves the line: all else makes room for the time over it.
     @State private var sliding = false
@@ -30,7 +32,8 @@ struct PlayerBars: View {
                 }
                 .onGeometryChange(for: BarsFoot.self) { [panel] in BarsFoot(height: $0.size.height + Self.low, beside: panel) } action: { foot.height = $0.height; foot.beside = $0.beside }
             }
-            .padding(.leading, 60).padding(.trailing, panel ? PlayerPanel.width + 82 : 60).padding(.top, 20).padding(.bottom, Self.low)
+            .padding(.leading, side).padding(.trailing, panel ? PlayerPanel.width + 82 : side)
+            .padding(.top, upright ? max(20, System.window?.safeAreaInsets.top ?? 0) : 20).padding(.bottom, upright ? max(Self.low, System.window?.safeAreaInsets.bottom ?? 0) : Self.low)
             if stands.play > 0 { middle.position(stands.at).opacity(sliding ? 0 : 1).transition(.opacity) }
         }
         .animation(Motion.pick(Motion.quick, reduce: reduceMotion), value: sliding)
@@ -46,6 +49,7 @@ struct PlayerBars: View {
     }
 
     private static let low: CGFloat = 14
+    private var side: CGFloat { upright ? 12 : 60 }
 
     private var leading: some View {
         GlassEffectContainer(spacing: 10) {

@@ -554,3 +554,15 @@ struct WayOutTests {
         #expect(did == [1, 2, 3])
     }
 }
+
+/// How large mpv is told to draw.
+struct FilmSurfaceTests {
+    private let stands = CGSize(width: 402, height: 874), lies = CGSize(width: 874, height: 402)
+
+    /// A phone's film lies down from its first frame, though the page passes through other sizes while it turns.
+    @Test @MainActor func lyingWhileTheScreenTurns() { #expect(PhoneVideo.surface(page: stands, screen: stands, phone: true, turning: true) == lies) }
+    /// Where the screen never turned, the picture is as large as the page, not stretched for one that lies.
+    @Test @MainActor func uprightWhereItStayedUpright() { #expect(PhoneVideo.surface(page: stands, screen: stands, phone: true, turning: false) == stands) }
+    @Test @MainActor func lyingOnceTurned() { #expect(PhoneVideo.surface(page: lies, screen: lies, phone: true, turning: false) == lies) }
+    @Test @MainActor func aTabletsIsItsPage() { #expect(PhoneVideo.surface(page: CGSize(width: 500, height: 900), screen: CGSize(width: 820, height: 1180), phone: false, turning: true) == CGSize(width: 500, height: 900)) }
+}
