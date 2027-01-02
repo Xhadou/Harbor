@@ -6,8 +6,8 @@ struct CardDeck: Hashable {
     var titles: [TitleRef]
     var index: Int
     let row: String
-    /// Opened out to the full view: so it is again after a page opened from there is left.
-    var full = false
+    /// How far the middle card is drawn up, at most to the full view: so it is again after a page opened from it is left.
+    var lift: CGFloat = 0
 
     init?(titles: [TitleRef], at id: String, row: String) {
         guard let at = titles.firstIndex(where: { $0.id == id }) else { return nil }
@@ -25,7 +25,6 @@ struct CardDeck: Hashable {
     }
 }
 
-/// How far a card's panel is drawn up over its picture: 0 is the card, `rise` the full view, and past that it scrolls as a page does.
 /// The picture a card grows out of and goes back into.
 struct CardOrigin {
     var frame: CGRect
@@ -38,21 +37,14 @@ enum CardLift {
     /// How much of that picture lies over the card: all of it while the card is small, so none of its words show through.
     static func cover(grown: CGFloat) -> CGFloat { min(1, max(0, (0.7 - grown) / 0.4)) }
 
-    /// So far of the way, thrown or dragged, is meant.
-    static let part: CGFloat = 0.2
+    /// Drawn up no further than this, it is still a card: it is swiped and pulled down as one.
+    static let nudge: CGFloat = 24
     /// So far below its place, the card is let go of.
     static let away: CGFloat = 40
     /// A flick down, by the speed it is let go at (points a millisecond), is meant however little way it had come.
     static let flick: CGFloat = 0.5, flickedFrom: CGFloat = 10
 
-    /// Where a drag that `began` there, and would end at `aim`, comes to rest.
-    static func rest(aim: CGFloat, began: CGFloat, rise: CGFloat) -> CGFloat {
-        if began > rise + 1 { return max(aim, rise) }
-        if began < rise / 2 { return aim > rise * part ? rise : 0 }
-        return aim >= rise ? aim : aim > rise * (1 - part) ? rise : 0
-    }
-
-    static func closes(pull: CGFloat, speed: CGFloat, began: CGFloat) -> Bool { began < 1 && (pull > away || pull > flickedFrom && speed < -flick) }
+    static func closes(pull: CGFloat, speed: CGFloat, began: CGFloat) -> Bool { began <= nudge && (pull > away || pull > flickedFrom && speed < -flick) }
 
     /// Not wholly on the screen: the row or page scrolls to it while the cards lie over it.
     static func unseen(_ frame: CGRect?, in window: CGRect) -> Bool { frame.map { !window.contains($0) } ?? true }

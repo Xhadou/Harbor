@@ -1,7 +1,7 @@
 import HarborKit
 import SwiftUI
 
-/// A row's titles as cards over the page: swiped sideways for the next, drawn up into the full view, pulled down to close.
+/// A row's titles as cards over the page: swiped sideways for the next, drawn up as far as one likes towards the full view, pulled down to close.
 /// A card grows out of the poster it was opened from and goes back into the one of the title it then shows.
 struct CardDeckPage: View {
     let deck: CardDeck
@@ -15,7 +15,7 @@ struct CardDeckPage: View {
     @State private var origin: CardOrigin?
     /// How far the middle card is pulled down.
     @State private var pulled: CGFloat = 0
-    /// The middle card is on its way to the full view, or there.
+    /// The middle card is drawn up, and no longer swiped sideways.
     @State private var out = false
 
     private static let side: CGFloat = 24, gap: CGFloat = 10
@@ -46,14 +46,14 @@ struct CardDeckPage: View {
         .onAppear {
             at = deck.shown
             // Back from a page that was opened from the full view, it is simply there.
-            guard !deck.full else { grown = 1; out = true; return }
+            guard deck.lift <= 0 else { grown = 1; out = deck.lift > CardLift.nudge; return }
             origin = find(deck.shown)
             withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { grown = 1 }
         }
         .onChange(of: at) { was, now in
             guard let now, let i = way.deck?.titles.firstIndex(where: { $0.id == now }) else { return }
             way.deck?.index = i
-            if was != nil, was != now { way.deck?.full = false; out = false; pulled = 0 }
+            if was != nil, was != now { way.deck?.lift = 0; out = false; pulled = 0 }
             if i >= (way.deck?.titles.count ?? 0) - 3 { way.deckSource?.goesOn?() }
         }
         .sensoryFeedback(.selection, trigger: at) { old, new in old != nil && old != new }
@@ -62,7 +62,7 @@ struct CardDeckPage: View {
 
     private func one(_ t: TitleRef, card: CGRect, screen: CGSize, insets: EdgeInsets) -> some View {
         let middle = t.id == (at ?? deck.shown)
-        return DeckCard(title: t, middle: middle, card: card, screen: screen, insets: insets, full: middle && way.deck?.full == true, pulled: $pulled, out: $out, close: close)
+        return DeckCard(title: t, middle: middle, card: card, screen: screen, insets: insets, rests: middle ? way.deck?.lift ?? 0 : 0, pulled: $pulled, out: $out, close: close)
             .frame(width: card.width, height: screen.height)
             .zIndex(middle ? 1 : 0).allowsHitTesting(middle)
             .accessibilityAction(named: tr("Next title")) { step(1) }
@@ -132,16 +132,6 @@ private struct CardGrows: ViewModifier, @MainActor Animatable {
     }
 }
 
-/// Where a drag over a card comes to rest.
-private struct CardRests: ScrollTargetBehavior {
-    let began: CGFloat
-    let rise: CGFloat
-
-    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
-        target.rect.origin.y = CardLift.rest(aim: target.rect.minY, began: began, rise: rise)
-    }
-}
-
 /// One title as a card: its picture, and a panel over its foot that is drawn up over it. Drawn up, the card is the whole screen.
 private struct DeckCard: View {
     let title: TitleRef
@@ -149,7 +139,8 @@ private struct DeckCard: View {
     let card: CGRect
     let screen: CGSize
     let insets: EdgeInsets
-    let full: Bool
+    /// How far it was drawn up when it was last left.
+    let rests: CGFloat
     @Binding var pulled: CGFloat
     @Binding var out: Bool
     let close: () -> Void
@@ -198,21 +189,20 @@ private struct DeckCard: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollPosition($scroll)
-            .scrollTargetBehavior(CardRests(began: began, rise: rise))
             .scrollBounceBehavior(.always).scrollIndicators(.hidden)
             .frame(width: screen.width, height: screen.height)
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
                 lift = y
                 guard middle else { return }
                 pulled = max(0, -y)
-                if (y > 2) != out { out = y > 2 }
+                if (y > CardLift.nudge) != out { out = y > CardLift.nudge }
             }
             .onScrollPhaseChange { was, phase, context in
                 let y = context.geometry.contentOffset.y + context.geometry.contentInsets.top
                 if phase == .interacting { began = max(0, y); held = true }
                 // Let go of far enough below its place, or thrown there.
                 if held, phase != .interacting, CardLift.closes(pull: -y, speed: context.velocity?.dy ?? 0, began: began) { held = false; close() }
-                if phase == .idle { held = false; if middle { Way.shared.deck?.full = y >= rise - 2 } }
+                if phase == .idle { held = false; if middle { Way.shared.deck?.lift = min(max(0, y), rise) } }
             }
             // The card's own shape: a press beside it isn't a press on it.
             .mask(alignment: .top) { shape.frame(width: width, height: max(0, bottom - top)).offset(y: top) }
@@ -230,7 +220,7 @@ private struct DeckCard: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(item: $sheet) { s in if let desk { TitleSheetPage(sheet: s, desk: desk).environment(app).says(app) } }
         .modifier(AnimeSeasons(desk: desk))
-        .onAppear { if full { scroll.scrollTo(y: rise) } }
+        .onAppear { if rests > 0 { scroll.scrollTo(y: rests) } }
         // A card that is swiped away is a card again when it is come back to.
         .onChange(of: middle) { _, on in if !on { scroll.scrollTo(y: 0) } }
         .sensoryFeedback(.impact(weight: .light), trigger: far >= 1) { _, on in on }
@@ -284,7 +274,7 @@ private struct DeckCard: View {
         HStack {
             // Opened out, it goes back to the card the way it came; on the card, it closes.
             RoundButton("chevron.down", tr("Close")) {
-                if lift > 2 { Way.shared.deck?.full = false; withAnimation(Motion.pick(Motion.open, reduce: System.reducesMotion)) { scroll.scrollTo(y: 0) } } else { close() }
+                if lift > 2 { Way.shared.deck?.lift = 0; withAnimation(Motion.pick(Motion.open, reduce: System.reducesMotion)) { scroll.scrollTo(y: 0) } } else { close() }
             }
             Spacer()
             ShareLink(item: SharedTitle(type: ref.type, id: desk?.title.meta?.id ?? ref.id).address) { round("square.and.arrow.up") }

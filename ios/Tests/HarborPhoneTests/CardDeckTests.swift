@@ -31,27 +31,18 @@ struct CardDeckTests {
         #expect(deck.index == 0 && deck.shown == "a")
     }
 
-    /// A drag that began on the card: a fifth of the way up is meant, and however hard it is thrown it stops at the top of the full view.
-    @Test(arguments: [(60.0, 0.0), (100.0, 400.0), (1200.0, 400.0), (-80.0, 0.0)] as [(CGFloat, CGFloat)]) func aCardDrawnUp(aim: CGFloat, rests: CGFloat) {
-        #expect(CardLift.rest(aim: aim, began: 0, rise: 400) == rests)
-    }
-
-    /// A drag that began on the full view at its top: back to the card, or on down the page.
-    @Test(arguments: [(350.0, 400.0), (300.0, 0.0), (-200.0, 0.0), (700.0, 700.0)] as [(CGFloat, CGFloat)]) func theFullViewDrawnDown(aim: CGFloat, rests: CGFloat) {
-        #expect(CardLift.rest(aim: aim, began: 400, rise: 400) == rests)
-    }
-
-    /// Further down the page, going back up stops at its top: another pull takes it to the card.
-    @Test(arguments: [(100.0, 400.0), (1100.0, 1100.0)] as [(CGFloat, CGFloat)]) func thePageScrolledBackUp(aim: CGFloat, rests: CGFloat) {
-        #expect(CardLift.rest(aim: aim, began: 900, rise: 400) == rests)
-    }
-
     /// Only a pull that began on the card closes it, so one long pull from the full view doesn't go through to the page below.
     /// The speed is the scroll view's own, in points a millisecond, and below nothing on the way down.
     @Test func onlyACardIsPulledAway() {
         #expect(CardLift.closes(pull: 45, speed: 0, began: 0))
         #expect(!CardLift.closes(pull: 30, speed: 0, began: 0))
         #expect(!CardLift.closes(pull: 90, speed: -1.5, began: 400))
+    }
+
+    /// Nothing snaps back into place, so a card is often left a hair drawn up: it is still a card to whoever pulls it.
+    @Test func aCardBarelyDrawnUpStillCloses() {
+        #expect(CardLift.closes(pull: 45, speed: 0, began: 20))
+        #expect(!CardLift.closes(pull: 45, speed: 0, began: 60))
     }
 
     /// A short quick flick, as a simulator reported them: little way pulled at the moment of letting go.

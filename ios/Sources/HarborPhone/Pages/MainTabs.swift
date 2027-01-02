@@ -36,7 +36,7 @@ struct MainTabs: View {
         }
         // No fade on the way in: it begins as the very picture it grows out of, and a faded one shows the page's words through it.
         // One that is simply there again, back from a page, does fade in.
-        .overlay { if let deck = way.deck { CardDeckPage(deck: deck).transition(deck.full ? .opacity : .identity) } }
+        .overlay { if let deck = way.deck { CardDeckPage(deck: deck).transition(deck.lift > 0 ? .opacity : .identity) } }
         .animation(Motion.quick, value: way.deck == nil)
         .onPreferenceChange(HidePhoneBar.self) { editing = $0 }
         .onAppear { BarDesk.shared.opens() }
