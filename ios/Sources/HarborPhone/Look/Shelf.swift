@@ -56,15 +56,17 @@ struct Shelf<Items: RandomAccessCollection, Card: View>: View where Items.Elemen
     /// How high its cards are at least: come up in the middle of a scroll, a row now and then stood at no height, its cards never made.
     var least: CGFloat?
     let items: Items
+    /// Under a heading that stands elsewhere.
+    var headless = false
     @ViewBuilder let card: (Items.Element) -> Card
 
-    init(_ title: String, note: String? = nil, items: Items, gap: CGFloat = Theme.gap, least: CGFloat? = nil, more: (() -> Void)? = nil, @ViewBuilder card: @escaping (Items.Element) -> Card) {
-        self.title = title; self.note = note; self.items = items; self.gap = gap; self.least = least; self.more = more; self.card = card
+    init(_ title: String, note: String? = nil, items: Items, gap: CGFloat = Theme.gap, least: CGFloat? = nil, headless: Bool = false, more: (() -> Void)? = nil, @ViewBuilder card: @escaping (Items.Element) -> Card) {
+        self.title = title; self.note = note; self.items = items; self.gap = gap; self.least = least; self.headless = headless; self.more = more; self.card = card
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ShelfHead(title: title, note: note, more: more)
+            if !headless { ShelfHead(title: title, note: note, more: more) }
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: gap) { ForEach(items) { card($0) } }.scrollTargetLayout().frame(minHeight: least, alignment: .top)
             }
@@ -86,6 +88,7 @@ struct TitleShelf: View {
     var more: (() -> Void)?
     /// Asks for what comes after, as the row's end comes near.
     var goesOn: (() -> Void)?
+    var headless = false
     @Environment(AppModel.self) private var app
     @Environment(\.pageWidth) private var page
     @Environment(\.cardLook) private var look
@@ -94,7 +97,7 @@ struct TitleShelf: View {
 
     var body: some View {
         let width = CardSize.poster(page), last = (items.dropLast(5).last ?? items.last)?.id, lined = !ranked && look.tick && items.contains { app.browse?.isWatched($0) == true }
-        Shelf(title, note: note, items: items.enumerated().map { Placed(n: $0 + 1, title: $1) }, gap: ranked ? 4 : Theme.gap, more: more) { t in
+        Shelf(title, note: note, items: items.enumerated().map { Placed(n: $0 + 1, title: $1) }, gap: ranked ? 4 : Theme.gap, headless: headless, more: more) { t in
             Group {
                 if ranked { RankedCard(title: t.title, place: t.n, row: id, width: width) } else { PosterCard(title: t.title, row: id, width: width, lined: lined) }
             }

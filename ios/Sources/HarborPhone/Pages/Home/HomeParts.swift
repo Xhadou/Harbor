@@ -16,6 +16,11 @@ enum HomePart: Hashable, Identifiable {
         case .row(let r), .folders(let r): r.id
         }
     }
+
+    /// The row that has "See all" under it: the first of titles that is neither numbered nor about what was watched.
+    static func seeAllAfter(_ parts: [HomePart]) -> String? {
+        parts.lazy.compactMap { if case .row(let r) = $0, r.ranked != true, r.id != Because.key { r.id } else { nil } }.first
+    }
 }
 
 extension AppModel {

@@ -26,21 +26,23 @@ struct OwnHome: View {
     @State private var height: CGFloat = 860
 
     var body: some View {
-        let parts = app.homeParts, art = parts.first == .hero, bare = !parts.contains { $0 != .hero && $0 != .again && $0 != .episodes }
+        let parts = app.homeParts, art = parts.first == .hero, all = HomePart.seeAllAfter(parts), bare = !parts.contains { $0 != .hero && $0 != .again && $0 != .episodes }
         ScrollView {
             // The big picture isn't among the lazy rows: made again on the way back up, it cost a frame.
             VStack(alignment: .leading, spacing: Theme.rows) {
-                if art { part(.hero) }
+                if art { part(.hero, all) }
                 LazyVStack(alignment: .leading, spacing: Theme.rows) {
-                    ForEach(art ? Array(parts.dropFirst()) : parts) { part($0) }
+                    ForEach(art ? Array(parts.dropFirst()) : parts) { part($0, all) }
                     if bare { if app.homeLoading && !app.loadsQuietly || app.homeAwaited || app.browse == nil { waiting } else { nothing(alone: parts.isEmpty) } }
                 }
             }
-            .padding(.top, art ? 0 : 8).padding(.bottom, 40)
+            .padding(.top, 8).padding(.bottom, 40)
         }
-        .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden).background(Theme.canvas)
-        .bareTop(art, until: heroNames(height, type))
-        .pulls(art: art) { await app.homeAgain() }.holdsStill()
+        .scrollIndicators(.hidden)
+        .background(alignment: .top) { SearchGlow(colour: app.active?.color).ignoresSafeArea() }
+        .background(Theme.canvas)
+        .navigationTitle(Place.home.title).toolbarTitleDisplayMode(.inlineLarge)
+        .pulls(art: false) { await app.homeAgain() }.holdsStill()
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: BecauseRow.asked(app)) { await BecauseRow.read(app) }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
@@ -58,16 +60,21 @@ struct OwnHome: View {
         return app.homeArrangement.shows(.again) ? app.continueWatching(.titles).first(where: app.mayPlay) : nil
     }
 
-    @ViewBuilder private func part(_ p: HomePart) -> some View {
+    @ViewBuilder private func part(_ p: HomePart, _ all: String?) -> some View {
         switch p {
-        case .hero: HeroPager(titles: app.shownHero, height: heroHeight(height)).padding(.bottom, -8)
-        case .again: ContinueShelf(kind: .titles)
+        case .hero: HeroPager(titles: app.shownHero, height: heroHeight(height), inset: true)
+        case .again: ContinueLead(kind: .titles)
         case .episodes: EpisodesShelf()
         case .series: SagaShelf()
         case .folders(let r): FoldersShelf(row: r)
         case .row(let r):
             let desk = app.extras.homeMore, page = desk.page(r) ?? (r.id.hasPrefix("collection-") ? .collection(String(r.id.dropFirst("collection-".count))) : .list(.home(r.id, title: r.title)))
-            TitleShelf(id: r.id, title: r.title, note: r.addon, items: desk.items(r), ranked: r.ranked == true, more: { app.open(page) }, goesOn: { desk.more(r) })
+            if r.id == Because.key { BecauseShelf(row: r) { app.open(page) } } else {
+                VStack(spacing: 14) {
+                    TitleShelf(id: r.id, title: r.title, note: r.addon, items: desk.items(r), ranked: r.ranked == true, more: { app.open(page) }, goesOn: { desk.more(r) })
+                    if r.id == all { SeeAllButton(title: r.title) { app.open(page) } }
+                }
+            }
         }
     }
 
@@ -85,8 +92,8 @@ struct OwnHome: View {
     }
 }
 
-/// About two thirds of the page: what comes after it is seen to be there.
-func heroHeight(_ page: CGFloat) -> CGFloat { max(480, (page * 0.68).rounded()) }
+/// Most of the page: what comes after it is seen to be there.
+func heroHeight(_ page: CGFloat) -> CGFloat { max(500, (page * 0.72).rounded()) }
 /// So far down, the name on it comes under the clock: what stands under the name is as tall as its words are set.
 func heroNames(_ page: CGFloat, _ size: DynamicTypeSize) -> CGFloat {
     let of = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
@@ -137,7 +144,45 @@ struct SagaShelf: View {
     var body: some View {
         if let sagas = app.browse?.sagas, !sagas.front.isEmpty {
             let width = CardSize.wide(page) * 0.82
-            Shelf(tr("Collections"), items: sagas.front, least: (width * 9 / 16).rounded(), more: { Way.shared.open(.collections) }) { SagaTile(item: $0, sagas: sagas, width: width, row: "series") }
+            Shelf(tr("Collections"), items: sagas.front, least: (width * 0.62).rounded(), more: { Way.shared.open(.collections) }) { SagaCover(item: $0, sagas: sagas, width: width) }
+        }
+    }
+}
+
+/// A film series as a cover of up to three of its pictures.
+private struct SagaCover: View {
+    let item: SagaItem
+    let sagas: SagasModel
+    let width: CGFloat
+    @Environment(AppModel.self) private var app
+    @Environment(\.zoom) private var zoom
+    @State private var facts: SagasModel.Facts?
+
+    var body: some View {
+        let source = "series|\(item.id)", height = (width * 0.62).rounded(), side = (width * 0.34).rounded()
+        var pictures: [String] = []
+        for p in [facts?.backdrop ?? sagas.art(item.saga), facts?.poster] + (facts?.stills ?? []) { if let p, !pictures.contains(p) { pictures.append(p) } }
+        let more = Array(pictures.dropFirst().prefix(2))
+        return Button { Way.shared.open(.saga(item.saga), from: source) } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 2) {
+                    Art(url: pictures.first, side: width).frame(width: more.isEmpty ? width : width - side - 2, height: height).clipped()
+                    if !more.isEmpty {
+                        VStack(spacing: 2) {
+                            ForEach(more, id: \.self) { Art(url: $0, side: side).frame(width: side, height: more.count == 1 ? height : (height - 2) / 2).clipped() }
+                        }
+                    }
+                }
+                .clipShape(.rect(cornerRadius: Theme.card)).growsPage(source, zoom)
+                Text(verbatim: item.saga.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1)
+                Text(verbatim: (facts?.count ?? sagas.count(item.saga)).map { tr("{n} films", ["n": $0]) } ?? " ").font(.caption).foregroundStyle(Theme.inkMuted)
+            }
+            .frame(width: width, alignment: .leading)
+        }
+        .buttonStyle(.sinks)
+        .task(id: item.id) {
+            let found = await sagas.ask(item.saga, poster: true)
+            withAnimation(Motion.quick) { facts = found }
         }
     }
 }

@@ -13,7 +13,7 @@ struct SagaItem: Identifiable, Equatable {
 @MainActor
 @Observable
 final class SagasModel {
-    struct Facts: Equatable { var backdrop: String?; var count: Int; var poster: String? }
+    struct Facts: Equatable { var backdrop: String?; var count: Int; var poster: String?; var stills: [String] = [] }
     /// What one of them plays, and the years it spans, once its card is rested on.
     struct Next: Equatable { var film: TitleRef?; var years: String? }
 
@@ -50,7 +50,7 @@ final class SagasModel {
         guard facts[s.id] == nil, s.backdrop == nil || s.count == nil || poster else { return facts[s.id] }
         let task = asked[s.id] ?? Task { [browsing] in
             guard let c = try? await browsing.saga(s.id, name: s.name) else { return nil }
-            return Facts(backdrop: c.backdrop ?? c.parts.lazy.compactMap(\.background).first, count: c.parts.count, poster: c.poster)
+            return Facts(backdrop: c.backdrop ?? c.parts.lazy.compactMap(\.background).first, count: c.parts.count, poster: c.poster, stills: Array(c.parts.compactMap(\.background).prefix(3)))
         }
         asked[s.id] = task
         let found = await task.value

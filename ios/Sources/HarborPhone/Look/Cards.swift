@@ -150,6 +150,7 @@ private struct PlayCard<Line: View, Deeds: View>: View {
     let source: String
     /// The line as VoiceOver reads it.
     let said: String
+    var ratio = CardSize.againHeight
     let go: () -> Void
     @ViewBuilder let line: () -> Line
     @ViewBuilder let deeds: () -> Deeds
@@ -164,7 +165,7 @@ private struct PlayCard<Line: View, Deeds: View>: View {
                 Art(url: url, or: or, side: width, melts: true)
                     .overlay(alignment: .bottom) { TitleMark(title, logo: logo, width: width * 0.62, height: width * 0.24, font: .title3.bold()).padding(.bottom, width * 0.17) }
                     .overlay(alignment: .bottomLeading) { if !under { line().frame(height: 36).padding(.leading, 13).padding(.trailing, 44) } }
-                    .frame(width: width, height: (width * CardSize.againHeight).rounded())
+                    .frame(width: width, height: (width * ratio).rounded())
                     .clipShape(shape).overlay { shape.strokeBorder(.white.opacity(0.15), lineWidth: 0.5) }
                     // The picture is wider than the card, and would be pressed through its neighbour's edge.
                     .contentShape(shape).growsPage(source, zoom)
@@ -220,6 +221,8 @@ private struct BandLine: View {
 struct ContinueCard: View {
     let item: ContinueItem
     let width: CGFloat
+    /// Its height to its width.
+    var ratio = CardSize.againHeight
     @Environment(AppModel.self) private var app
 
     private var source: String { "continue|\(item.title.id)" }
@@ -227,24 +230,35 @@ struct ContinueCard: View {
     var body: some View {
         let may = app.mayPlay(item), own = app.continuePicture(item)
         PlayCard(title: item.title, url: own ?? Portraits.shared.wide(item.title, app.browse), or: item.title.backdrop, logo: app.extras.continued.fact(item)?.logo, width: width, source: source,
-                 said: item.line(episode: app.extras.continued.fact(item)?.episode, now: .now)) {
+                 said: item.line(episode: app.extras.continued.fact(item)?.episode, now: .now), ratio: ratio) {
             if may { app.resume(item) } else { Way.shared.next(from: source); app.openContinued(item) }
         } line: {
             TimelineView(.everyMinute) { BandLine(symbol: item.airs == nil ? "play.fill" : "clock", progress: part, words: item.line(episode: nil, now: $0.date)) }
         } deeds: {
-            Button(item.progress > 0 && item.upNext != true ? tr("Resume") : tr("Play"), systemImage: "play") { app.resume(item) }.disabled(!may)
-            Button(tr("Choose another source"), systemImage: "list.bullet") { app.chooseSource(item) }.disabled(!may)
-            Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openContinued(item) }
-            Divider()
-            TitleMenu(title: item.title, plays: false)
-            Divider()
-            Button(tr("Remove from Continue Watching"), systemImage: "minus.circle", role: .destructive) { app.removeFromContinue(item) }
+            ContinueDeeds(item: item)
         }
         .seeksArt(of: own == nil ? item.title : nil)
     }
 
     /// Nil where nothing of it was seen: the next episode, or one that isn't out.
     private var part: Double? { item.progress > 0 && item.upNext != true && item.airs == nil ? item.progress : nil }
+}
+
+/// What can be done with something left part-way.
+struct ContinueDeeds: View {
+    let item: ContinueItem
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let may = app.mayPlay(item), source = "continue|\(item.title.id)"
+        Button(item.progress > 0 && item.upNext != true ? tr("Resume") : tr("Play"), systemImage: "play") { app.resume(item) }.disabled(!may)
+        Button(tr("Choose another source"), systemImage: "list.bullet") { app.chooseSource(item) }.disabled(!may)
+        Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openContinued(item) }
+        Divider()
+        TitleMenu(title: item.title, plays: false)
+        Divider()
+        Button(tr("Remove from Continue Watching"), systemImage: "minus.circle", role: .destructive) { app.removeFromContinue(item) }
+    }
 }
 
 /// An episode that came out since its show was last watched: plays it.
