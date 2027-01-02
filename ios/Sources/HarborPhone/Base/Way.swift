@@ -161,8 +161,8 @@ final class Way {
         return true
     }
 
-    /// The card in the middle, as its full page.
-    func pullUp(_ title: TitleRef) { app?.open(title) }
+    /// Where each poster that opens cards is on the screen, by row and title: a card grows out of its own and goes back into it.
+    @ObservationIgnored var posters: [String: CGRect] = [:]
 
     /// The way was gone back on, by a swipe or a button: one page off the top, and its cards are there again.
     /// A way emptied for any other reason brings none.

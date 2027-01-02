@@ -19,6 +19,8 @@ struct Banner<Words: View>: View {
     var beside = false
     /// One of several side by side, which are swiped.
     var slides = false
+    /// What the picture ends in at its foot: the page's black, or a lighter one where its edge is to be seen.
+    var foot = Color.black
     @Environment(\.pageWidth) private var width
     @Environment(\.pullRoom) private var room
     @Environment(\.displayScale) private var scale
@@ -36,7 +38,7 @@ struct Banner<Words: View>: View {
             .clipped()
             .overlay {
                 LinearGradient(stops: [.init(color: .black.opacity(0.4), location: 0), .init(color: .clear, location: 0.2), .init(color: .clear, location: 0.4),
-                                       .init(color: .black.opacity(0.55), location: 0.68), .init(color: .black, location: 1)], startPoint: .top, endPoint: .bottom)
+                                       .init(color: .black.opacity(0.55), location: 0.68), .init(color: foot, location: 1)], startPoint: .top, endPoint: .bottom)
             }
             .visualEffect { c, g in
                 let y = stretches ? max(0, g.frame(in: .scrollView(axis: .vertical)).minY + room) : 0
@@ -100,19 +102,29 @@ struct HeroPager: View {
     let height: CGFloat
     /// The page itself has something lying over it.
     var covered = false
-    /// A rounded card set in from the page's edges.
-    var inset = false
+    /// It hangs from the screen's top edge: as wide as the page, with a rounded foot.
+    var hangs = false
     @State private var front: String?
     @Environment(\.pageWidth) private var page
-    static let edge: CGFloat = 12, corner: CGFloat = 26
+    static let corner: CGFloat = 30
 
     var body: some View {
         // Other titles are another picture, which comes over this one and begins where this one was, if that is still among them.
-        ZStack { HeroSlides(titles: titles, height: height, covered: covered, inset: inset, front: $front).id(titles.map(\.id)).transition(.opacity) }
-            .environment(\.pageWidth, inset ? page - Self.edge * 2 : page)
-            .clipShape(.rect(cornerRadius: inset ? Self.corner : 0))
-            .padding(.horizontal, inset ? Self.edge : 0)
+        ZStack { HeroSlides(titles: titles, height: height, covered: covered, hangs: hangs, front: $front).id(titles.map(\.id)).transition(.opacity) }
+            .clipShape(HangingFoot(corner: hangs ? Self.corner : 0))
             .animation(Motion.screen, value: titles.map(\.id))
+    }
+}
+
+/// Cuts the foot round and nothing else: a picture grown by a pull reaches as far up as it likes.
+private struct HangingFoot: Shape {
+    let corner: CGFloat
+
+    func path(in r: CGRect) -> Path {
+        var up = r
+        up.origin.y -= r.height
+        up.size.height += corner > 0 ? r.height : r.height * 2
+        return UnevenRoundedRectangle(bottomLeadingRadius: corner, bottomTrailingRadius: corner).path(in: up)
     }
 }
 
@@ -120,7 +132,7 @@ private struct HeroSlides: View {
     let titles: [TitleRef]
     let height: CGFloat
     let covered: Bool
-    let inset: Bool
+    let hangs: Bool
     /// The title in front.
     @Binding var front: String?
     @Environment(AppModel.self) private var app
@@ -172,12 +184,12 @@ private struct HeroSlides: View {
             }
             .scrollTargetLayout()
         }
-        .scrollTargetBehavior(.paging).scrollPosition(id: $at).scrollIndicators(.hidden).scrollClipDisabled(!inset)
+        .scrollTargetBehavior(.paging).scrollPosition(id: $at).scrollIndicators(.hidden).scrollClipDisabled()
         .frame(height: height)
         .onScrollPhaseChange { _, p in touched = p == .tracking || p == .interacting || p == .decelerating }
         .onSeen(share: 0.3) { seen = $0 }
-        .overlay(alignment: .bottom) { if titles.count > 1 { HeroDots(count: titles.count, now: now, spot: spot, gone: reduceMotion || spoken ? 1 : gone, go: go).offset(y: inset ? 0 : HeroDots.below) } }
-        .overlay(alignment: .bottomTrailing) { TrailerSign(spot: spot).padding(.trailing, 10).padding(.bottom, inset ? 44 : 25) }
+        .overlay(alignment: .bottom) { if titles.count > 1 { HeroDots(count: titles.count, now: now, spot: spot, gone: reduceMotion || spoken ? 1 : gone, go: go).offset(y: hangs ? 0 : HeroDots.below) } }
+        .overlay(alignment: .bottomTrailing) { TrailerSign(spot: spot).padding(.trailing, 10).padding(.bottom, hangs ? 44 : 25) }
         .playsTrailer(titles.indices.contains(now) ? titles[now] : nil, in: spot, after: .seconds(1.5), rests: here && seen && !touched && !pulled && !covered, next: titles.count > 1 ? titles[(now + 1) % titles.count] : nil)
         .onAppear { here = true }.onDisappear { here = false }
         .onChange(of: rounds, initial: true) { at = middle + (titles.firstIndex { $0.id == front } ?? 0) }
@@ -246,7 +258,7 @@ private struct HeroSlides: View {
 
     private func slide(_ t: TitleRef, at i: Int) -> some View {
         let source = "hero|\(i)", picture = Portraits.shared.picture(t, app.browse)
-        return Banner(url: picture?.url, or: t.backdrop, height: height, stretches: !inset, tall: picture?.tall == true, trailer: spot(of: i), beside: i != (at ?? middle), slides: true) {
+        return Banner(url: picture?.url, or: t.backdrop, height: height, tall: picture?.tall == true, trailer: spot(of: i), beside: i != (at ?? middle), slides: true, foot: hangs ? Theme.surface : .black) {
             VStack(spacing: 14) {
                 TitleMark(t, width: 270, height: 100)
                     .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
@@ -261,7 +273,7 @@ private struct HeroSlides: View {
                     }
                 }
             }
-            .foregroundStyle(Theme.ink).padding(.bottom, inset ? 40 : 24)
+            .foregroundStyle(Theme.ink).padding(.bottom, hangs ? 40 : 24)
             .scrollTransition(axis: .horizontal) { c, p in c.opacity(1 - abs(p.value) * 1.6) }
         }
         .contentShape(.rect).growsPage(source, zoom)

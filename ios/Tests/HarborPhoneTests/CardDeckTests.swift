@@ -31,18 +31,27 @@ struct CardDeckTests {
         #expect(deck.index == 0 && deck.shown == "a")
     }
 
-    @Test func sidewaysDragStays() { #expect(CardDrag.end(moved: CGSize(width: 300, height: 200), predicted: CGSize(width: 600, height: 400), height: 800) == .stay) }
-    @Test func longPullUpOpens() { #expect(CardDrag.end(moved: CGSize(width: 10, height: -200), predicted: CGSize(width: 10, height: -210), height: 800) == .open) }
-    @Test func flickDownCloses() { #expect(CardDrag.end(moved: CGSize(width: 5, height: 60), predicted: CGSize(width: 5, height: 400), height: 800) == .close) }
-    @Test func smallDragStays() { #expect(CardDrag.end(moved: CGSize(width: 0, height: 60), predicted: CGSize(width: 0, height: 90), height: 800) == .stay) }
-
-    /// Drawn far and then flicked the other way: it is meant to stay.
-    @Test(arguments: [(400.0, 250.0), (-300.0, -150.0)]) func aFlickBackTakesItBack(moved: Double, predicted: Double) {
-        #expect(CardDrag.end(moved: CGSize(width: 0, height: moved), predicted: CGSize(width: 0, height: predicted), height: 800) == .stay)
+    /// A drag that began on the card: a fifth of the way up is meant, and however hard it is thrown it stops at the top of the full view.
+    @Test(arguments: [(60.0, 0.0), (100.0, 400.0), (1200.0, 400.0), (-80.0, 0.0)] as [(CGFloat, CGFloat)]) func aCardDrawnUp(aim: CGFloat, rests: CGFloat) {
+        #expect(CardLift.rest(aim: aim, began: 0, rise: 400) == rests)
     }
 
-    /// A finger that shifts a little as it lifts takes nothing back.
-    @Test func aSmallShiftOnLiftingStillCloses() { #expect(CardDrag.end(moved: CGSize(width: 0, height: 300), predicted: CGSize(width: 0, height: 285), height: 800) == .close) }
+    /// A drag that began on the full view at its top: back to the card, or on down the page.
+    @Test(arguments: [(350.0, 400.0), (300.0, 0.0), (-200.0, 0.0), (700.0, 700.0)] as [(CGFloat, CGFloat)]) func theFullViewDrawnDown(aim: CGFloat, rests: CGFloat) {
+        #expect(CardLift.rest(aim: aim, began: 400, rise: 400) == rests)
+    }
+
+    /// Further down the page, going back up stops at its top: another pull takes it to the card.
+    @Test(arguments: [(100.0, 400.0), (1100.0, 1100.0)] as [(CGFloat, CGFloat)]) func thePageScrolledBackUp(aim: CGFloat, rests: CGFloat) {
+        #expect(CardLift.rest(aim: aim, began: 900, rise: 400) == rests)
+    }
+
+    /// Only a pull that began on the card closes it, so one long pull from the full view doesn't go through to the page below.
+    @Test func onlyACardIsPulledAway() {
+        #expect(CardLift.closes(pull: 90, began: 0))
+        #expect(!CardLift.closes(pull: 30, began: 0))
+        #expect(!CardLift.closes(pull: 90, began: 400))
+    }
 
     @Test func theWatchlistCardShowsTheWholeList() {
         var view = LibraryView()
@@ -125,17 +134,6 @@ struct CardDeckTests {
         way.back()
         #expect(way.deck == mine)
         #expect(way.deckSource?.row == "r")
-    }
-
-    @Test func onlyAPullThatBeganAtTheTopGoesBack() {
-        var pull = PullBack()
-        pull.touched(at: 200)
-        #expect(!pull.goes(at: -150))
-        pull.ended()
-        #expect(!pull.goes(at: -150))
-        pull.touched(at: 0)
-        #expect(!pull.goes(at: -60))
-        #expect(pull.goes(at: -150))
     }
 
     @Test func aChildGetsNoLargeFirstTitle() {

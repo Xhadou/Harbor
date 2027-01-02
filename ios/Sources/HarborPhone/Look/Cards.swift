@@ -29,12 +29,24 @@ struct PosterCard: View {
                     .aspectRatio(2 / 3, contentMode: .fit).frame(width: width, height: width.map { $0 * 1.5 })
                     .clipShape(.rect(cornerRadius: Theme.poster)).contentShape(.contextMenuPreview, .rect(cornerRadius: Theme.poster))
                     .growsPage(source, zoom)
+                    .opensCard(title, from: deck)
                 if place == nil, lined || !under.isEmpty { Text(verbatim: under.isEmpty ? " " : under.joined(separator: " · ")).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(1).minimumScaleFactor(0.5).frame(width: width, alignment: .leading) }
             }
         }
         .buttonStyle(.sinks)
         .contextMenu { TitleMenu(title: title) }
         .accessibilityLabel(place.map { "\($0). \(title.name)" } ?? title.name).accessibilityValue(under.joined(separator: ", "))
+    }
+}
+
+extension View {
+    /// Says where on the screen this picture of a title is, for a card to grow out of it.
+    @ViewBuilder func opensCard(_ title: TitleRef, from deck: DeckSource?) -> some View {
+        if let deck {
+            let key = "\(deck.row)|\(title.id)"
+            onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Way.shared.posters[key] = $0 }
+                .onDisappear { Way.shared.posters[key] = nil }
+        } else { self }
     }
 }
 

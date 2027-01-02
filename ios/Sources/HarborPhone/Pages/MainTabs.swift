@@ -94,7 +94,7 @@ struct TabPage<First: View>: View {
         NavigationStack(path: Binding { way.steps[tab] ?? [] } set: { way.went($0, in: tab) }) {
             first().modifier(MovesBar(tab: tab)).toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
                 .navigationDestination(for: Step.self) { s in
-                    StepPage(step: s).modifier(MovesBar(tab: tab, step: s)).modifier(GrowsOut(from: s.from, zoom: zoom)).modifier(PullsBack(from: s.deck != nil))
+                    StepPage(step: s).modifier(MovesBar(tab: tab, step: s)).modifier(GrowsOut(from: s.from, zoom: zoom))
                 }
         }
         .toolbarVisibility(UIDevice.current.userInterfaceIdiom == .phone && !voiceOver ? .hidden : .automatic, for: .tabBar)

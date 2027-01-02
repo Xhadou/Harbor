@@ -36,13 +36,14 @@ struct OwnHome: View {
                     if bare { if app.homeLoading && !app.loadsQuietly || app.homeAwaited || app.browse == nil { waiting } else { nothing(alone: parts.isEmpty) } }
                 }
             }
-            .padding(.top, 8).padding(.bottom, 40)
+            .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
-        .scrollIndicators(.hidden)
+        .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden)
         .background(alignment: .top) { SearchGlow(colour: app.active?.color).ignoresSafeArea() }
         .background(Theme.canvas)
         .navigationTitle(Place.home.title).toolbarTitleDisplayMode(.inlineLarge)
-        .pulls(art: false) { await app.homeAgain() }.holdsStill()
+        .bareTop(art, until: height * 0.22)
+        .pulls(art: art) { await app.homeAgain() }.holdsStill()
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .task(id: BecauseRow.asked(app)) { await BecauseRow.read(app) }
         .task(id: app.continueWatching(.titles).map(\.videoId)) { await app.extras.continued.learn(app.continueWatching(.titles)) }
@@ -62,7 +63,7 @@ struct OwnHome: View {
 
     @ViewBuilder private func part(_ p: HomePart, _ all: String?) -> some View {
         switch p {
-        case .hero: HeroPager(titles: app.shownHero, height: heroHeight(height), inset: true)
+        case .hero: HeroPager(titles: app.shownHero, height: heroHeight(height), hangs: true)
         case .again: ContinueLead(kind: .titles)
         case .episodes: EpisodesShelf()
         case .series: SagaShelf()

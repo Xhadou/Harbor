@@ -106,7 +106,7 @@ struct TitlePage: View {
 }
 
 /// An anime's seasons are entries of their own: the page takes the picture and story of the one that is looked at.
-private struct AnimeSeasons: ViewModifier {
+struct AnimeSeasons: ViewModifier {
     let desk: TitleDesk?
     @Environment(AppModel.self) private var app
 
@@ -119,7 +119,7 @@ private struct AnimeSeasons: ViewModifier {
 }
 
 /// Everything under the buttons, in its order.
-private struct TitleBody: View {
+struct TitleBody: View {
     let desk: TitleDesk
     @Binding var sheet: TitleSheet?
     @Environment(AppModel.self) private var app

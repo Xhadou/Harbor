@@ -100,6 +100,7 @@ struct FeatureCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Art(url: Portraits.shared.wide(title, app.browse), or: title.backdrop, side: width, without: title.name)
                         .frame(width: width, height: (width * 0.56).rounded()).clipped()
+                        .opensCard(title, from: deck)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: title.name).font(.title3.bold()).foregroundStyle(Theme.ink).lineLimit(2)
                         Text(verbatim: facts).font(.footnote).foregroundStyle(Theme.inkMuted).lineLimit(1)

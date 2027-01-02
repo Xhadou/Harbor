@@ -49,7 +49,7 @@ struct FeedRows: View {
         ScrollView {
             // The big picture isn't among the lazy rows: made again on the way back up, it cost a frame.
             VStack(alignment: .leading, spacing: Theme.rows) {
-                if art { HeroPager(titles: feed.hero, height: heroHeight(height), covered: asks, inset: true) }
+                if art { HeroPager(titles: feed.hero, height: heroHeight(height), covered: asks, hangs: true) }
                 LazyVStack(alignment: .leading, spacing: Theme.rows) {
                     if let grid { GridView(id: "grid", grid: grid.waits ? nil : grid.grid) } else {
                         if let kind, !going.isEmpty {
@@ -71,15 +71,16 @@ struct FeedRows: View {
                     }
                 }
             }
-            .padding(.top, 8).padding(.bottom, 40)
+            .padding(.top, art ? 0 : 8).padding(.bottom, 40)
         }
-        .scrollIndicators(.hidden)
+        .ignoresSafeArea(edges: art ? .top : []).scrollIndicators(.hidden)
         .background(alignment: .top) { SearchGlow(colour: app.active?.color).ignoresSafeArea() }
         .background(Theme.canvas).holdsStill()
+        .bareTop(art, until: height * 0.22)
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { height = $0 }
         .modifier(OffersFilter(state: $state, offer: offer, open: $asks))
         .animation(Motion.quick, value: feed.state)
-        .pullsAnew(place, session) { anew = $0 }
+        .pullsAnew(place, session, art: art) { anew = $0 }
         .task {
             feed.start()
             if narrowed == nil {

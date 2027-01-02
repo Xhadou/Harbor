@@ -1,89 +1,78 @@
 import HarborKit
 import SwiftUI
 
-/// A row's titles as cards over the page: swiped sideways for the next, pulled up for the whole page, down to close.
+/// A row's titles as cards over the page: swiped sideways for the next, drawn up into the full view, pulled down to close.
+/// A card grows out of the poster it was opened from and goes back into the one of the title it then shows.
 struct CardDeckPage: View {
     let deck: CardDeck
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var way = Way.shared
     @State private var at: String?
-    @State private var drag: CGFloat = 0
-    /// A finger is drawing the cards up or down. A sideways swipe taking over ends that without a word.
-    @GestureState private var held = false
-    /// Pulled far enough for letting go to do something.
-    @State private var armed = false
-    /// On its way up into the full page.
-    @State private var grows = false
-    @State private var risen = false
-    /// The page's height, as last measured.
-    @State private var tall: CGFloat = 800
+    /// 0: in the poster. 1: a card.
+    @State private var grown: CGFloat = 0
+    /// Where the poster is that it grows out of, or goes into.
+    @State private var poster: CGRect?
+    /// How far the middle card is pulled down.
+    @State private var pulled: CGFloat = 0
+    /// The middle card is on its way to the full view, or there.
+    @State private var out = false
 
     private static let side: CGFloat = 24, gap: CGFloat = 10
 
     var body: some View {
-        GeometryReader { g in
-            let width = g.size.width - Self.side * 2, height = g.size.height, latest = way.deckSource?.titles() ?? deck.titles
-            ZStack {
+        GeometryReader { safe in
+            let insets = safe.safeAreaInsets
+            GeometryReader { g in
+                let screen = g.size, latest = way.deckSource?.titles() ?? deck.titles
+                let card = CGRect(x: Self.side, y: insets.top + 6, width: screen.width - Self.side * 2, height: screen.height - insets.top - 6 - max(insets.bottom - 14, 10))
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: Self.gap) {
-                        ForEach(deck.titles) { t in
-                            DeckCard(title: t, middle: t.id == (at ?? deck.shown), width: width, height: height, close: close, open: { open(t, height: height) })
-                                .frame(width: width, height: height)
-                                .scaleEffect(grows && t.id == at ? g.size.width / width : 1)
-                                .accessibilityAction(named: tr("Next title")) { step(1) }
-                                .accessibilityAction(named: tr("Previous title")) { step(-1) }
-                        }
+                        ForEach(deck.titles) { t in one(t, card: card, screen: screen, insets: insets) }
                     }
                     .scrollTargetLayout()
                 }
                 .contentMargins(.horizontal, Self.side, for: .scrollContent).scrollTargetBehavior(.viewAligned(limitBehavior: .always))
-                .scrollPosition(id: $at, anchor: .center).scrollIndicators(.hidden).scrollClipDisabled()
-                .offset(y: drag + (risen || reduceMotion ? 0 : height * 0.4)).opacity(risen ? 1 : 0)
-                .simultaneousGesture(pull(height))
+                .scrollPosition(id: $at, anchor: .center).scrollIndicators(.hidden).scrollClipDisabled().scrollDisabled(out)
+                .modifier(CardGrows(grown: reduceMotion ? 1 : grown, card: card, poster: poster, art: deck.titles.first { $0.id == (at ?? deck.shown) }?.poster))
+                .opacity(reduceMotion ? grown : 1)
+                // The one in the middle may have left the row; the one in its place is the middle then.
+                .onChange(of: latest.map(\.id)) { way.deck?.takes(latest); if let shown = way.deck?.shown, shown != at { at = shown } }
             }
-            // The one in the middle may have left the row; the one in its place is the middle then.
-            .onChange(of: latest.map(\.id)) { way.deck?.takes(latest); if let shown = way.deck?.shown, shown != at { at = shown } }
-            .onChange(of: height, initial: true) { tall = height }
+            .ignoresSafeArea()
         }
-        .padding(.top, 6).padding(.bottom, 4)
-        // Behind the cards and to the screen's very edges; it thins as they are drawn down.
-        .background { Color.black.opacity(risen ? 0.86 * (1 - Double(min(1, max(0, drag) / (tall * 0.6)))) : 0).ignoresSafeArea().onTapGesture { close() }.accessibilityHidden(true) }
+        // Behind the cards and to the screen's very edges; it thins as they go.
+        .background { Color.black.opacity(0.86 * Double(grown) * (1 - Double(min(1, pulled / 300)))).ignoresSafeArea().onTapGesture { close() }.accessibilityHidden(true) }
         .onAppear {
             at = deck.shown
-            withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { risen = true }
+            // Back from a page that was opened from the full view, it is simply there.
+            guard !deck.full else { grown = 1; out = true; return }
+            poster = frame(deck.shown)
+            withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { grown = 1 }
         }
         .onChange(of: at) { was, now in
             guard let now, let i = way.deck?.titles.firstIndex(where: { $0.id == now }) else { return }
             way.deck?.index = i
+            if was != nil, was != now { way.deck?.full = false; out = false; pulled = 0 }
             if i >= (way.deck?.titles.count ?? 0) - 3 { way.deckSource?.goesOn?() }
         }
-        .onChange(of: held) { _, on in
-            guard !on, risen, !grows, drag != 0 else { return }
-            armed = false
-            withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { drag = 0 }
-        }
         .sensoryFeedback(.selection, trigger: at) { old, new in old != nil && old != new }
-        .sensoryFeedback(.impact(weight: .light), trigger: armed) { _, on in on }
         .accessibilityAddTraits(.isModal).accessibilityAction(.escape) { close() }
     }
 
-    private func pull(_ height: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 12)
-            .updating($held) { _, on, _ in on = true }
-            .onChanged { v in
-                guard abs(v.translation.height) > abs(v.translation.width) else { return }
-                drag = v.translation.height < 0 ? v.translation.height * 0.35 : v.translation.height
-                armed = CardDrag.end(moved: v.translation, predicted: v.translation, height: height) != .stay
-            }
-            .onEnded { v in
-                armed = false
-                switch CardDrag.end(moved: v.translation, predicted: v.predictedEndTranslation, height: height) {
-                case .open: if let t = way.deck.map({ $0.titles[$0.index] }) { open(t, height: height) }
-                case .close: close()
-                case .stay: withAnimation(Motion.pick(Motion.quick, reduce: reduceMotion)) { drag = 0 }
-                }
-            }
+    private func one(_ t: TitleRef, card: CGRect, screen: CGSize, insets: EdgeInsets) -> some View {
+        let middle = t.id == (at ?? deck.shown)
+        return DeckCard(title: t, middle: middle, card: card, screen: screen, insets: insets, full: middle && way.deck?.full == true, pulled: $pulled, out: $out, close: close)
+            .frame(width: card.width, height: screen.height)
+            .zIndex(middle ? 1 : 0).allowsHitTesting(middle)
+            .accessibilityAction(named: tr("Next title")) { step(1) }
+            .accessibilityAction(named: tr("Previous title")) { step(-1) }
+    }
+
+    /// The poster of this title in the row, where it is on the screen.
+    private func frame(_ id: String) -> CGRect? {
+        guard let f = way.posters["\(deck.row)|\(id)"], let window = System.window?.bounds, window.intersects(f) else { return nil }
+        return f
     }
 
     private func step(_ by: Int) {
@@ -92,68 +81,151 @@ struct CardDeckPage: View {
     }
 
     private func close() {
-        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { risen = false; drag = 0 } completion: { way.deck = nil }
-    }
-
-    /// The card grows to the page's size, and the page is there in its place.
-    private func open(_ t: TitleRef, height: CGFloat) {
-        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { grows = !reduceMotion; drag = 0 } completion: {
-            var still = Transaction()
-            still.disablesAnimations = true
-            withTransaction(still) { way.pullUp(t) }
-            way.deck = nil
-        }
+        poster = frame(at ?? deck.shown)
+        withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { grown = 0; pulled = 0 } completion: { way.deck = nil }
     }
 }
 
+/// The cards growing out of a poster: all of them shrunk to it and cut to its shape, its own picture over them while they are small.
+/// Without a poster to go by they come up from below.
+private struct CardGrows: ViewModifier, @MainActor Animatable {
+    var grown: CGFloat
+    let card: CGRect
+    let poster: CGRect?
+    let art: String?
+
+    var animatableData: CGFloat {
+        get { grown }
+        set { grown = newValue }
+    }
+
+    private func between(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * grown }
+
+    func body(content: Content) -> some View {
+        let from = poster ?? card.offsetBy(dx: 0, dy: card.height * 1.1)
+        let window = CGRect(x: between(from.minX, card.minX), y: between(from.minY, card.minY), width: between(from.width, card.width), height: between(from.height, card.height))
+        let scale = window.width / card.width, settled = grown >= 1
+        content
+            .scaleEffect(scale, anchor: .topLeading)
+            .offset(x: window.minX - card.minX * scale, y: window.minY - card.minY * scale)
+            // Once there, the middle card may widen to the whole screen: nothing is cut then.
+            .mask(alignment: .topLeading) {
+                if settled { Rectangle() } else {
+                    RoundedRectangle(cornerRadius: between(Theme.poster, 30)).frame(width: window.width, height: max(0, window.height)).offset(x: window.minX, y: window.minY)
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                if poster != nil, !settled {
+                    Art(url: art, side: card.height * 0.5, without: "")
+                        .frame(width: window.width, height: max(0, window.height)).clipShape(.rect(cornerRadius: between(Theme.poster, 30)))
+                        .offset(x: window.minX, y: window.minY).opacity(Double(max(0, 1 - grown * 1.8))).allowsHitTesting(false)
+                }
+            }
+    }
+}
+
+/// Where a drag over a card comes to rest.
+private struct CardRests: ScrollTargetBehavior {
+    let began: CGFloat
+    let rise: CGFloat
+
+    func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
+        target.rect.origin.y = CardLift.rest(aim: target.rect.minY, began: began, rise: rise)
+    }
+}
+
+/// One title as a card: its picture, and a panel over its foot that is drawn up over it. Drawn up, the card is the whole screen.
 private struct DeckCard: View {
     let title: TitleRef
     let middle: Bool
-    let width: CGFloat
-    let height: CGFloat
+    let card: CGRect
+    let screen: CGSize
+    let insets: EdgeInsets
+    let full: Bool
+    @Binding var pulled: CGFloat
+    @Binding var out: Bool
     let close: () -> Void
-    let open: () -> Void
     @Environment(AppModel.self) private var app
     @Environment(\.dynamicTypeSize) private var size
     @State private var desk: TitleDesk?
     @State private var place = UUID()
     @State private var opens = false
+    @State private var sheet: TitleSheet?
+    @State private var scroll = ScrollPosition(edge: .top)
+    /// How far it is scrolled.
+    @State private var lift: CGFloat = 0
+    /// Where the last drag began.
+    @State private var began: CGFloat = 0
+    @State private var held = false
 
     private var failed: Bool { desk?.title.failed == true && desk?.title.meta == nil }
     private var spot: TrailerStage.Spot { .init(place: place, title: title.id) }
     private var ref: TitleRef { desk?.title.ref ?? title }
+    private var kid: Bool { app.active?.kid == true }
+    /// Very large words get more of the card.
+    private var art: CGFloat { (card.height * (size.isAccessibilitySize ? 0.3 : 0.5)).rounded() }
+    /// The panel stops below the two buttons at the top.
+    private var head: CGFloat { insets.top + 58 }
+    private var rise: CGFloat { max(1, card.minY + art - head) }
+    private var far: CGFloat { min(1, max(0, lift / rise)) }
 
     var body: some View {
-        // Very large words get more of the card, and stop growing where they still fit; the full page has them at their size.
-        let art = (height * (size.isAccessibilitySize ? 0.3 : 0.5)).rounded(), picture = Portraits.shared.picture(title, app.browse)
-        VStack(spacing: 0) {
-            Art(url: picture?.url ?? ref.backdrop, or: ref.backdrop, side: height * 0.9, without: ref.name)
-                .frame(width: width, height: art).clipped()
-                .overlay { if middle { TrailerBehind(spot: spot) } }
-                .overlay(alignment: .top) { top }
-                .overlay(alignment: .bottom) { sounds }
-            VStack(alignment: .leading, spacing: 10) {
-                Capsule().fill(Theme.inkSubtle).frame(width: 38, height: 4).frame(maxWidth: .infinity).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: ref.name).font(.title2.bold()).foregroundStyle(Theme.ink).lineLimit(2)
-                    Text(verbatim: desk?.facts(kid: false) ?? TitleLine.words(kind: title.isMovie ? tr("Movie") : tr("TV show"), genres: title.genres.map(GenreNames.shown), year: title.releaseInfo, length: nil, rated: nil, seen: nil))
-                        .font(.footnote).foregroundStyle(Theme.inkMuted).lineLimit(2).contentTransition(.opacity)
+        let p = far, down = max(0, -lift)
+        let width = card.width + (screen.width - card.width) * p
+        // What the card covers now: its place in the row of cards, widening to the screen.
+        let top = card.minY * (1 - p) + down, bottom = card.maxY + (screen.height - card.maxY) * p + down
+        let shape = UnevenRoundedRectangle(topLeadingRadius: 30 * (1 - p), bottomLeadingRadius: 30 * (1 - p), bottomTrailingRadius: 30 * (1 - p), topTrailingRadius: 30 * (1 - p))
+        ZStack(alignment: .top) {
+            shape.fill(Theme.surface).frame(width: width, height: max(0, bottom - top)).offset(y: top)
+            picture(width: width, dim: p).offset(y: top)
+            ScrollView {
+                VStack(spacing: 0) {
+                    // The picture shows through here, and what is pressed on it lies on the panel's edge.
+                    Color.clear.frame(height: card.minY + art).contentShape(.rect)
+                        .overlay(alignment: .bottom) { sounds.frame(width: card.width).opacity(Double(1 - p * 2)) }
+                    panel(width: width)
+                        .frame(minHeight: screen.height - head, alignment: .top)
+                        .background(Theme.surface, in: .rect(topLeadingRadius: 22 * p, topTrailingRadius: 22 * p))
                 }
-                .padding(.horizontal, Theme.inset)
-                if let desk { TitleButtons(desk: desk, trailer: false) } else { TitleButtons.room }
-                Text(verbatim: desk?.title.story ?? title.description ?? "").font(.subheadline).foregroundStyle(Theme.ink.opacity(0.75))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.horizontal, Theme.inset).clipped()
-                Group {
-                    // A show whose details couldn't be had has no episode to play: it is asked for again.
-                    if !title.isMovie, let desk, failed { MainButton(tr("Try again"), symbol: "arrow.clockwise") { desk.retry(app) } } else { play }
-                }
-                .padding(.horizontal, Theme.inset).padding(.bottom, 14)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.top, 8)
+            .scrollPosition($scroll)
+            .scrollTargetBehavior(CardRests(began: began, rise: rise))
+            .scrollBounceBehavior(.always).scrollIndicators(.hidden)
+            .frame(width: screen.width, height: screen.height)
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
+                lift = y
+                guard middle else { return }
+                pulled = max(0, -y)
+                if (y > 2) != out { out = y > 2 }
+            }
+            .onScrollPhaseChange { was, phase, context in
+                let y = context.geometry.contentOffset.y + context.geometry.contentInsets.top
+                if phase == .interacting { began = max(0, y); held = true }
+                // Let go of far enough below its place, or thrown there.
+                if held, phase != .interacting, CardLift.closes(pull: -y, began: began) { held = false; close() }
+                if phase == .idle { held = false; if middle { Way.shared.deck?.full = y >= rise - 2 } }
+            }
+            // The card's own shape: a press beside it isn't a press on it.
+            .mask(alignment: .top) { shape.frame(width: width, height: max(0, bottom - top)).offset(y: top) }
+            play.padding(.horizontal, Theme.inset).padding(.top, 10).padding(.bottom, 14 + max(0, insets.bottom - 14) * p)
+                .frame(width: width)
+                .background(LinearGradient(colors: [Theme.surface.opacity(0), Theme.surface], startPoint: .top, endPoint: .init(x: 0.5, y: 0.25)))
+                .clipShape(.rect(bottomLeadingRadius: 30 * (1 - p), bottomTrailingRadius: 30 * (1 - p)))
+                .frame(height: screen.height, alignment: .bottom).offset(y: bottom - screen.height)
+            // Scrolled on past the full view, the words go under the buttons.
+            Theme.surface.frame(width: screen.width, height: head).mask(LinearGradient(stops: [.init(color: .black, location: 0.7), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+                .opacity(Double(min(1, max(0, (lift - rise) / 30)))).allowsHitTesting(false)
+            bar(p).frame(width: width).offset(y: top + insets.top * p)
         }
+        .frame(width: card.width, height: screen.height, alignment: .top)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .background(Theme.surface).clipShape(.rect(cornerRadius: 30))
-        .contentShape(.rect(cornerRadius: 30))
+        .sheet(item: $sheet) { s in if let desk { TitleSheetPage(sheet: s, desk: desk).environment(app).says(app) } }
+        .modifier(AnimeSeasons(desk: desk))
+        .onAppear { if full { scroll.scrollTo(y: rise) } }
+        // A card that is swiped away is a card again when it is come back to.
+        .onChange(of: middle) { _, on in if !on { scroll.scrollTo(y: 0) } }
+        .sensoryFeedback(.impact(weight: .light), trigger: far >= 1) { _, on in on }
         .onChange(of: app.playback == nil) { _, closed in if closed, middle { desk?.filmOver(app, seen: true) } }
         .task(id: middle) {
             // Cards that are only passed ask for nothing.
@@ -163,19 +235,58 @@ private struct DeckCard: View {
             desk?.open(app)
         }
         .onChange(of: Reach.shared.on) { _, on in if on, middle, failed { desk?.retry(app) } }
-        .playsTrailer(middle ? title : nil, in: middle ? spot : nil, after: .seconds(1), rests: middle, card: true) { await desk?.trailerIds(app) ?? [] }
+        .playsTrailer(middle ? title : nil, in: middle ? spot : nil, after: .seconds(1), rests: middle && sheet == nil && p < 1, card: true) { await desk?.trailerIds(app) ?? [] }
     }
 
-    private var top: some View {
-        HStack {
-            RoundButton("chevron.down", tr("Close"), go: close)
-            Spacer()
-            ShareLink(item: SharedTitle(type: ref.type, id: desk?.title.meta?.id ?? ref.id).address) {
-                Image(systemName: "square.and.arrow.up").font(.body.weight(.semibold)).frame(width: 44, height: 44).background(.black.opacity(0.45), in: .circle)
+    private func picture(width: CGFloat, dim: CGFloat) -> some View {
+        let shown = Portraits.shared.picture(title, app.browse), tall = art + card.minY * far
+        return Art(url: shown?.url ?? ref.backdrop, or: ref.backdrop, side: card.height * 0.9, without: ref.name)
+            .frame(width: width, height: tall).clipped()
+            .overlay { if middle { TrailerBehind(spot: spot) } }
+            .overlay { Color.black.opacity(0.6 * Double(dim)) }
+            .clipShape(.rect(topLeadingRadius: 30 * (1 - dim), topTrailingRadius: 30 * (1 - dim)))
+            .allowsHitTesting(false)
+    }
+
+    /// What is on the panel. Its words are as wide as the card is.
+    private func panel(width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Capsule().fill(Theme.inkSubtle).frame(width: 38, height: 4).frame(maxWidth: .infinity).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: ref.name).font(.title2.bold()).foregroundStyle(Theme.ink).lineLimit(2)
+                Text(verbatim: desk?.facts(kid: false) ?? TitleLine.words(kind: title.isMovie ? tr("Movie") : tr("TV show"), genres: title.genres.map(GenreNames.shown), year: title.releaseInfo, length: nil, rated: nil, seen: nil))
+                    .font(.footnote).foregroundStyle(Theme.inkMuted).lineLimit(2).contentTransition(.opacity)
             }
-            .foregroundStyle(.white).accessibilityLabel(tr("Share"))
+            .padding(.horizontal, Theme.inset)
+            if let desk { TitleButtons(desk: desk, trailer: false) } else { TitleButtons.room }
+            if middle, let desk, !failed {
+                VStack(alignment: .leading, spacing: Theme.rows) { TitleBody(desk: desk, sheet: $sheet) }
+                    .environment(\.pageWidth, width)
+            } else {
+                Text(verbatim: title.description ?? "").font(.subheadline).foregroundStyle(Theme.ink.opacity(0.75)).lineLimit(6).padding(.horizontal, Theme.inset)
+            }
+        }
+        .padding(.top, 8).padding(.bottom, 110)
+        .frame(width: width, alignment: .top)
+        .accessibilityAction(named: tr("View details")) { withAnimation(Motion.open) { scroll.scrollTo(y: rise) } }
+    }
+
+    private func bar(_ p: CGFloat) -> some View {
+        HStack {
+            // Opened out, it goes back to the card the way it came; on the card, it closes.
+            RoundButton("chevron.down", tr("Close")) {
+                if lift > 2 { Way.shared.deck?.full = false; withAnimation(Motion.pick(Motion.open, reduce: System.reducesMotion)) { scroll.scrollTo(y: 0) } } else { close() }
+            }
+            Spacer()
+            ShareLink(item: SharedTitle(type: ref.type, id: desk?.title.meta?.id ?? ref.id).address) { round("square.and.arrow.up") }
+                .foregroundStyle(.white).accessibilityLabel(tr("Share"))
+            if p >= 1, let desk, !kid, !failed { TitleMore(desk: desk).labelStyle(.iconOnly).font(.body.weight(.semibold)).frame(width: 44, height: 44).background(.black.opacity(0.45), in: .circle).foregroundStyle(.white).transition(.opacity) }
         }
         .padding(12)
+    }
+
+    private func round(_ symbol: String) -> some View {
+        Image(systemName: symbol).font(.body.weight(.semibold)).frame(width: 44, height: 44).background(.black.opacity(0.45), in: .circle)
     }
 
     private var sounds: some View {
@@ -200,32 +311,12 @@ private struct DeckCard: View {
         .padding(12)
     }
 
-    private var play: some View {
-        let act = desk?.act(app) ?? MainAct(film: title.isMovie, episode: nil, begun: false)
-        return MainButton(act.words, symbol: act.symbol, busy: desk?.title.meta == nil && !title.isMovie) { desk?.play(app) }
-            .contextMenu { Button(tr("Sources"), systemImage: "list.bullet") { desk?.play(app, list: true) } }
-            .accessibilityAction(named: tr("View details"), open)
-    }
-}
-
-/// A page pulled up from a card: pulled down at its top, it goes back to it.
-struct PullsBack: ViewModifier {
-    let from: Bool
-    @State private var pull = PullBack()
-    @State private var left = false
-
-    func body(content: Content) -> some View {
-        if from {
-            content
-            .onScrollPhaseChange { _, phase, context in
-                if phase == .interacting { pull.touched(at: context.geometry.contentOffset.y + context.geometry.contentInsets.top) } else { pull.ended() }
-            }
-            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < -PullBack.far } action: { _, far in
-                guard far, pull.goes(at: -PullBack.far - 1), !left else { return }
-                left = true
-                Way.shared.back()
-            }
-            .sensoryFeedback(.impact(weight: .light), trigger: left)
-        } else { content }
+    @ViewBuilder private var play: some View {
+        // A show whose details couldn't be had has no episode to play: it is asked for again.
+        if !title.isMovie, let desk, failed { MainButton(tr("Try again"), symbol: "arrow.clockwise") { desk.retry(app) } } else {
+            let act = desk?.act(app) ?? MainAct(film: title.isMovie, episode: nil, begun: false)
+            MainButton(act.words, symbol: act.symbol, busy: desk?.title.meta == nil && !title.isMovie) { desk?.play(app) }
+                .contextMenu { Button(tr("Sources"), systemImage: "list.bullet") { desk?.play(app, list: true) } }
+        }
     }
 }
