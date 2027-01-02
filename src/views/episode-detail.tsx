@@ -16,6 +16,7 @@ import { useOmdbScores, omdbScores as fetchOmdbScores } from "@/lib/providers/om
 import { backupEpisodeScores } from "@/lib/providers/imdb-scores";
 import { useTmdbImdbId } from "@/lib/providers/tmdb";
 import { HeroRatings } from "@/views/detail/hero-ratings";
+import { SunkPicture } from "@/components/sunk-picture";
 import { CastCard } from "@/views/detail/cast-card";
 import { Row } from "@/components/row";
 import { BackToTop } from "@/components/back-to-top";
@@ -252,19 +253,19 @@ export function EpisodeDetailView({
       <section className="relative">
         <div
           data-tauri-drag-region
-          className="harbor-bleed-stremio relative h-[78vh] min-h-[640px] overflow-hidden"
+          className="harbor-bleed-stremio relative h-[78vh] min-h-[640px]"
         >
-          {background && (
-            <img
-              src={background}
-              alt=""
-              decoding="async"
-              fetchPriority="high"
-              className={`absolute inset-0 h-full w-full object-cover ${artworkHidden ? "scale-105 blur-[24px]" : ""}`}
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 via-45% to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-canvas/85 via-canvas/35 to-transparent" />
+          <SunkPicture>
+            {background && (
+              <img
+                src={background}
+                alt=""
+                decoding="async"
+                fetchPriority="high"
+                className={`absolute inset-0 h-full w-full object-cover ${artworkHidden ? "scale-105 blur-[24px]" : ""}`}
+              />
+            )}
+          </SunkPicture>
 
           <div className="absolute inset-x-0 bottom-0 px-12 pb-14">
             <div className="max-w-3xl">
@@ -328,7 +329,7 @@ export function EpisodeDetailView({
         </div>
       </section>
 
-      <div className="flex flex-col gap-16 px-12 pb-24 pt-14">
+      <div className="relative flex flex-col gap-16 px-12 pb-24 pt-14">
         {episodeData.overview && <Synopsis text={episodeData.overview} />}
 
         {episodeData.guestStars && episodeData.guestStars.length > 0 && (

@@ -318,7 +318,7 @@ export function Movies({ active = true }: { active?: boolean }) {
     >
       <ScrollRootContext.Provider value={scrollEl}>
         {!mac && <CinemaHero slides={shownHero} eyebrow={t("Featured tonight")} />}
-        <div className="mac-pad relative flex w-full flex-col gap-12 px-12 pb-32 pt-12">
+        <div className="over-sunk-picture mac-pad relative flex w-full flex-col gap-12 px-12 pb-32 pt-12">
           {mac && <MacPageHero metas={shownHero} pull="-mt-12" />}
           <CatalogCustomizeBar
             editMode={pageRows.editMode}

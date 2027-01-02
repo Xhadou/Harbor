@@ -1488,7 +1488,7 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
       className="mac-pad flex-1 overflow-y-auto overflow-x-hidden px-5 pt-24 pb-14 sm:px-8 lg:px-12 lg:pt-28"
     >
       <ScrollRootContext.Provider value={scrollEl}>
-        <div {...contentDrag} className="relative flex flex-col gap-12">
+        <div {...contentDrag} className="over-sunk-picture relative flex flex-col gap-12">
           <div className={tmdbNudgePosition}>
             <div className="pointer-events-auto">
               <TmdbNudge suppress={tmdbProvidedByAddon || settings.homeMode === "classic"} />
@@ -1536,6 +1536,7 @@ export function Home({ active = true, onReady }: { active?: boolean; onReady?: (
                     fullQuality={settings.heroFullQuality}
                     playTrailers={settings.heroTrailers}
                     bottomAlign
+                    sinks={mac && heroFull}
                     playSquare={!!homeRowsCustom.playButtonSquare}
                     moreInfo={!!homeRowsCustom.secondaryMoreInfo}
                   />

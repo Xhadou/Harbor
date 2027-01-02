@@ -27,6 +27,7 @@ const SOURCE_ICON: Record<string, string> = {
 
 const ROUNDED_ICON = new Set(["TMDB", "Simkl"]);
 import { MacHeroFoot } from "@/components/hero/mac-hero-foot";
+import { SunkPicture } from "@/components/sunk-picture";
 import { MetaAwardsCorner } from "@/components/meta-awards-corner";
 import { RtBadge } from "@/components/rt-badge";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
@@ -80,6 +81,7 @@ export const Hero = memo(function Hero({
   playSquare = false,
   moreInfo = false,
   playOpensTitle = false,
+  sinks = false,
   onTrailerPlaying,
 }: {
   meta: Meta;
@@ -96,6 +98,8 @@ export const Hero = memo(function Hero({
   /** For a page whose titles cannot be started from here (Anime picks its
    * episode on the title page): the hero then offers the title page only. */
   playOpensTitle?: boolean;
+  /** The picture runs on behind the rows that follow (`SunkPicture`). */
+  sinks?: boolean;
   /** Told when this slide's trailer comes on screen and when it leaves. */
   onTrailerPlaying?: (playing: boolean) => void;
 }) {
@@ -334,14 +338,8 @@ export const Hero = memo(function Hero({
 
   const actionRadius = playSquare ? "rounded-md" : "rounded-full";
 
-  return (
-    <section
-      onContextMenu={onContextMenu}
-      ref={sectionRef}
-      onClick={() => openMeta({ ...meta, logo: logo ?? meta.logo })}
-      className={`harbor-hero-stage group relative cursor-pointer overflow-hidden bg-canvas ${full ? `${HERO_FULL_HEIGHT} min-h-[640px] rounded-none` : "h-[560px] rounded-2xl"}`}
-      style={{ isolation: "isolate" }}
-    >
+  const artwork = (
+    <>
       {bg && loadBackdrop && (
         <img
           src={bg}
@@ -349,17 +347,29 @@ export const Hero = memo(function Hero({
           decoding="async"
           fetchPriority={active ? "high" : "low"}
           className={`absolute object-cover transition-opacity duration-500 ${full ? "inset-0 h-full w-full rounded-none" : "inset-[2px] h-[calc(100%-4px)] w-[calc(100%-4px)] rounded-[26px]"}`}
-          style={{ opacity: wantsPlayback && videoReady ? 0 : 0.9 }}
+          style={{ opacity: trailerShowing ? 0 : sinks ? 1 : 0.9 }}
         />
       )}
       {trailerInfo && (
         <div
           className={`pointer-events-none absolute overflow-hidden transition-opacity duration-500 ${full ? "inset-0 rounded-none" : "inset-[2px] rounded-[26px]"}`}
-          style={{ opacity: wantsPlayback && videoReady ? 1 : 0 }}
+          style={{ opacity: trailerShowing ? 1 : 0 }}
         >
           <div ref={slot} className="absolute inset-0" />
         </div>
       )}
+    </>
+  );
+
+  return (
+    <section
+      onContextMenu={onContextMenu}
+      ref={sectionRef}
+      onClick={() => openMeta({ ...meta, logo: logo ?? meta.logo })}
+      className={`harbor-hero-stage group relative cursor-pointer bg-canvas ${sinks ? "" : "overflow-hidden"} ${full ? `${HERO_FULL_HEIGHT} min-h-[640px] rounded-none` : "h-[560px] rounded-2xl"}`}
+      style={{ isolation: "isolate" }}
+    >
+      {sinks ? <SunkPicture shade={settings.heroShadow / 100}>{artwork}</SunkPicture> : artwork}
       {audioHero && trailerInfo && videoReady && (wantsPlayback || ended) && (
         <button
           type="button"
@@ -393,15 +403,19 @@ export const Hero = memo(function Hero({
           )}
         </button>
       )}
-      <div
-        data-hero-shade="side"
-        className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/85 via-50% to-transparent rtl:bg-gradient-to-l"
-        style={{ opacity: settings.heroShadow / 100 }}
-      />
-      <div
-        data-hero-shade="bottom"
-        className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-canvas via-canvas/70 via-50% to-transparent"
-      />
+      {!sinks && (
+        <>
+          <div
+            data-hero-shade="side"
+            className="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/85 via-50% to-transparent rtl:bg-gradient-to-l"
+            style={{ opacity: settings.heroShadow / 100 }}
+          />
+          <div
+            data-hero-shade="bottom"
+            className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-canvas via-canvas/70 via-50% to-transparent"
+          />
+        </>
+      )}
       {/* The Mac hero says what a title won on its page, not in a corner that
           the page's own controls sit over. */}
       {!mac && <MetaAwardsCorner meta={meta} imdbId={resolvedImdb} />}

@@ -171,7 +171,7 @@ export function Kids({ active = true }: { active?: boolean }) {
       >
         <ScrollRootContext.Provider value={scrollEl}>
           {!mac && <CinemaHero slides={hero} eyebrow={t("Just for kids")} />}
-          <div className="mac-pad relative flex w-full flex-col gap-12 px-12 pb-32 pt-12">
+          <div className="over-sunk-picture mac-pad relative flex w-full flex-col gap-12 px-12 pb-32 pt-12">
             {mac && <MacPageHero metas={hero} pull="-mt-12" />}
             <KidsContinue />
             <CatalogRows

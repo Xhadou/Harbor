@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PickCard } from "@/components/pick-card";
+import { SunkPicture } from "@/components/sunk-picture";
 import { fetchAddonCatalogPage, fetchAddonMeta } from "@/lib/addons";
 import { narrowMediaType, type Meta, type MetaType } from "@/lib/cinemeta";
 import { errorForLog, urlForLog } from "@/lib/log-safe";
@@ -143,29 +144,29 @@ export function AddonCollectionView({ meta }: { meta: Meta }) {
       data-rail-flush
       className="relative flex min-h-0 flex-1 flex-col overflow-y-auto"
     >
-      {(heroBg || meta.poster) && (
-        <div
-          aria-hidden
-          className="harbor-bleed-stremio pointer-events-none absolute inset-x-0 top-0 -z-10 h-[82vh] min-h-[600px] overflow-hidden"
-        >
-          {heroBg ? (
-            <img src={heroBg} alt="" className="h-full w-full scale-105 object-cover" />
-          ) : (
-            <div
-              className="h-full w-full scale-125"
-              style={{
-                backgroundImage: `url(${meta.poster})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                filter: "blur(64px) saturate(1.35)",
-              }}
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 to-canvas/5" />
-          <div className="absolute inset-0 bg-gradient-to-r from-canvas/92 via-canvas/35 to-transparent" />
-        </div>
-      )}
-      <div className="relative px-12 pt-28">
+      <div className="relative isolate px-12 pt-28">
+        {(heroBg || meta.poster) && (
+          <div
+            aria-hidden
+            className="harbor-bleed-stremio pointer-events-none absolute inset-0 -z-10"
+          >
+            <SunkPicture>
+              {heroBg ? (
+                <img src={heroBg} alt="" className="h-full w-full scale-105 object-cover" />
+              ) : (
+                <div
+                  className="h-full w-full scale-125"
+                  style={{
+                    backgroundImage: `url(${meta.poster})`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    filter: "blur(64px) saturate(1.35)",
+                  }}
+                />
+              )}
+            </SunkPicture>
+          </div>
+        )}
         <div className="mt-16 flex items-end gap-7 pb-2">
           {meta.poster && (
             <img
@@ -198,7 +199,7 @@ export function AddonCollectionView({ meta }: { meta: Meta }) {
         </div>
       </div>
 
-      <div className="px-12 pb-16 pt-10">
+      <div className="relative px-12 pb-16 pt-10">
         {count > 0 && (
           <h2 className="mb-4 text-[13px] font-bold uppercase tracking-[0.2em] text-ink-subtle">
             {t("Titles")}

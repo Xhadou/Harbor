@@ -36,6 +36,7 @@ export function MacPageHero({
         fullQuality={settings.heroFullQuality}
         bottomAlign
         playOpensTitle={playOpensTitle}
+        sinks
       />
       {children}
     </div>

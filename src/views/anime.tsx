@@ -940,7 +940,7 @@ export function AnimeView({ active = true }: { active?: boolean }) {
       className="mac-pad flex-1 overflow-y-auto overflow-x-hidden px-12 pt-28 pb-14"
     >
       <ScrollRootContext.Provider value={scrollEl}>
-        <div {...contentDrag} className="flex flex-col gap-12">
+        <div {...contentDrag} className="over-sunk-picture flex flex-col gap-12">
           {announcement ? (
             <AnnouncementHero
               announcement={announcement}

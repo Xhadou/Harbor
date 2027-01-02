@@ -171,6 +171,7 @@ import type { DetailSection } from "./detail/content-rails";
 import { DetailLayoutEditor } from "./detail/layout-editor";
 import { EpisodeDownloadButton } from "./detail/episode-download-button";
 import { HeroBackdrop } from "@/components/hero-backdrop";
+import { SunkPicture } from "@/components/sunk-picture";
 import { isTitleUpcoming } from "./detail/helpers";
 import { joinById } from "@/lib/join-by-id";
 import { AccoladeBadges } from "./detail/accolade-badges";
@@ -2491,6 +2492,7 @@ export function DetailView({
       : undefined;
   const mac = isHarborDesktop();
   const [heroArtDrawn, setHeroArtDrawn] = useState(false);
+  const [heroRoom, setHeroRoom] = useState<HTMLElement | null>(null);
   const markHeroArtDrawn = useCallback(() => setHeroArtDrawn(true), []);
   const toggleTitleWatchlist = () =>
     toggleWatchlist({
@@ -2758,44 +2760,46 @@ export function DetailView({
       )}
       <section className="relative">
         <div
+          ref={setHeroRoom}
           data-tauri-drag-region
           data-tv-hero-zone
-          className="harbor-bleed-stremio relative h-[78vh] min-h-[640px] overflow-hidden"
+          className="harbor-bleed-stremio relative h-[78vh] min-h-[640px]"
         >
-          {mac && meta.poster && <TitleHeroWash src={meta.poster} covered={heroArtDrawn} />}
-          {carouselOn ? (
-            backdropPool.map((b, i) => (
-              <img
-                key={b}
-                src={b}
-                alt=""
-                decoding="async"
-                fetchPriority={i === 0 ? "high" : "low"}
-                loading={i < 3 ? "eager" : "lazy"}
-                onLoad={i === backdropIdx ? markHeroArtDrawn : undefined}
-                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${i === backdropIdx ? "opacity-100" : "opacity-0"}`}
+          <SunkPicture>
+            {mac && meta.poster && <TitleHeroWash src={meta.poster} covered={heroArtDrawn} />}
+            {carouselOn ? (
+              backdropPool.map((b, i) => (
+                <img
+                  key={b}
+                  src={b}
+                  alt=""
+                  decoding="async"
+                  fetchPriority={i === 0 ? "high" : "low"}
+                  loading={i < 3 ? "eager" : "lazy"}
+                  onLoad={i === backdropIdx ? markHeroArtDrawn : undefined}
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ${i === backdropIdx ? "opacity-100" : "opacity-0"}`}
+                />
+              ))
+            ) : backdrop ? (
+              <HeroBackdrop
+                url={backdrop}
+                fallbacks={backdropPool}
+                fullQuality={settings.heroFullQuality}
+                onDrawn={markHeroArtDrawn}
               />
-            ))
-          ) : backdrop ? (
-            <HeroBackdrop
-              url={backdrop}
-              fallbacks={backdropPool}
-              fullQuality={settings.heroFullQuality}
-              onDrawn={markHeroArtDrawn}
-            />
-          ) : (
-            <div className="absolute inset-0 animate-pulse bg-white/[0.02]" />
-          )}
-          {settings.detailTrailerAutoplay && trailerCandidate && (
-            <DetailHeroTrailer
-              candidateIds={trailerCandidates}
-              // Only for the page in front: kept behind the source picker or the player, a
-              // hidden page's video plays on, sound and all.
-              paused={trailerOpen || topKind !== "meta"}
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/55 via-45% to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-r rtl:bg-gradient-to-l from-canvas/85 via-canvas/35 to-transparent" />
+            ) : (
+              <div className="absolute inset-0 animate-pulse bg-white/[0.02]" />
+            )}
+            {settings.detailTrailerAutoplay && trailerCandidate && (
+              <DetailHeroTrailer
+                candidateIds={trailerCandidates}
+                controlsIn={heroRoom}
+                // Only for the page in front: kept behind the source picker or the player, a
+                // hidden page's video plays on, sound and all.
+                paused={trailerOpen || topKind !== "meta"}
+              />
+            )}
+          </SunkPicture>
 
           <div className="mac-pad absolute inset-x-0 bottom-0 px-12 pb-14">
             <div ref={meta.type === "movie" && !liveContext ? movieContextRef : undefined}>
@@ -3193,7 +3197,7 @@ export function DetailView({
 
       <div
         {...contentDrag}
-        className="mac-pad mac-title-body flex flex-col gap-16 px-12 pb-24 pt-14"
+        className="mac-pad mac-title-body relative flex flex-col gap-16 px-12 pb-24 pt-14"
       >
         {(overview || hasHeroAside) && (
           <div

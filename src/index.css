@@ -209,29 +209,74 @@ html[data-look="harbor"] [data-mac-bleed] [data-hero-shade="side"] {
       transparent 86%
     );
 }
-/* Home's hero carries less text over calmer art and keeps a lighter shade. */
-html[data-look="harbor"] [data-mac-bleed] .harbor-hero-full [data-hero-shade="side"] {
-  background:
-    radial-gradient(
-      115% 85% at 0% 100%,
-      rgb(0 0 0 / 0.78) 0%,
-      rgb(0 0 0 / 0.56) 38%,
-      rgb(0 0 0 / 0.2) 62%,
-      transparent 80%
-    ),
-    linear-gradient(
-      to right,
-      rgb(0 0 0 / 0.5) 0%,
-      rgb(0 0 0 / 0.42) 40%,
-      rgb(0 0 0 / 0.14) 68%,
-      transparent 82%
-    );
+/* A big picture that runs on below its own room, behind the rows or text that follow
+   (src/components/sunk-picture.tsx): three tenths taller, dark where those are and the page's
+   own colour at the very foot. The foot's steps are eased at both ends; a straight ramp shows
+   as a line where it stops. */
+.sunk-picture {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 130%;
+  overflow: clip;
+  pointer-events: none;
+  view-timeline: --sunk-picture block;
 }
-/* Trim the last two pixel rows: under interface zoom the artwork can round a
-   pixel past its fade and leave a bright hairline above the first row. */
-html[data-look="harbor"] [data-mac-bleed] .harbor-hero-full .harbor-hero-stage {
-  clip-path: inset(0 0 2px 0);
+.sunk-picture > * {
+  position: absolute;
+  inset: 0;
 }
+.sunk-picture-foot {
+  background: linear-gradient(
+    to top,
+    var(--color-canvas) 3px,
+    color-mix(in srgb, var(--color-canvas) 97%, transparent) 7%,
+    color-mix(in srgb, var(--color-canvas) 89%, transparent) 14%,
+    color-mix(in srgb, var(--color-canvas) 74%, transparent) 22%,
+    color-mix(in srgb, var(--color-canvas) 56%, transparent) 30%,
+    color-mix(in srgb, var(--color-canvas) 36%, transparent) 40%,
+    color-mix(in srgb, var(--color-canvas) 18%, transparent) 52%,
+    color-mix(in srgb, var(--color-canvas) 6%, transparent) 66%,
+    transparent 80%
+  );
+}
+.sunk-picture-side {
+  --toward: to right;
+  background: linear-gradient(
+    var(--toward),
+    color-mix(in srgb, var(--color-canvas) 72%, transparent),
+    color-mix(in srgb, var(--color-canvas) 30%, transparent) 36%,
+    transparent 64%
+  );
+}
+[dir="rtl"] .sunk-picture-side {
+  --toward: to left;
+}
+/* It goes up two fifths slower than the page. The timeline runs from the picture's top edge
+   leaving the window to its bottom edge leaving, which is the picture's own height of
+   scrolling, so two fifths of that is 40%. No script: the web view moves it by itself. */
+@keyframes sunk-picture-lag {
+  to {
+    transform: translateY(40%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sunk-picture-art {
+      animation: sunk-picture-lag linear both;
+      animation-timeline: --sunk-picture;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+    }
+  }
+}
+/* A page's column whose picture is sunk: its parts lie over the picture's foot. In the base
+   layer, so a part with a position of its own keeps it. */
+@layer base {
+  .over-sunk-picture > * {
+    position: relative;
+  }
+}
+
 /* A little air between the hero and the first row. */
 html[data-look="harbor"] [data-mac-bleed] .harbor-hero-full {
   margin-bottom: -1.25rem;

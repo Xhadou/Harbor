@@ -38,6 +38,7 @@ export function HeroCarousel({
   playSquare = false,
   moreInfo = false,
   playOpensTitle = false,
+  sinks = false,
   onActive,
 }: {
   slides: Slide[];
@@ -49,6 +50,8 @@ export function HeroCarousel({
   playSquare?: boolean;
   moreInfo?: boolean;
   playOpensTitle?: boolean;
+  /** The picture runs on behind the rows that follow (`SunkPicture`). */
+  sinks?: boolean;
   /** The slide on show, for a caller that has something of its own to place over it. */
   onActive?: (index: number) => void;
 }) {
@@ -272,7 +275,7 @@ export function HeroCarousel({
         onPointerUp={billboard ? undefined : endDrag}
         onPointerCancel={billboard ? undefined : endDrag}
         onClickCapture={billboard ? undefined : onClickCapture}
-        className={`group relative overflow-hidden ${full ? "rounded-none" : "rounded-2xl"} ${
+        className={`group relative ${sinks ? "overflow-x-clip" : "overflow-hidden"} ${full ? "rounded-none" : "rounded-2xl"} ${
           billboard ? "" : dragging ? "cursor-grabbing" : "cursor-grab"
         } select-none`}
         style={{ touchAction: "pan-y" }}
@@ -321,6 +324,7 @@ export function HeroCarousel({
                     playSquare={playSquare}
                     moreInfo={moreInfo}
                     playOpensTitle={playOpensTitle}
+                    sinks={sinks}
                     onTrailerPlaying={isActive ? setTrailerOn : undefined}
                   />
                 ) : (

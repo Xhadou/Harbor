@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PickCard } from "@/components/pick-card";
+import { SunkPicture } from "@/components/sunk-picture";
 import type { Meta } from "@/lib/cinemeta";
 import { tmdbCollection, type TmdbCollection } from "@/lib/providers/tmdb";
 import { useSettings } from "@/lib/settings";
@@ -60,10 +61,10 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
       )}
       <div className="relative">
         {data?.backdrop && (
-          <div className="harbor-bleed-stremio pointer-events-none absolute inset-x-0 top-0 h-[560px] overflow-hidden">
-            <img src={data.backdrop} alt="" className="h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/70 to-canvas/10" />
-            <div className="absolute inset-0 bg-gradient-to-r from-canvas/90 via-canvas/25 to-transparent" />
+          <div className="harbor-bleed-stremio pointer-events-none absolute inset-0">
+            <SunkPicture>
+              <img src={data.backdrop} alt="" className="h-full w-full object-cover" />
+            </SunkPicture>
           </div>
         )}
         <div className="relative px-12 pt-28">
@@ -108,7 +109,7 @@ export function CollectionView({ collectionId }: { collectionId: number }) {
         </div>
       </div>
 
-      <div className="px-12 pb-16 pt-10">
+      <div className="relative px-12 pb-16 pt-10">
         {data && data.parts.length > 0 && (
           <h2 className="mb-4 text-[13px] font-bold uppercase tracking-[0.2em] text-ink-subtle">
             {t("Films")}

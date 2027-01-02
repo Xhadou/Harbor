@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Volume2, VolumeX } from "lucide-react";
 import {
   fetchFirstTrailer,
@@ -15,9 +16,12 @@ const VIDEO_CLASS = "absolute inset-0 h-full w-full object-cover";
 
 export function DetailHeroTrailer({
   candidateIds,
+  controlsIn,
   paused = false,
 }: {
   candidateIds: readonly string[];
+  /** Where the sound button goes: the picture itself is under its shade and takes no clicks. */
+  controlsIn: HTMLElement | null;
   paused?: boolean;
 }) {
   const t = useT();
@@ -62,17 +66,21 @@ export function DetailHeroTrailer({
         className="pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-700"
         style={{ opacity: wantsPlayback && ready ? 1 : 0 }}
       />
-      {wantsPlayback && ready && (
-        <button
-          type="button"
-          onClick={() => setMuted((m) => !m)}
-          aria-label={muted ? t("Unmute trailer") : t("Mute trailer")}
-          title={muted ? t("Unmute trailer") : t("Mute trailer")}
-          className="absolute bottom-8 end-8 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/75"
-        >
-          {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-        </button>
-      )}
+      {wantsPlayback &&
+        ready &&
+        controlsIn &&
+        createPortal(
+          <button
+            type="button"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? t("Unmute trailer") : t("Mute trailer")}
+            title={muted ? t("Unmute trailer") : t("Mute trailer")}
+            className="absolute bottom-8 end-8 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/75"
+          >
+            {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          </button>,
+          controlsIn,
+        )}
     </>
   );
 }

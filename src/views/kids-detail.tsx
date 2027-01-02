@@ -4,6 +4,7 @@ import { Play } from "@/components/icons/play-filled";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PickCard } from "@/components/pick-card";
 import { Row } from "@/components/row";
+import { SunkPicture } from "@/components/sunk-picture";
 import { meta as fetchMeta, narrowMediaType, type Meta } from "@/lib/cinemeta";
 import { useT } from "@/lib/i18n";
 import { episodesFromMeta } from "@/lib/kids-episodes";
@@ -92,17 +93,17 @@ export function KidsDetailView({
       data-mac-bleed="absolute"
       className="harbor-detail-enter absolute inset-0 overflow-y-auto overflow-x-hidden bg-canvas"
     >
-      <section className="relative h-[72vh] min-h-[520px] w-full overflow-hidden">
-        {backdrop && (
-          <img
-            src={backdrop}
-            alt=""
-            draggable={false}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-canvas via-canvas/45 via-45% to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-canvas/80 via-canvas/25 to-transparent rtl:bg-gradient-to-l" />
+      <section className="relative h-[72vh] min-h-[520px] w-full">
+        <SunkPicture>
+          {backdrop && (
+            <img
+              src={backdrop}
+              alt=""
+              draggable={false}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          )}
+        </SunkPicture>
         <div className="mac-pad absolute inset-x-0 bottom-0 flex flex-col items-start px-12 pb-10">
           {logo ? (
             <img
@@ -139,7 +140,7 @@ export function KidsDetailView({
         </div>
       </section>
 
-      <div className="mac-pad flex flex-col gap-12 px-12 pb-32 pt-6">
+      <div className="mac-pad relative flex flex-col gap-12 px-12 pb-32 pt-6">
         {meta.type === "series" && seasons.length > 0 && (
           <KidsEpisodes key={tvId ?? "own"} meta={meta} tvId={tvId} seasons={seasons} own={own} />
         )}
