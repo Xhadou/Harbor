@@ -1,5 +1,7 @@
 package app.harbor.tv
 
+import app.harbor.core.browse.Browsing
+import app.harbor.core.home.heroWatchable
 import app.harbor.core.base.tr
 import android.app.Application
 import androidx.compose.runtime.getValue
@@ -1054,6 +1056,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         prefs.edit().putString(DeviceOwner.LAST_PROFILE, p.syncId).apply()
         continueReady = false
         kidHero = emptyList()
+        homeHero = null
         // The TV's home screen would offer the last grown-up's titles to a child.
         if (p.kid) host.publishContinue(emptyList())
         val own = vault.stremioKey(sourceOf(p))
@@ -1123,6 +1126,7 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
         newEpisodes = emptyList()
         comingSoon = emptyList()
         kidHero = emptyList()
+        homeHero = null
         rows = emptyList()
     }
 
@@ -1520,6 +1524,11 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
             if (libraryOwner() != of) return@launch
             rows = homeRows(rows.firstOrNull { it.title.startsWith(BECAUSE) }, if (blind) rows.firstOrNull { it.title == YOUR_LIBRARY }?.items.orEmpty() else saved, popular.first, popular.second, rows)
             if (!blind) homeKept = null
+            if (popular.first != null || popular.second != null) {
+                val featured = withContext(Dispatchers.Default) { Browsing.of(null, tmdbKey()).heroWatchable(popularSlides(popular.first.orEmpty(), popular.second.orEmpty())) }
+                if (libraryOwner() != of) return@launch
+                homeHero = featured
+            }
             homeShort = !read || popular.first == null || popular.second == null
             // Two loads can overlap (right after a sign-in): one such row, never two of a name.
             val because = becauseYouWatched(shelfFor(active), rows.firstOrNull { it.title.startsWith(BECAUSE) })
@@ -1529,6 +1538,10 @@ class AppModel(app: Application, val host: AppHost) : AndroidViewModel(app) {
 
     /** The card with the focus, where it can be one of the Home kept from last time: that one isn't taken from under it. */
     private fun underRemote(): String? = if (homeKept == null) null else returnTo[Place.Home]?.substringAfter('/')
+
+    /** Home's big picture: popular films and series in turn, those that can be watched at home. Null until asked. */
+    var homeHero by mutableStateOf<List<Meta>?>(null)
+        private set
 
     /** The Kids hero's titles: the Mac's own kids lists, never the grown-ups' popular ones. */
     var kidHero by mutableStateOf<List<Meta>>(emptyList())

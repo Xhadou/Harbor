@@ -83,26 +83,24 @@ class HeroLists(
             HeroFeed.CLASSIC -> emptyList()
             HeroFeed.TRENDING -> if (!tmdb.hasKey) {
                 listOf("movie" to null, "series" to null, "movie" to "Drama", "movie" to "Comedy")
-                    .map { (type, genre) -> async { browsing.shown(quietly { browsing.cinemeta.top(type, genre) }.orEmpty()) } }.awaitAll()
+                    .map { (type, genre) -> async { browsing.heroWatchable(browsing.shown(quietly { browsing.cinemeta.top(type, genre) }.orEmpty())) } }.awaitAll()
             } else {
-                (0..3).map { i ->
+                (0..2).map { i ->
                     async {
                         val found = quietly {
                             when (i) {
                                 0 -> tmdb.trending("movie")
                                 1 -> tmdb.trending("tv")
-                                2 -> tmdb.movies("now_playing")
                                 else -> tmdb.shows("on_the_air")
                             }
                         }.orEmpty()
                         val only = browsing.options.homeLanguages
-                        found.filter { t -> !t.adult && t.meta.background != null && (only.isEmpty() || t.language?.let { it in only } != false) }
-                            .map { it.meta }
+                        browsing.heroWorthy(found.filter { t -> !t.adult && t.meta.background != null && (only.isEmpty() || t.language?.let { it in only } != false) })
                     }
                 }.awaitAll()
             }
-            HeroFeed.TRAKT -> tracked(HeroPlace.List_.TRAKT).let { listOf(it.first, it.second) }
-            HeroFeed.SIMKL -> tracked(HeroPlace.List_.SIMKL).let { listOf(it.first, it.second) }
+            HeroFeed.TRAKT -> tracked(HeroPlace.List_.TRAKT).let { listOf(browsing.heroWatchable(it.first), it.second) }
+            HeroFeed.SIMKL -> tracked(HeroPlace.List_.SIMKL).let { listOf(browsing.heroWatchable(it.first), it.second) }
         }
     }
 
