@@ -40,6 +40,7 @@
 **Files:** Create `P/Base/BecauseYouWatched.swift`, `ios/Tests/HarborPhoneTests/BecauseTests.swift`. Modify `P/Pages/Home/HomeParts.swift`, `P/Pages/Home/HomePage.swift`.
 
 **Produces:**
+
 - `enum Because { static let key = "because-you-watched"; static let least = 5; static let tries = 3 }`
 - `static func seeds(_ history: [LibraryEntry], held: Set<Place>) -> [LibraryEntry]` — newest first (begun or finished), one per title, no held ones, at most `tries`.
 - `static func picks(_ recommended: [TitleRef], seed: String, seen: SeenTitles, held: Set<Place>) -> [TitleRef]` — drops the seed, the watched and the held; empty when fewer than `least` remain.
@@ -55,6 +56,7 @@
 **Files:** Modify `P/Pages/Home/HomePage.swift`, `HomeParts.swift`, `P/Look/Hero.swift`, `Shelf.swift`, `Cards.swift`. Create `P/Look/Feature.swift`. Test `ios/Tests/HarborPhoneTests/HomeLookTests.swift`.
 
 **Produces (later tasks reuse all):**
+
 - `func heroHeight(_ page: CGFloat) -> CGFloat` → `max(500, (page * 0.72).rounded())`
 - `struct ContinueSplit { var lead: ContinueItem?; var tiles: [ContinueItem] }`, `init(_ items: [ContinueItem])` — one lead, at most two tiles.
 - `struct ContinueLead: View` (`kind:`, `title:`), used instead of `ContinueShelf` on Home and feeds; the heading opens the full list when there are more than one.
@@ -70,6 +72,7 @@
 **Files:** Create `P/Pages/Title/CardDeck.swift`, `CardDeckPage.swift`, `ios/Tests/HarborPhoneTests/CardDeckTests.swift`. Modify `P/Base/Way.swift`, `P/Pages/MainTabs.swift`, `P/Look/Shelf.swift`, `Cards.swift`, `P/Pages/Trailers/TrailerStage.swift`, `P/Pages/Title/TitlePage.swift`, `HomePage.swift`, `DiscoverPage.swift`.
 
 **Produces:**
+
 - `struct CardDeck: Equatable { var titles: [TitleRef]; var index: Int; let row: String; init?(titles:, at id: String, row:); mutating func takes(_ latest: [TitleRef]) }` — `takes` keeps the shown title in the middle.
 - `enum CardDrag { enum End { case open, close, stay }; static func end(moved: CGSize, predicted: CGSize, height: CGFloat) -> End }` — sideways-dominant is `stay`; past 18 % of the height up is `open`, down is `close`; a flick's predicted distance counts.
 - `Way.deck: CardDeck?`; cleared by `startOver` and when a lock holds its titles.
