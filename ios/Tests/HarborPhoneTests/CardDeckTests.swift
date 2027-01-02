@@ -142,4 +142,9 @@ struct CardDeckTests {
         #expect(WallHead.feature(all, child: true).rest.count == 4)
         #expect(WallHead.feature(all).head?.id == "a")
     }
+
+    @Test("A small card is all picture, a large one none of it", arguments: [(0, 1), (0.3, 1), (0.5, 0.5), (0.7, 0), (1, 0), (-0.02, 1)] as [(CGFloat, CGFloat)])
+    func thePictureOverACard(grown: CGFloat, cover: CGFloat) {
+        #expect(abs(CardLift.cover(grown: grown) - cover) < 0.001)
+    }
 }

@@ -162,7 +162,7 @@ final class Way {
     }
 
     /// Where each poster that opens cards is on the screen, by row and title: a card grows out of its own and goes back into it.
-    @ObservationIgnored var posters: [String: CGRect] = [:]
+    @ObservationIgnored var posters: [String: CardOrigin] = [:]
 
     /// The way was gone back on, by a swipe or a button: one page off the top, and its cards are there again.
     /// A way emptied for any other reason brings none.

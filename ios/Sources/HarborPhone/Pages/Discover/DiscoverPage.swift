@@ -281,8 +281,8 @@ private struct AwardCard: View {
         let from = "award|\(award.id)"
         Button { Way.shared.open(.award(award), from: from) } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Image(systemName: "trophy.fill").font(.title2).foregroundStyle(Color(css: award.tint)).padding(.bottom, 6)
-                Text(verbatim: Words.current.text(award.name)).font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink).lineLimit(2)
+                AwardMark(award: award, size: 64).padding(.bottom, 6)
+                Text(verbatim: Words.current.text(award.name)).font(.subheadline.weight(.bold)).foregroundStyle(Theme.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: Words.current.text(award.sub)).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(2)
             }
             .multilineTextAlignment(.leading).dynamicTypeSize(...DynamicTypeSize.accessibility1)

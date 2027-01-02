@@ -135,6 +135,9 @@ struct BarSlideTests {
     @Test func itStandsLowBesideAHomeIndicatorAndClearOfAPlainEdge() {
         #expect(34 + PhoneBar.drop(over: 34) == 23)
         #expect(PhoneBar.drop(over: 0) == 8)
+        // What a page leaves under itself for the bar: its height and the gap below it.
+        #expect(PhoneBar.room(over: 34) == 49)
+        #expect(PhoneBar.room(over: 0) == 68)
     }
 
     @Test func theFingerIsOnOneTabEvenPastEitherEnd() {

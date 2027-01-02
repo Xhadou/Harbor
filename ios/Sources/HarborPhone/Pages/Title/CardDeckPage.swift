@@ -11,8 +11,8 @@ struct CardDeckPage: View {
     @State private var at: String?
     /// 0: in the poster. 1: a card.
     @State private var grown: CGFloat = 0
-    /// Where the poster is that it grows out of, or goes into.
-    @State private var poster: CGRect?
+    /// The picture it grows out of, or goes into.
+    @State private var origin: CardOrigin?
     /// How far the middle card is pulled down.
     @State private var pulled: CGFloat = 0
     /// The middle card is on its way to the full view, or there.
@@ -34,7 +34,7 @@ struct CardDeckPage: View {
                 }
                 .contentMargins(.horizontal, Self.side, for: .scrollContent).scrollTargetBehavior(.viewAligned(limitBehavior: .always))
                 .scrollPosition(id: $at, anchor: .center).scrollIndicators(.hidden).scrollClipDisabled().scrollDisabled(out)
-                .modifier(CardGrows(grown: reduceMotion ? 1 : grown, card: card, poster: poster, art: deck.titles.first { $0.id == (at ?? deck.shown) }?.poster))
+                .modifier(CardGrows(grown: reduceMotion ? 1 : grown, card: card, origin: origin, cover: cover))
                 .opacity(reduceMotion ? grown : 1)
                 // The one in the middle may have left the row; the one in its place is the middle then.
                 .onChange(of: latest.map(\.id)) { way.deck?.takes(latest); if let shown = way.deck?.shown, shown != at { at = shown } }
@@ -47,7 +47,7 @@ struct CardDeckPage: View {
             at = deck.shown
             // Back from a page that was opened from the full view, it is simply there.
             guard !deck.full else { grown = 1; out = true; return }
-            poster = frame(deck.shown)
+            origin = find(deck.shown)
             withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { grown = 1 }
         }
         .onChange(of: at) { was, now in
@@ -69,10 +69,17 @@ struct CardDeckPage: View {
             .accessibilityAction(named: tr("Previous title")) { step(-1) }
     }
 
-    /// The poster of this title in the row, where it is on the screen.
-    private func frame(_ id: String) -> CGRect? {
-        guard let f = way.posters["\(deck.row)|\(id)"], let window = System.window?.bounds, window.intersects(f) else { return nil }
-        return f
+    /// The picture of this title in the row, where it is on the screen.
+    private func find(_ id: String) -> CardOrigin? {
+        guard let o = way.posters["\(deck.row)|\(id)"], let window = System.window?.bounds, window.intersects(o.frame) else { return nil }
+        return o
+    }
+
+    /// That picture again, asked for as the row asks for it: a second drawing of the same file, so nothing changes when the cards go.
+    private var cover: Art? {
+        guard let origin, let t = deck.titles.first(where: { $0.id == (at ?? deck.shown) }) else { return nil }
+        if origin.wide { return Art(url: Portraits.shared.wide(t, app.browse), or: t.backdrop, side: origin.frame.width, without: t.name) }
+        return Art(url: (app.browse?.localArt?.known[t.id] ?? nil) ?? t.poster, or: t.poster, side: origin.frame.height, without: t.name)
     }
 
     private func step(_ by: Int) {
@@ -81,18 +88,18 @@ struct CardDeckPage: View {
     }
 
     private func close() {
-        poster = frame(at ?? deck.shown)
+        origin = find(at ?? deck.shown)
         withAnimation(Motion.pick(Motion.open, reduce: reduceMotion)) { grown = 0; pulled = 0 } completion: { way.deck = nil }
     }
 }
 
-/// The cards growing out of a poster: all of them shrunk to it and cut to its shape, its own picture over them while they are small.
-/// Without a poster to go by they come up from below.
+/// The cards growing out of a picture: all of them shrunk to it and cut to its shape, the picture over them while they are small.
+/// Without one to go by they come up from below.
 private struct CardGrows: ViewModifier, @MainActor Animatable {
     var grown: CGFloat
     let card: CGRect
-    let poster: CGRect?
-    let art: String?
+    let origin: CardOrigin?
+    let cover: Art?
 
     var animatableData: CGFloat {
         get { grown }
@@ -102,23 +109,24 @@ private struct CardGrows: ViewModifier, @MainActor Animatable {
     private func between(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * grown }
 
     func body(content: Content) -> some View {
-        let from = poster ?? card.offsetBy(dx: 0, dy: card.height * 1.1)
+        let from = origin?.frame ?? card.offsetBy(dx: 0, dy: card.height * 1.1)
         let window = CGRect(x: between(from.minX, card.minX), y: between(from.minY, card.minY), width: between(from.width, card.width), height: between(from.height, card.height))
         let scale = window.width / card.width, settled = grown >= 1
+        let corners = origin?.corners ?? (Theme.poster, Theme.poster), top = between(corners.0, 30), bottom = between(corners.1, 30)
+        let shape = UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top)
         content
             .scaleEffect(scale, anchor: .topLeading)
             .offset(x: window.minX - card.minX * scale, y: window.minY - card.minY * scale)
             // Once there, the middle card may widen to the whole screen: nothing is cut then.
             .mask(alignment: .topLeading) {
                 if settled { Rectangle() } else {
-                    RoundedRectangle(cornerRadius: between(Theme.poster, 30)).frame(width: window.width, height: max(0, window.height)).offset(x: window.minX, y: window.minY)
+                    shape.frame(width: window.width, height: max(0, window.height)).offset(x: window.minX, y: window.minY)
                 }
             }
             .overlay(alignment: .topLeading) {
-                if poster != nil, !settled {
-                    Art(url: art, side: card.height * 0.5, without: "")
-                        .frame(width: window.width, height: max(0, window.height)).clipShape(.rect(cornerRadius: between(Theme.poster, 30)))
-                        .offset(x: window.minX, y: window.minY).opacity(Double(max(0, 1 - grown * 1.8))).allowsHitTesting(false)
+                if let cover, !settled {
+                    cover.frame(width: window.width, height: max(0, window.height)).clipShape(shape)
+                        .offset(x: window.minX, y: window.minY).opacity(Double(CardLift.cover(grown: grown))).allowsHitTesting(false)
                 }
             }
     }

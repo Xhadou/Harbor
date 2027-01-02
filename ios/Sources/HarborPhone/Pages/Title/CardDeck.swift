@@ -26,7 +26,18 @@ struct CardDeck: Hashable {
 }
 
 /// How far a card's panel is drawn up over its picture: 0 is the card, `rise` the full view, and past that it scrolls as a page does.
+/// The picture a card grows out of and goes back into.
+struct CardOrigin {
+    var frame: CGRect
+    /// The lying picture of a big card, rounded at the top only; otherwise a poster.
+    var wide: Bool
+    var corners: (top: CGFloat, bottom: CGFloat) { wide ? (20, 0) : (Theme.poster, Theme.poster) }
+}
+
 enum CardLift {
+    /// How much of that picture lies over the card: all of it while the card is small, so none of its words show through.
+    static func cover(grown: CGFloat) -> CGFloat { min(1, max(0, (0.7 - grown) / 0.4)) }
+
     /// So far of the way, thrown or dragged, is meant.
     static let part: CGFloat = 0.2
     /// So far below its place, the card is let go of.

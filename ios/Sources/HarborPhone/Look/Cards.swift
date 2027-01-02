@@ -41,10 +41,10 @@ struct PosterCard: View {
 
 extension View {
     /// Says where on the screen this picture of a title is, for a card to grow out of it.
-    @ViewBuilder func opensCard(_ title: TitleRef, from deck: DeckSource?) -> some View {
+    @ViewBuilder func opensCard(_ title: TitleRef, from deck: DeckSource?, wide: Bool = false) -> some View {
         if let deck {
             let key = "\(deck.row)|\(title.id)"
-            onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Way.shared.posters[key] = $0 }
+            onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Way.shared.posters[key] = CardOrigin(frame: $0, wide: wide) }
                 .onDisappear { Way.shared.posters[key] = nil }
         } else { self }
     }
@@ -347,5 +347,32 @@ extension View {
     /// The page this card opens grows out of it, and shrinks back into it.
     @ViewBuilder func growsPage(_ id: String, _ zoom: Namespace.ID?) -> some View {
         if let zoom { matchedTransitionSource(id: id, in: zoom) } else { self }
+    }
+}
+
+/// An award's own mark inside a wreath of its colour, as the Mac draws it; an anime ceremony has its own logo.
+struct AwardMark: View {
+    let award: Award
+    let size: CGFloat
+
+    private var logo: UIImage? {
+        let file = award.logo.hasSuffix(".svg") ? award.logo.dropLast(4) + ".png" : award.logo[...]
+        return BundledArt.image("awards/\(file)")
+    }
+
+    var body: some View {
+        let height = size * 0.841
+        ZStack {
+            if award.isAnime {
+                // Kitto's logo is black lettering.
+                if let logo { Image(uiImage: logo).resizable().renderingMode(award.type == "animation_kobe" ? .template : .original).scaledToFit().foregroundStyle(Theme.ink) }
+            } else {
+                if let wreath = BundledArt.image("laurel.png") {
+                    Image(uiImage: wreath).resizable().renderingMode(.template).foregroundStyle(Color(css: award.tint))
+                }
+                if let logo { Image(uiImage: logo).resizable().scaledToFit().frame(width: size * 0.44, height: size * 0.46).offset(y: -size * 0.07) }
+            }
+        }
+        .frame(width: size, height: height).accessibilityHidden(true)
     }
 }

@@ -14,6 +14,7 @@ struct MainTabs: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     private var phoneBar: Bool { UIDevice.current.userInterfaceIdiom == .phone && !voiceOver }
+    private var barShows: Bool { phoneBar && !editing && !keyboard }
 
     var body: some View {
         let places = Set(app.places)
@@ -24,13 +25,17 @@ struct MainTabs: View {
             Tab(value: PhoneTab.search, role: .search) { TabPage(tab: .search) { SearchPage() } } label: { Label { Text(tr("Search")) } icon: { TabMarks.search } }
         }
         .tabBarMinimizeBehavior(.never)
+        // The room it takes is made by each page (`ClearsBar`): what is set here never reaches them.
+        .environment(\.barShows, barShows)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if phoneBar && !editing && !keyboard {
+            if barShows {
                 PhoneBar(tabs: [.home] + (places.contains(.discover) ? [.discover] : []) + (places.contains(.library) ? [.library] : []))
                     .padding(.horizontal, 20).padding(.bottom, PhoneBar.drop(over: System.window?.safeAreaInsets.bottom ?? 34))
             }
         }
-        .overlay { if let deck = way.deck { CardDeckPage(deck: deck).transition(.opacity) } }
+        // No fade on the way in: it begins as the very picture it grows out of, and a faded one shows the page's words through it.
+        // One that is simply there again, back from a page, does fade in.
+        .overlay { if let deck = way.deck { CardDeckPage(deck: deck).transition(deck.full ? .opacity : .identity) } }
         .animation(Motion.quick, value: way.deck == nil)
         .onPreferenceChange(HidePhoneBar.self) { editing = $0 }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboard = true }
@@ -92,14 +97,28 @@ struct TabPage<First: View>: View {
 
     var body: some View {
         NavigationStack(path: Binding { way.steps[tab] ?? [] } set: { way.went($0, in: tab) }) {
-            first().modifier(MovesBar(tab: tab)).toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
+            first().modifier(ClearsBar()).modifier(MovesBar(tab: tab)).toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
                 .navigationDestination(for: Step.self) { s in
-                    StepPage(step: s).modifier(MovesBar(tab: tab, step: s)).modifier(GrowsOut(from: s.from, zoom: zoom))
+                    StepPage(step: s).modifier(ClearsBar()).modifier(MovesBar(tab: tab, step: s)).modifier(GrowsOut(from: s.from, zoom: zoom))
                 }
         }
         .toolbarVisibility(UIDevice.current.userInterfaceIdiom == .phone && !voiceOver ? .hidden : .automatic, for: .tabBar)
         .environment(\.zoom, zoom)
     }
+}
+
+/// Room under a page for the bar, so its last row can be scrolled out from under it.
+private struct ClearsBar: ViewModifier {
+    @Environment(\.barShows) private var shows
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            if shows { Color.clear.frame(height: PhoneBar.room(over: System.window?.safeAreaInsets.bottom ?? 34)).allowsHitTesting(false) }
+        }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var barShows = false
 }
 
 private struct GrowsOut: ViewModifier {
@@ -286,6 +305,8 @@ struct PhoneBar: View {
     /// The room to leave under it, from the safe area's foot. Where there is a home indicator it reaches down beside it,
     /// as low as other apps' bars stand: 23 from the screen's edge.
     static func drop(over safe: CGFloat) -> CGFloat { safe > 0 ? 23 - safe : 8 }
+    /// What it covers above the safe area's foot.
+    static func room(over safe: CGFloat) -> CGFloat { 60 + drop(over: safe) }
 
     /// Which of `count` the finger is on; past either end it is the last one there.
     static func under(_ x: CGFloat, slot: CGFloat, count: Int) -> Int { min(max(Int((x / slot).rounded(.down)), 0), count - 1) }

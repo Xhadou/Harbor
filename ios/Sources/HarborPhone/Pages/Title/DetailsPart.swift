@@ -83,7 +83,7 @@ struct DetailsPart: View {
             ShelfHead(title: tr("Awards & Recognition"))
             VStack(spacing: 0) {
                 ForEach(awards) { a in
-                    Button { app.open(.award(a.prize)) } label: { MoreRow(words: Words.current.text(a.prize.title), note: TitleLine.joined([count(a.wins, "Win", "Wins"), count(a.nominations, "Nomination", "Nominations"), a.years])) }
+                    Button { app.open(.award(a.prize)) } label: { MoreRow(words: Words.current.text(a.prize.title), note: TitleLine.joined([count(a.wins, "Win", "Wins"), count(a.nominations, "Nomination", "Nominations"), a.years]), mark: a.prize) }
                 }
                 ForEach(title.places) { p in
                     Button { app.open(.curated(p.list.id)) } label: { MoreRow(words: p.list.shownTitle, note: TitleLine.joined([Words.current.text(p.list.curator), p.place.map { "#\($0)" }])) }
@@ -112,9 +112,12 @@ struct DetailsPart: View {
 struct MoreRow: View {
     let words: String
     var note: String?
+    /// Whose mark stands before the line.
+    var mark: Award?
 
     var body: some View {
         HStack(spacing: 12) {
+            if let mark { AwardMark(award: mark, size: 44) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(words).font(.body).foregroundStyle(Theme.ink)
                 if let note, !note.isEmpty { Text(note).font(.footnote).foregroundStyle(Theme.inkMuted) }

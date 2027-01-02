@@ -78,7 +78,7 @@ private struct PersonWork: View {
             VStack(alignment: .leading, spacing: 4) {
                 ShelfHead(title: tr("Awards & Recognition"))
                 ForEach(it.awards) { a in
-                    Button { honour = a } label: { MoreRow(words: Words.current.text(a.award.title), note: Self.count(a)) }.buttonStyle(.plain).padding(.horizontal, Theme.inset)
+                    Button { honour = a } label: { MoreRow(words: Words.current.text(a.award.title), note: Self.count(a), mark: a.award) }.buttonStyle(.plain).padding(.horizontal, Theme.inset)
                 }
             }
         }
