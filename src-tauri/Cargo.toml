@@ -1,6 +1,6 @@
 [package]
 name = "harbor"
-version = "1.4.4"
+version = "1.5.0"
 description = "A Stremio client built for adventure"
 edition = "2021"
 
