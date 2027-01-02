@@ -4,6 +4,18 @@ import HarborKit
 enum SearchTrending {
     static let most = 10
 
+    /// The two lists, with what might be seen when they were fetched.
+    struct Lists: Equatable {
+        var rules = "", movies: [TitleRef] = [], shows: [TitleRef] = []
+
+        /// As they are under `now`: after other rules, nothing.
+        func under(_ now: String) -> Lists { rules == now ? self : Lists(rules: now) }
+        /// A fetch that fails keeps what was fetched under the same rules.
+        func taking(movies: [TitleRef], shows: [TitleRef], under now: String) -> Lists {
+            movies.isEmpty && shows.isEmpty ? under(now) : Lists(rules: now, movies: movies, shows: shows)
+        }
+    }
+
     /// The pills before anything is typed only narrow the row: without a row there are none.
     static func pills(_ offered: [SearchScope], movies: [TitleRef], shows: [TitleRef], locked: Set<Place>) -> [SearchScope] {
         mix(movies: movies, shows: shows, scope: .all, locked: locked).isEmpty ? [] : offered.filter { $0 != .people }
@@ -20,4 +32,9 @@ enum SearchTrending {
         }
         return out
     }
+}
+
+extension SearchScope {
+    /// A picked pill whose kind got locked leaves everything.
+    func within(_ offered: [SearchScope]) -> SearchScope { offered.contains(self) ? self : .all }
 }

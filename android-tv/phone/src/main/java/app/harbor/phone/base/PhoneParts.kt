@@ -1,5 +1,10 @@
 package app.harbor.phone.base
 
+import app.harbor.phone.pages.settings.recentStore
+import app.harbor.phone.pages.settings.keepChanges
+import app.harbor.phone.pages.settings.SettingsCatalog
+import app.harbor.phone.pages.settings.RecentChanges
+import app.harbor.phone.pages.settings.AppFacts
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -89,6 +94,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import okhttp3.OkHttpClient
 import java.io.File
+
+/** The stores a removed profile's things are taken out of. */
+internal val PROFILE_STORES = listOf("library", "search", RecentChanges.STORE)
 
 /**
  * What the whole app stands on, made once beside the model. A page finds it in [LocalApp], and what belongs to the
@@ -201,7 +209,7 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
             snapshotFlow { mine?.profile?.syncId }.first { it !in ids }
             for (folder in listOf("kept", "titles")) PhoneStore.forget(File(context.filesDir, folder), ids)
             storage.forget(ids)
-            for (name in listOf("library", "search")) PrefsStore(context, name).forget(ids)
+            for (name in PROFILE_STORES) PrefsStore(context, name).forget(ids)
             AlarmNotices(context).let { if (it.whose()?.first in ids) it.empty() }
             // One that is playing can't be deleted.
             snapshotFlow { way.film == null }.first { it }
@@ -227,6 +235,8 @@ class PhoneParts(val app: AppModel, val way: Way, val context: Context) {
     init {
         way.filmGone = FilmKeeper::close
         app.forgotten = ::forget
+        val catalog by lazy { SettingsCatalog(app.phoneSettings, AppFacts(this)) }
+        keepChanges(app.phoneSettings, recentStore(context), { app.active?.syncId }) { catalog }
         scope.launch {
             snapshotFlow { Triple(app.active?.let { listOf(it.syncId, it.kid, it.age) }, app.onTabs, app.stack.firstOrNull() == Screen.HarborLogin) to asksKey }.collect { (now, asksKey) ->
                 val (_, on, out) = now

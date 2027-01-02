@@ -66,7 +66,9 @@ interface SearchDesk {
     suspend fun prizes(): List<Pair<Award, List<Meta>>>
     /** What is watched this week, films and shows, as last asked; empty for a child and without a key. */
     val trending: Pair<List<Meta>, List<Meta>>
-    /** Asks again. What fails keeps what there was. */
+    /** Who looks, with what key, and what is locked or hidden: what was fetched under other rules isn't shown. */
+    val rules: String get() = ""
+    /** Asks again. What fails keeps what there was, where the rules are the same. */
     suspend fun lookTrending()
 }
 

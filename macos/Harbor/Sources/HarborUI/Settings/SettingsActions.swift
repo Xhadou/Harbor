@@ -108,6 +108,7 @@ extension AppModel {
             device.forget(id)
             sourceMemory.forget(id)
             SourceHistory(store).forget(id)
+            RecentSearches(store, profile: id).clear()
             LocalPlaces.forget(store, profile: id)
             MyCollections.forget(store, profile: id)
             watching.forget(profile: id)
@@ -120,6 +121,7 @@ extension AppModel {
             try? FileManager.default.removeItem(at: HomeContent.file(id))
             #if os(iOS)
             LibraryKeeper.forget(id)
+            RecentChanges(store, profile: id).forget()
             #endif
         }
     }

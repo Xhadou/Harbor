@@ -1,5 +1,8 @@
 package app.harbor.phone
 
+import app.harbor.core.library.LocalStore
+import app.harbor.phone.pages.settings.RecentChanges
+import app.harbor.phone.pages.settings.keepChanges
 import app.harbor.phone.pages.settings.Control
 import app.harbor.phone.pages.settings.Row
 import app.harbor.phone.pages.settings.SettingsCatalog
@@ -68,6 +71,24 @@ class SettingsRowsTest {
             is Control.Lead, Control.Key, Control.Adult, Control.Place -> return false
         }
         return true
+    }
+
+    /** The player writes a subtitle's look the same way, with Settings never opened. */
+    @Test fun aChangeIsRememberedBeforeSettingsWasEverOpened() {
+        val values = HashMap<String, String>()
+        val store = object : LocalStore {
+            override fun string(key: String) = values[key]
+            override fun set(value: String, key: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+        }
+        var who: String? = "me"
+        keepChanges(settings, store, { who }) { catalog }
+        val row = rows.first { it.control is Control.Toggle }
+        turn(row)
+        assertEquals(listOf(row.id), RecentChanges(store, "me").ids)
+        who = null
+        turn(row)
+        assertEquals(1, values.size)
     }
 
     @Test fun everyRowWritesTheMacsFieldInTheMacsKind() {

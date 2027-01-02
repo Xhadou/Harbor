@@ -16,7 +16,7 @@ private struct SearchView: View {
     @State private var scope = SearchScope.all
     /// Of the trending row, before anything is typed.
     @State private var resting = SearchScope.all
-    @State private var trending = (movies: [TitleRef](), shows: [TitleRef]())
+    @State private var trending = SearchTrending.Lists()
     @State private var sagas = SagaFinds()
     @State private var pictures: KindPictures?
     @State private var way = Way.shared
@@ -24,6 +24,9 @@ private struct SearchView: View {
     @Environment(AppModel.self) private var app
 
     private var scopes: [SearchScope] { SearchScope.offered(Set(app.places), kid: session.isKid, people: session.hasKey) }
+
+    /// Who looks, with what key, and what is locked or hidden: what was fetched under other rules isn't shown.
+    private var rules: String { KindPictures.rules(session, app.heldTitles) }
 
     private var list: SearchList {
         let q = search.text.trimmingCharacters(in: .whitespaces)
@@ -35,13 +38,14 @@ private struct SearchView: View {
 
     var body: some View {
         let list = list, asking = search.asking, writing = writes || !search.text.isEmpty
-        let top = SearchTrending.mix(movies: trending.movies, shows: trending.shows, scope: resting, locked: app.heldPlaces)
-        let offered = writing ? scopes : SearchTrending.pills(scopes, movies: trending.movies, shows: trending.shows, locked: app.heldPlaces)
+        let lists = trending.under(rules)
+        let top = SearchTrending.mix(movies: lists.movies, shows: lists.shows, scope: resting.within(scopes), locked: app.heldPlaces)
+        let offered = writing ? scopes : SearchTrending.pills(scopes, movies: lists.movies, shows: lists.shows, locked: app.heldPlaces)
         ScrollViewReader { reader in
             List {
                 if search.links.link != nil { LinkCard(desk: search.links).plainLine().transition(.opacity) }
                 else if asking { found(list) }
-                else { SearchStart(session: session, search: search, trending: top, pictures: pictures?.rules == KindPictures.rules(session, app.heldTitles) ? pictures : nil) }
+                else { SearchStart(session: session, search: search, trending: top, pictures: pictures?.rules == rules ? pictures : nil) }
             }
             .listStyle(.plain).scrollContentBackground(.hidden).environment(\.defaultMinListRowHeight, 1).scrollDismissesKeyboard(.immediately)
             .background {
@@ -73,24 +77,24 @@ private struct SearchView: View {
                 if pictures?.rules != KindPictures.rules(session, held) { pictures = KindPictures(session, held) }
             }
             .task(id: search.text) { await sagas.look(search.text, session) }
-            .task(id: TrendingAsked(held: app.heldTitles, on: Reach.shared.on)) { await look() }
+            .task(id: TrendingAsked(rules: rules, on: Reach.shared.on)) { await look() }
+            .onChange(of: scopes) { _, now in scope = scope.within(now); resting = resting.within(now) }
             .sensoryFeedback(.selection, trigger: scope)
         }
     }
 
     private func remember() { if app.keepsSearches { search.remember() } }
 
-    private struct TrendingAsked: Equatable { let held: Set<Place>, on: Bool }
+    private struct TrendingAsked: Equatable { let rules: String, on: Bool }
 
     /// TMDB's list isn't filtered by age: a child gets none.
     private func look() async {
-        guard !session.isKid, session.hasKey else { trending = ([], []); return }
-        let from = session.browsing(app.heldTitles)
+        guard !session.isKid, session.hasKey else { trending = .init(); return }
+        let asked = rules, from = session.browsing(app.heldTitles)
         async let movies = try? from.trending("movie")
         async let shows = try? from.trending("tv")
         let got = await (movies: (movies ?? []).map(TitleRef.init), shows: (shows ?? []).map(TitleRef.init))
-        // A failure keeps what is shown.
-        if !Task.isCancelled, !got.movies.isEmpty || !got.shows.isEmpty { trending = got }
+        if !Task.isCancelled { trending = trending.taking(movies: got.movies, shows: got.shows, under: asked) }
     }
 
     private func prompt(_ top: [TitleRef]) -> String {

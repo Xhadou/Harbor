@@ -11,6 +11,8 @@ struct RecentChanges {
 
     var ids: [String] { (store.string(key)?.split(separator: "\n") ?? []).map(String.init) }
 
+    func forget() { store.remove(key) }
+
     func record(_ rows: [String]) {
         guard !rows.isEmpty else { return }
         store.set((rows + ids.filter { !rows.contains($0) }).prefix(Self.most).joined(separator: "\n"), for: key)

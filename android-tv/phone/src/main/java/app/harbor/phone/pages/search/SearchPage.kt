@@ -116,10 +116,11 @@ fun SearchPage() {
     }
     val scopes = SearchScope.offered(desk.movies, desk.shows, desk.kid, desk.hasKey)
     val remember = { if (desk.keepsSearches) desk.model.remember() }
+    LaunchedEffect(scopes) { scope = scope.within(scopes); resting = resting.within(scopes) }
     val link = desk.links.link
     val start = if (q.isEmpty() && link == null) rememberStart(desk) else null
-    LaunchedEffect(desk, desk.held, desk.hasKey, Reach.on) { desk.lookTrending() }
-    val top = SearchTrending.mix(desk.trending.first, desk.trending.second, resting, desk.held)
+    LaunchedEffect(desk, desk.rules, Reach.on) { desk.lookTrending() }
+    val top = SearchTrending.mix(desk.trending.first, desk.trending.second, resting.within(scopes), desk.held)
     // While it is written the field has the top of the page to itself.
     val writing = focused || text.isNotEmpty()
     val keys = LocalFocusManager.current
@@ -157,7 +158,7 @@ fun SearchPage() {
                 type(it)
                 scroller.launch { list.scrollToItem(0) }
             }
-            else -> found(desk, state, q, sagas, if (scope in scopes) scope else SearchScope.all, scopes, { scope = it }, remember)
+            else -> found(desk, state, q, sagas, scope.within(scopes), scopes, { scope = it }, remember)
         }
     }
 }

@@ -1,3 +1,4 @@
+import Foundation
 import HarborKit
 import Testing
 @testable import HarborPhone
@@ -26,6 +27,44 @@ struct SearchStartTests {
         #expect(SearchTrending.pills(offered, movies: [], shows: [], locked: []).isEmpty)
         #expect(SearchTrending.pills(offered, movies: [], shows: [show("s")], locked: [.shows]).isEmpty)
         #expect(SearchTrending.pills(offered, movies: [film("f")], shows: [], locked: []) == [.all, .movies, .shows])
+    }
+
+    @Test func aPillThatIsNoLongerOfferedFallsBackToAll() {
+        #expect(SearchScope.shows.within([.all, .movies]) == .all)
+        #expect(SearchScope.movies.within([.all, .movies]) == .movies)
+    }
+
+    @Test func trendingIsNeverShownUnderOtherRules() {
+        let kept = SearchTrending.Lists().taking(movies: [film("f")], shows: [show("s")], under: "open")
+        #expect(kept.under("open").movies.map(\.id) == ["f"])
+        #expect(kept.under("anime locked").movies.isEmpty && kept.under("anime locked").shows.isEmpty)
+        // A fetch that fails keeps what is shown, but only what was fetched under the same rules.
+        #expect(kept.taking(movies: [], shows: [], under: "open") == kept)
+        #expect(kept.taking(movies: [], shows: [], under: "anime locked").movies.isEmpty)
+    }
+
+    /// `hits` leaves out a row that is switched off, so "Recently changed" can't lead to one.
+    @Test func aRowThatIsOffIsNotAmongThoseToFind() async {
+        let app = AppModel(store: MemoryStore())
+        let me = Profile(syncId: "t_\(UUID().uuidString)", name: "Me", color: "#60a5fa", isPrimary: true)
+        app.takeProfiles([me])
+        app.enter(me)
+        for _ in 0..<6000 where app.phase != .main { try? await Task.sleep(for: .milliseconds(5)) }
+        #expect(SettingsCatalog.hits(app).contains { $0.row.id == "resumePrompt" })
+        app.change("resumePlayback", false)
+        #expect(app.setting("resumePlayback")?.looseBool == false)
+        #expect(!SettingsCatalog.hits(app).contains { $0.row.id == "resumePrompt" })
+    }
+
+    @Test func aRemovedProfileLeavesNoChangesOrSearches() async {
+        let app = AppModel(store: MemoryStore()), gone = "t_\(UUID().uuidString)"
+        RecentChanges(app.store, profile: gone).record(["instantPlay"])
+        RecentSearches(app.store, profile: gone).add("dune")
+        RecentChanges(app.store, profile: "stays").record(["instantPlay"])
+        await app.forget([gone])
+        #expect(RecentChanges(app.store, profile: gone).ids.isEmpty)
+        #expect(RecentSearches(app.store, profile: gone).list.isEmpty)
+        #expect(RecentChanges(app.store, profile: "stays").ids == ["instantPlay"])
     }
 
     @Test func changesAreKeptNewestFirstAndPerProfile() {

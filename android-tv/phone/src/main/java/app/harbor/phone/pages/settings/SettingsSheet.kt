@@ -40,7 +40,7 @@ import app.harbor.tv.Tracker
 import kotlinx.coroutines.delay
 
 /** The catalogue's questions, answered by the app. */
-private class AppFacts(private val parts: PhoneParts) : SettingsFacts {
+internal class AppFacts(private val parts: PhoneParts) : SettingsFacts {
     private val app: AppModel get() = parts.app
     private val me get() = app.active?.syncId
     override val language: String get() = Words.language
@@ -83,12 +83,6 @@ fun SettingsSheet(opening: SettingsOpening) {
 
     val nav = remember(me.syncId) { SettingsNav() }
     val catalog = remember(me.syncId) { SettingsCatalog(app.phoneSettings, AppFacts(parts)) }
-    val context = LocalContext.current
-    remember(me.syncId) {
-        val store = recentStore(context)
-        // Of whoever is on when it is changed, and only what Settings has a row for.
-        app.phoneSettings.changed = { keys -> app.active?.let { p -> val found = catalog.hits().map { it.row.id }.toSet(); RecentChanges(store, p.syncId).record(keys.filter { it in found }) } }
-    }
     LaunchedEffect(opening.id) { nav.go(SettingsCatalog.way(opening.page)) }
     LaunchedEffect(nav.found) { if (nav.found != null) { delay(2_000); nav.found = null } }
     val note = app.settingsNote

@@ -102,12 +102,16 @@ class AppSearchDesk(private val parts: ProfileParts, private val library: AppLib
         shown.failure?.let { if (shown.found.isEmpty()) throw it }
         return shown.found.map(Saga::ref)
     }
+    override val rules: String
+        get() {
+            val o = BrowseOptions.from(app.settingsNow)
+            return listOf(viewer, hasKey, o.hideAnime, o.hideAdult).plus(held.map { it.name }.sorted()).joinToString("|")
+        }
     private var made: KindPictures? = null
     /** Kept by what may be seen, so another age, key or lock has pictures of its own. */
     override val pictures: KindPictures?
         get() {
-            val o = BrowseOptions.from(app.settingsNow)
-            val rules = listOf(viewer, hasKey, o.hideAnime, o.hideAdult).plus(held.map { it.name }.sorted()).joinToString("|")
+            val rules = rules
             return made?.takeIf { it.rules == rules } ?: KindPictures(
                 rules, PrefsStore(parts.all.context, "kinds"), File(parts.all.context.cacheDir, "kind-pictures"), ::kindFaces, ::kindArt, ::kindImage,
             ).also { made = it }
@@ -152,16 +156,17 @@ class AppSearchDesk(private val parts: ProfileParts, private val library: AppLib
         }
     }
 
-    override var trending by mutableStateOf(Pair(emptyList<Meta>(), emptyList<Meta>()))
-        private set
+    private var fetched by mutableStateOf(SearchTrending.Lists())
+    override val trending: Pair<List<Meta>, List<Meta>> get() = fetched.under(rules).let { it.movies to it.shows }
 
     override suspend fun lookTrending() {
         // TMDB's list isn't filtered by age.
-        if (kid || key == null) { trending = Pair(emptyList(), emptyList()); return }
+        if (kid || key == null) { fetched = SearchTrending.Lists(); return }
+        val asked = rules
         val from = tmdb().let { if (Held.anime in held) it.withoutAnime else it }
         val movies = quietly { from.trending("movie").cards() }.orEmpty()
         val shows = quietly { from.trending("tv").cards() }.orEmpty()
-        if (movies.isNotEmpty() || shows.isNotEmpty()) trending = Pair(movies, shows)
+        fetched = fetched.taking(movies, shows, asked)
     }
 
     override suspend fun prizes(): List<Pair<Award, List<Meta>>> {

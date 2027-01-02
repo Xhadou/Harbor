@@ -5,6 +5,8 @@ import app.harbor.phone.pages.search.Held
 import app.harbor.phone.pages.search.SearchScope
 import app.harbor.phone.pages.search.SearchTrending
 import app.harbor.phone.pages.search.after
+import app.harbor.phone.pages.search.within
+import app.harbor.phone.base.PROFILE_STORES
 import app.harbor.phone.pages.settings.RecentChanges
 import app.harbor.phone.pages.settings.SettingsChips
 import app.harbor.tv.Meta
@@ -40,6 +42,25 @@ class SearchStartTest {
     @Test fun aPickedPillOutlivesTyping() {
         assertEquals(SearchScope.people, SearchScope.people.after("d"))
         assertEquals(SearchScope.all, SearchScope.people.after("  "))
+    }
+
+    @Test fun aPillThatIsNoLongerOfferedFallsBackToAll() {
+        assertEquals(SearchScope.all, SearchScope.shows.within(listOf(SearchScope.all, SearchScope.movies)))
+        assertEquals(SearchScope.movies, SearchScope.movies.within(listOf(SearchScope.all, SearchScope.movies)))
+    }
+
+    @Test fun trendingIsNeverShownUnderOtherRules() {
+        val kept = SearchTrending.Lists().taking(listOf(film("f")), listOf(show("s")), "open")
+        assertEquals(listOf("f"), ids(kept.under("open").movies))
+        assertTrue(kept.under("anime locked").movies.isEmpty())
+        assertTrue(kept.under("anime locked").shows.isEmpty())
+        // A fetch that fails keeps what is shown, but only what was fetched under the same rules.
+        assertEquals(kept, kept.taking(emptyList(), emptyList(), "open"))
+        assertTrue(kept.taking(emptyList(), emptyList(), "anime locked").movies.isEmpty())
+    }
+
+    @Test fun aRemovedProfilesChangesAreForgottenWithTheRest() {
+        assertTrue(RecentChanges.STORE in PROFILE_STORES)
     }
 
     private class Kept : LocalStore {

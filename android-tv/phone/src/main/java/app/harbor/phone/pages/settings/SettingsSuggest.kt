@@ -14,6 +14,7 @@ import app.harbor.core.library.LocalStore
 import app.harbor.phone.base.PrefsStore
 import app.harbor.phone.look.*
 import app.harbor.tv.AppModel
+import app.harbor.tv.PhoneSettings
 
 /** The settings this profile changed on this device, newest first. Never synced. */
 class RecentChanges(private val store: LocalStore, profile: String) {
@@ -25,10 +26,26 @@ class RecentChanges(private val store: LocalStore, profile: String) {
         store.set((rows.toList() + ids.filter { it !in rows }).take(MOST).joinToString("\n"), key)
     }
 
-    private companion object { const val MOST = 5 }
+    companion object {
+        private const val MOST = 5
+        const val STORE = "settings-changes"
+    }
 }
 
-internal fun recentStore(context: android.content.Context): LocalStore = PrefsStore(context.applicationContext, "settings-changes")
+internal fun recentStore(context: android.content.Context): LocalStore = PrefsStore(context.applicationContext, RecentChanges.STORE)
+
+/**
+ * Keeps what is changed by hand, of whoever is on then and only what Settings has a row for. Joined when the app
+ * starts: the player changes settings too, with Settings never opened.
+ */
+internal fun keepChanges(settings: PhoneSettings, store: LocalStore, who: () -> String?, catalog: () -> SettingsCatalog) {
+    settings.changed = { keys ->
+        who()?.let { id ->
+            val found = catalog().hits().mapTo(HashSet()) { it.row.id }
+            RecentChanges(store, id).record(keys.filter { it in found })
+        }
+    }
+}
 
 /** The words offered before a search of Settings is typed: only those that find something. */
 object SettingsChips {
