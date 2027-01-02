@@ -4,6 +4,7 @@ import app.harbor.core.library.LocalStore
 import app.harbor.phone.pages.search.Held
 import app.harbor.phone.pages.search.SearchScope
 import app.harbor.phone.pages.search.SearchTrending
+import app.harbor.phone.pages.search.after
 import app.harbor.phone.pages.settings.RecentChanges
 import app.harbor.phone.pages.settings.SettingsChips
 import app.harbor.tv.Meta
@@ -27,6 +28,18 @@ class SearchStartTest {
     @Test fun trendingLeavesOutWhatIsLockedAndRepeated() {
         assertEquals(listOf("a", "b"), ids(SearchTrending.mix(listOf(film("a"), film("a"), film("b")), listOf(show("c")), SearchScope.all, setOf(Held.shows))))
         assertTrue(SearchTrending.mix(emptyList(), emptyList(), SearchScope.all, emptySet()).isEmpty())
+    }
+
+    @Test fun noPillsWhereThereIsNothingToNarrow() {
+        val offered = listOf(SearchScope.all, SearchScope.movies, SearchScope.shows, SearchScope.people)
+        assertTrue(SearchTrending.pills(offered, emptyList(), emptyList(), emptySet()).isEmpty())
+        assertTrue(SearchTrending.pills(offered, emptyList(), listOf(show("s")), setOf(Held.shows)).isEmpty())
+        assertEquals(listOf(SearchScope.all, SearchScope.movies, SearchScope.shows), SearchTrending.pills(offered, listOf(film("f")), emptyList(), emptySet()))
+    }
+
+    @Test fun aPickedPillOutlivesTyping() {
+        assertEquals(SearchScope.people, SearchScope.people.after("d"))
+        assertEquals(SearchScope.all, SearchScope.people.after("  "))
     }
 
     private class Kept : LocalStore {

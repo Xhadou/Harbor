@@ -36,6 +36,7 @@ private struct SearchView: View {
     var body: some View {
         let list = list, asking = search.asking, writing = writes || !search.text.isEmpty
         let top = SearchTrending.mix(movies: trending.movies, shows: trending.shows, scope: resting, locked: app.heldPlaces)
+        let offered = writing ? scopes : SearchTrending.pills(scopes, movies: trending.movies, shows: trending.shows, locked: app.heldPlaces)
         ScrollViewReader { reader in
             List {
                 if search.links.link != nil { LinkCard(desk: search.links).plainLine().transition(.opacity) }
@@ -55,7 +56,7 @@ private struct SearchView: View {
             .safeAreaBar(edge: .top, spacing: 0) {
                 VStack(spacing: 10) {
                     SearchField(text: $search.text, writes: $writes, prompt: prompt(top), done: remember)
-                    ScopePills(scopes: writing ? scopes : scopes.filter { $0 != .people }, on: writing ? $scope : $resting)
+                    if !offered.isEmpty { ScopePills(scopes: offered, on: writing ? $scope : $resting) }
                 }
                 .padding(.bottom, 8)
             }

@@ -24,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,6 +78,7 @@ import app.harbor.phone.pages.library.titleCount
 import app.harbor.phone.pages.title.quietly
 import app.harbor.tv.Meta
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Films, shows, people and collections by name; before anything is typed, where to begin. */
 @Composable
@@ -93,15 +95,18 @@ fun SearchPage() {
     val focus = remember { FocusRequester() }
     fun type(next: String) {
         text = next
-        scope = SearchScope.all
+        scope = scope.after(next)
         desk.links.typed(next)
         // A link is played, not looked for.
         desk.model.type(if (PastedLink.of(next) != null) "" else next)
     }
+    val list = rememberLazyListState()
     LaunchedEffect(way.wantsKeys) {
         if (!way.wantsKeys) return@LaunchedEffect
-        way.wantsKeys = false
+        // The field is part of the list: scrolled out of it, it isn't there to be given the keys.
+        list.scrollToItem(0)
         focus.requestFocus()
+        way.wantsKeys = false
     }
     val q = text.trim()
     LaunchedEffect(q) {
@@ -123,13 +128,14 @@ fun SearchPage() {
     val prompt = if (desk.kid) tr("Search movies, shows…")
     else top.firstOrNull()?.let { tr("Search “{title}”", "title" to it.name) } ?: tr("Search movies, shows, people...")
     val me = LocalMe.current
-    // The large name comes back over the field: the list would stay on the field, with the name above the screen.
-    val list = rememberLazyListState()
-    var wrote by remember { mutableStateOf(false) }
+    // What stands under the field changes, and the large name comes or goes over it: the list would stay where it was.
+    // Not on coming back from a title, where it was left on purpose.
+    var wrote by remember { mutableStateOf(writing) }
     LaunchedEffect(writing) {
-        if (!writing && wrote) list.scrollToItem(0)
+        if (writing != wrote) list.scrollToItem(0)
         wrote = writing
     }
+    val scroller = rememberCoroutineScope()
 
     PageFrame(tr("Search"), spacing = 0.dp, state = list, bare = writing, glow = if (writing) null else me?.let { cssColor(it.profile.color) }) {
         item("field") {
@@ -139,15 +145,18 @@ fun SearchPage() {
             }
         }
         if (link == null) item("scopes") {
-            val offered = if (writing) scopes else scopes.filter { it != SearchScope.people }
+            val offered = if (writing) scopes else SearchTrending.pills(scopes, desk.trending.first, desk.trending.second, desk.held)
             val on = if (writing) scope else resting
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp)) {
+            if (offered.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Theme.inset), Arrangement.spacedBy(8.dp)) {
                 for (s in offered) Chip(s.title, s == (if (on in offered) on else SearchScope.all)) { if (writing) scope = s else resting = s }
             }
         }
         when {
             link != null -> item("link") { LinkCard(desk.links) }
-            start != null -> start(desk, state, start, top) { type(it) }
+            start != null -> start(desk, state, start, top) {
+                type(it)
+                scroller.launch { list.scrollToItem(0) }
+            }
             else -> found(desk, state, q, sagas, if (scope in scopes) scope else SearchScope.all, scopes, { scope = it }, remember)
         }
     }

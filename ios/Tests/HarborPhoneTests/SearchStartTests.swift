@@ -21,6 +21,13 @@ struct SearchStartTests {
         #expect(SearchTrending.mix(movies: [], shows: [], scope: .all, locked: []).isEmpty)
     }
 
+    @Test func noPillsWhereThereIsNothingToNarrow() {
+        let offered: [SearchScope] = [.all, .movies, .shows, .people]
+        #expect(SearchTrending.pills(offered, movies: [], shows: [], locked: []).isEmpty)
+        #expect(SearchTrending.pills(offered, movies: [], shows: [show("s")], locked: [.shows]).isEmpty)
+        #expect(SearchTrending.pills(offered, movies: [film("f")], shows: [], locked: []) == [.all, .movies, .shows])
+    }
+
     @Test func changesAreKeptNewestFirstAndPerProfile() {
         let store = MemoryStore()
         let mine = RecentChanges(store, profile: "a")

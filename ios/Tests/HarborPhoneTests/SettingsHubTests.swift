@@ -5,7 +5,7 @@ import Testing
 
 @MainActor
 struct SettingsHubTests {
-    private let app = AppModel()
+    private let app = AppModel(store: MemoryStore())
     private let me = Profile(syncId: "t_\(UUID().uuidString)", name: "Me", color: "#60a5fa", isPrimary: true)
 
     @Test func groups() {
