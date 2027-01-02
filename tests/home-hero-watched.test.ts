@@ -27,14 +27,10 @@ test("the hero counts titles marked watched before they entered the hero", () =>
   assert.match(home, /useMovieWatchedIds\(\)/);
 });
 
-test("watched hero slots backfill from their source row", () => {
-  assert.match(homeRows, /heroRows/, "builders must report which row each hero slot came from");
-  assert.match(
-    home,
-    /rows\.find\(\(r\) => r\.key === key\)/,
-    "the hero must pull the next unwatched candidate from the same row",
-  );
-  assert.match(home, /heroRows\.length > 0/);
+test("watched hero slots backfill from the pool", () => {
+  // Only titles that passed the hero's bar may stand there, so the spares are in the pool too.
+  assert.match(homeRows, /heroTurns\(lists, HERO_POOL\)/);
+  assert.match(home, /if \(watched\(m\)\) continue;/);
 });
 
 test("Simkl movies count as watched through their completed status", () => {

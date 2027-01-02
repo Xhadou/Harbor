@@ -13,10 +13,31 @@ import {
   stripFranchiseSuffix,
 } from "@/lib/providers/jikan";
 import { tmdbMovieRow, tmdbSeriesRow, tmdbTrending } from "@/lib/providers/tmdb";
+import { heroTurns, heroWatchable, heroWorthy, type HeroAsk } from "@/lib/feed/hero-bar";
+import { get } from "@/lib/providers/tmdb/tmdb-client";
+import { tmdbFindByImdb } from "@/lib/providers/tmdb/tmdb-calendar";
+import type { MovieReleaseGroup } from "@/lib/providers/tmdb/movie-release-dates";
 import { type Settings } from "@/lib/settings";
 import type { HomeRow, RowSpec } from "./home-types";
 
 export const MAX_PER_ROW = 30;
+// Four slides, and some to spare for the ones already watched.
+const HERO_POOL = 12;
+
+function heroAsk(key: string): HeroAsk {
+  return {
+    now: Date.now(),
+    releases: async (number) => {
+      const movie = await get<{ release_dates?: { results?: MovieReleaseGroup[] } }>(
+        key,
+        `movie/${number}`,
+        { append_to_response: "release_dates" },
+      );
+      return (movie?.release_dates?.results ?? []).flatMap((country) => country.release_dates);
+    },
+    movieId: async (imdb) => (await tmdbFindByImdb(key, imdb)).movieId,
+  };
+}
 
 export function buildTmdbSpecs(settings: Settings): RowSpec[] {
   const key = settings.tmdbKey;
@@ -99,15 +120,17 @@ export async function buildTmdbRows(settings: Settings) {
     }))
     .filter((r) => r.metas.length > 0);
 
-  const heroRows = [
-    "tmdb-trending-movies",
-    "tmdb-trending-tv",
-    "tmdb-now-playing",
-    "tmdb-on-the-air",
-  ];
   const byKey = (k: string) => rows.find((r) => r.key === k)?.metas ?? [];
-  const hero = heroRows.map((k) => byKey(k)[0]).filter(Boolean) as Meta[];
-  return { rows, hero, heroRows, failed };
+  const ask = heroAsk(settings.tmdbKey);
+  const lists = await Promise.all(
+    ["tmdb-trending-movies", "tmdb-trending-tv", "tmdb-on-the-air"].map((k) =>
+      heroWorthy(
+        byKey(k).filter((m) => m.background),
+        ask,
+      ),
+    ),
+  );
+  return { rows, hero: heroTurns(lists, HERO_POOL), failed };
 }
 
 export async function buildCinemetaRows() {
@@ -182,18 +205,11 @@ export async function buildCinemetaRows() {
     make("cm-comedy-tv", "series", "Comedy Series", sComedy.slice(0, 30)),
     make("cm-crime-tv", "series", "Crime Series", sCrime.slice(0, 30)),
   ].filter((r) => r.metas.length > 0);
-  const heroRows = [
-    "cm-top-movies",
-    "cm-trending-tv",
-    "cm-drama",
-    "cm-comedy",
-    "cm-action",
-    "cm-scifi",
-  ];
-  const hero = [movies[0], series[0], mDrama[0], mComedy[0], mAction[0], mScifi[0]].filter(
-    Boolean,
-  ) as Meta[];
-  return { rows, hero, heroRows, failed };
+  const ask = heroAsk("");
+  const lists = await Promise.all(
+    [movies, series, mDrama, mComedy, mAction, mScifi].map((l) => heroWatchable(l, ask)),
+  );
+  return { rows, hero: heroTurns(lists, HERO_POOL), failed };
 }
 
 export async function buildAnimeHomeRows(): Promise<HomeRow[]> {

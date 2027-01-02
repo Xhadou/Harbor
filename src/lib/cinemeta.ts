@@ -54,6 +54,7 @@ export type Meta = {
   releaseDate?: string;
   inTheaters?: boolean;
   imdbRating?: string;
+  voteCount?: number;
   adult?: boolean;
   providerBadge?: { name: string; logo: string; tint: string };
   sourceRank?: number;
