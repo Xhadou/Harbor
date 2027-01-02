@@ -62,7 +62,9 @@ struct CardDeckPage: View {
 
     private func one(_ t: TitleRef, card: CGRect, screen: CGSize, insets: EdgeInsets) -> some View {
         let middle = t.id == (at ?? deck.shown)
-        return DeckCard(title: t, middle: middle, card: card, screen: screen, insets: insets, rests: middle ? way.deck?.lift ?? 0 : 0, pulled: $pulled, out: $out, close: close)
+        // The ones beside it are ready before they are swiped to.
+        let near = middle || deck.titles.firstIndex { $0.id == t.id }.map { i in deck.titles.firstIndex { $0.id == (at ?? deck.shown) }.map { abs(i - $0) == 1 } == true } == true
+        return DeckCard(title: t, middle: middle, near: near, card: card, screen: screen, insets: insets, rests: middle ? way.deck?.lift ?? 0 : 0, pulled: $pulled, out: $out, close: close)
             .frame(width: card.width, height: screen.height)
             .zIndex(middle ? 1 : 0).allowsHitTesting(middle)
             .accessibilityAction(named: tr("Next title")) { step(1) }
@@ -136,6 +138,8 @@ private struct CardGrows: ViewModifier, @MainActor Animatable {
 private struct DeckCard: View {
     let title: TitleRef
     let middle: Bool
+    /// In the middle or beside it.
+    let near: Bool
     let card: CGRect
     let screen: CGSize
     let insets: EdgeInsets
@@ -225,9 +229,9 @@ private struct DeckCard: View {
         .onChange(of: middle) { _, on in if !on { scroll.scrollTo(y: 0) } }
         .sensoryFeedback(.impact(weight: .light), trigger: far >= 1) { _, on in on }
         .onChange(of: app.playback == nil) { _, closed in if closed, middle { desk?.filmOver(app, seen: true) } }
-        .task(id: middle) {
+        .task(id: [near, middle]) {
             // Cards that are only passed ask for nothing.
-            guard middle, (try? await Task.sleep(for: .milliseconds(250))) != nil else { return }
+            guard near, (try? await Task.sleep(for: .milliseconds(250))) != nil else { return }
             await Portraits.shared.look(for: title, app.browse)
             if desk == nil { desk = TitleDesk(title) }
             desk?.open(app)
@@ -258,7 +262,7 @@ private struct DeckCard: View {
             }
             .padding(.horizontal, Theme.inset)
             if let desk { TitleButtons(desk: desk, trailer: false) } else { TitleButtons.room }
-            if middle, let desk, !failed {
+            if near, let desk, !failed {
                 VStack(alignment: .leading, spacing: Theme.rows) { TitleBody(desk: desk, sheet: $sheet) }
                     .environment(\.pageWidth, words)
             } else {
