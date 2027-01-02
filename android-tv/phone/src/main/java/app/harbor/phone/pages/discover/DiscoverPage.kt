@@ -266,7 +266,7 @@ internal fun BrandTile(b: Brand, kind: Brand.Kind, modifier: Modifier = Modifier
     val from = "brands|${b.id}"
     val list = if (kind == Brand.Kind.Studio) ListPage.Studio(b.number, b.name) else ListPage.Network(b.number, b.name)
     Box(
-        modifier.heightIn(min = height).press { way.open(Page.Grid(list), from) }.growsPage(from, Theme.card).clip(Theme.cardShape).background(Theme.elevated).padding(horizontal = 12.dp),
+        modifier.heightIn(min = height).press { way.open(Page.Grid(list), from) }.growsPage(from, Theme.card).clip(Theme.cardShape).background(Theme.elevated).padding(horizontal = 12.dp, vertical = 8.dp),
         Alignment.Center,
     ) { TitleMark(b.name, b.logo, width = 104.dp, height = 40.dp, font = Type.subheadline.semibold, side = Alignment.Center) }
 }

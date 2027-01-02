@@ -229,7 +229,8 @@ private fun DeckCard(title: Meta, middle: Boolean, rests: Boolean, close: () -> 
                         if (!desk.kid) RoundButton("square.and.arrow.up", tr("Share"), size = 44.dp) { cards.share(shown) }
                     }
                     Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(12.dp), Arrangement.SpaceBetween, Alignment.Bottom) {
-                        TrailerSign(spot)
+                        // Holds its corner while no trailer plays, so the button keeps to the other one.
+                        Box { TrailerSign(spot) }
                         val trailers = cards.trailers(shown)
                         if (trailers?.isEmpty() != true && trailers != null) Row(
                             Modifier.press { cards.playTrailer(shown) }.background(Color.Black.copy(alpha = 0.5f), pill).padding(horizontal = 14.dp, vertical = 9.dp),

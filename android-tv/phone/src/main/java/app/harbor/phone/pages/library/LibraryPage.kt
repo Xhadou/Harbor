@@ -175,7 +175,7 @@ private fun WatchlistCard(count: Int, posters: List<Meta>, go: () -> Unit) {
         }
         if (!bigText && posters.isNotEmpty()) Box(Modifier.size(130.dp, 104.dp).clearAndSetSemantics { }, Alignment.Center) {
             posters.withIndex().reversed().forEach { (n, t) ->
-                Art(t.poster, 60.dp, Modifier.graphicsLayer { translationX = (n - 1) * 30.dp.toPx(); translationY = (if (n == 1) -3 else 3).dp.toPx(); rotationZ = (n - 1) * 9f; shadowElevation = 5.dp.toPx(); shape = RoundedCornerShape(8.dp); clip = true }.size(60.dp, 90.dp))
+                Art(t.poster, 60.dp, Modifier.graphicsLayer { translationX = (n - 1) * 30.dp.toPx(); translationY = (if (n == 1) -3 else 3).dp.toPx(); rotationZ = (n - 1) * 9f; shadowElevation = 5.dp.toPx(); shape = RoundedCornerShape(8.dp); clip = true }.size(60.dp, 90.dp).background(Theme.elevated))
             }
         }
     }
