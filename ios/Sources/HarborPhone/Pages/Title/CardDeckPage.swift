@@ -105,6 +105,7 @@ private struct DeckCard: View {
     let close: () -> Void
     let open: () -> Void
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var size
     @State private var desk: TitleDesk?
     @State private var place = UUID()
     @State private var opens = false
@@ -113,7 +114,8 @@ private struct DeckCard: View {
     private var ref: TitleRef { desk?.title.ref ?? title }
 
     var body: some View {
-        let art = (height * 0.5).rounded(), picture = Portraits.shared.picture(title, app.browse)
+        // Very large words get more of the card, and stop growing where they still fit; the full page has them at their size.
+        let art = (height * (size.isAccessibilitySize ? 0.3 : 0.5)).rounded(), picture = Portraits.shared.picture(title, app.browse)
         VStack(spacing: 0) {
             Art(url: picture?.url ?? ref.backdrop, or: ref.backdrop, side: height * 0.9, without: ref.name)
                 .frame(width: width, height: art).clipped()
@@ -135,8 +137,10 @@ private struct DeckCard: View {
             }
             .padding(.top, 8)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .background(Theme.surface).clipShape(.rect(cornerRadius: 30))
         .contentShape(.rect(cornerRadius: 30))
+        .onChange(of: app.playback == nil) { _, closed in if closed, middle { desk?.filmOver(app, seen: true) } }
         .task(id: middle) {
             // Cards that are only passed ask for nothing.
             guard middle, (try? await Task.sleep(for: .milliseconds(250))) != nil else { return }
@@ -192,12 +196,17 @@ private struct DeckCard: View {
 /// A page pulled up from a card: pulled down at its top, it goes back to it.
 struct PullsBack: ViewModifier {
     let from: Bool
+    @State private var pull = PullBack()
     @State private var left = false
 
     func body(content: Content) -> some View {
         if from {
-            content.onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < -110 } action: { _, far in
-                guard far, !left else { return }
+            content
+            .onScrollPhaseChange { _, phase, context in
+                if phase == .interacting { pull.touched(at: context.geometry.contentOffset.y + context.geometry.contentInsets.top) } else { pull.ended() }
+            }
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < -PullBack.far } action: { _, far in
+                guard far, pull.goes(at: -PullBack.far - 1), !left else { return }
                 left = true
                 Way.shared.back()
             }

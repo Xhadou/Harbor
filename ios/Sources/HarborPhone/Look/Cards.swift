@@ -23,7 +23,7 @@ struct PosterCard: View {
 
     var body: some View {
         let under = [note, look.tick && app.browse?.isWatched(title) == true ? tr("Watched") : nil].compactMap { $0 }
-        Button { if let deck, Way.shared.mayDeal { Way.shared.deals(deck, at: title.id) } else { Way.shared.open(title, from: source) } } label: {
+        Button { if let deck, Way.shared.deals(deck, at: title.id) { return }; Way.shared.open(title, from: source) } label: {
             VStack(alignment: .leading, spacing: 6) {
                 PosterArt(title: title, side: (width ?? 130) * 1.5)
                     .aspectRatio(2 / 3, contentMode: .fit).frame(width: width, height: width.map { $0 * 1.5 })

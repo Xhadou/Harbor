@@ -96,7 +96,7 @@ struct FeatureCard: View {
     var body: some View {
         let width = page - Theme.inset * 2, shape = RoundedRectangle(cornerRadius: 20)
         VStack(alignment: .leading, spacing: 0) {
-            Button { if let deck, Way.shared.mayDeal { Way.shared.deals(deck, at: title.id) } else { Way.shared.open(title, from: source) } } label: {
+            Button { if let deck, Way.shared.deals(deck, at: title.id) { return }; Way.shared.open(title, from: source) } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     Art(url: Portraits.shared.wide(title, app.browse), or: title.backdrop, side: width, without: title.name)
                         .frame(width: width, height: (width * 0.56).rounded()).clipped()

@@ -120,7 +120,8 @@ private struct DiscoverRows: View {
     }
 
     private func list(_ l: CuratedList, _ name: String?) -> some View {
-        TitleShelf(id: "list-\(l.id)", title: name ?? l.shownTitle, note: Words.current.text(l.curator), items: l.head.map { TitleRef(l.meta($0)) }, more: { app.open(.curated(l.id)) })
+        let id = "list-\(l.id)", items = l.head.map { TitleRef(l.meta($0)) }
+        return TitleShelf(id: id, title: name ?? l.shownTitle, note: Words.current.text(l.curator), items: items, more: { app.open(.curated(l.id)) }, deck: DeckSource(row: id, titles: { items }))
     }
 
     @ViewBuilder private var foot: some View {

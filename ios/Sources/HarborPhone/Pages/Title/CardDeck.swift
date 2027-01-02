@@ -44,6 +44,22 @@ struct DeckSource {
     var goesOn: (@MainActor () -> Void)?
 }
 
+/// A step is told apart by what it holds; two sources of one row are one.
+extension DeckSource: Hashable {
+    nonisolated static func == (a: Self, b: Self) -> Bool { a.row == b.row }
+    nonisolated func hash(into h: inout Hasher) { h.combine(row) }
+}
+
+/// Whether a pull down on a page pulled up from a card goes back to it: only one that began at the top, with the finger down.
+struct PullBack {
+    static let far: CGFloat = 110
+    private var began = false
+    /// The finger took hold, this far down the page.
+    mutating func touched(at offset: CGFloat) { began = offset <= 1 }
+    mutating func ended() { began = false }
+    func goes(at offset: CGFloat) -> Bool { began && offset < -Self.far }
+}
+
 extension EnvironmentValues {
     @Entry var opensDeck: DeckSource?
 }

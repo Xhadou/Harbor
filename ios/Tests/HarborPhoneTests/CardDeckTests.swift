@@ -64,4 +64,70 @@ struct CardDeckTests {
         way.startOver()
         #expect(way.deck == nil)
     }
+
+    private func onHome(_ way: Way, _ deck: CardDeck?) { way.steps[.home] = [Step(what: .page(.title(film("b"))), deck: deck)] }
+
+    @Test func emptyingTheWayBringsNoCards() {
+        let way = Way()
+        onHome(way, CardDeck(titles: films("a", "b"), at: "b", row: "r"))
+        way.steps[.home] = []
+        #expect(way.deck == nil)
+    }
+
+    @Test func aCollectionOfAnAddonDealsNoCard() {
+        var set = film("a")
+        set.members = []
+        let way = Way()
+        way.deals(source([set, film("b")]), at: "a")
+        #expect(way.deck == nil)
+    }
+
+    @Test func aLockLeavesTheWholeOfTheRowAboutWhatWasWatched() {
+        let way = Way()
+        way.steps[.home] = [Step(what: .page(.list(.home(Because.key, title: "Because you watched a"))))]
+        way.leave([.movies])
+        #expect(way.steps[.home]?.isEmpty == true)
+    }
+
+    @Test func aLinkTakesTheCardsWithIt() {
+        let app = AppModel()
+        let way = Way()
+        way.follow(app)
+        way.deals(source(films("a", "b")), at: "a")
+        app.open(Page.people)
+        #expect(way.deck == nil)
+        way.back()
+        #expect(way.deck?.shown == "a")
+    }
+
+    @Test func aCardComesBackWithItsOwnRow() {
+        let way = Way()
+        way.deals(source(films("a", "b")), at: "a")
+        let mine = way.deck
+        way.steps[.home] = [Step(what: .page(.title(film("a"))), deck: mine, source: DeckSource(row: "r", titles: { [] }))]
+        way.deck = nil
+        way.deals(DeckSource(row: "other", titles: { [self.film("z")] }), at: "z")
+        way.deck = nil
+        way.back()
+        #expect(way.deck == mine)
+        #expect(way.deckSource?.row == "r")
+    }
+
+    @Test func onlyAPullThatBeganAtTheTopGoesBack() {
+        var pull = PullBack()
+        pull.touched(at: 200)
+        #expect(!pull.goes(at: -150))
+        pull.ended()
+        #expect(!pull.goes(at: -150))
+        pull.touched(at: 0)
+        #expect(!pull.goes(at: -60))
+        #expect(pull.goes(at: -150))
+    }
+
+    @Test func aChildGetsNoLargeFirstTitle() {
+        let all = films("a", "b", "c", "d")
+        #expect(WallHead.feature(all, child: true).head == nil)
+        #expect(WallHead.feature(all, child: true).rest.count == 4)
+        #expect(WallHead.feature(all).head?.id == "a")
+    }
 }

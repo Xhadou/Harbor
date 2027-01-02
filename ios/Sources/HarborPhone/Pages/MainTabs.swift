@@ -91,7 +91,7 @@ struct TabPage<First: View>: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     var body: some View {
-        NavigationStack(path: Binding { way.steps[tab] ?? [] } set: { way.steps[tab] = $0 }) {
+        NavigationStack(path: Binding { way.steps[tab] ?? [] } set: { way.went($0, in: tab) }) {
             first().modifier(MovesBar(tab: tab)).toolbar { ToolbarItem(placement: .topBarTrailing) { MeButton() }.sharedBackgroundVisibility(.hidden) }
                 .navigationDestination(for: Step.self) { s in
                     StepPage(step: s).modifier(MovesBar(tab: tab, step: s)).modifier(GrowsOut(from: s.from, zoom: zoom)).modifier(PullsBack(from: s.deck != nil))

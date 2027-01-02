@@ -56,7 +56,10 @@ struct FeedRows: View {
                             let title = place == .shows ? tr("Pick up where you left off") : tr("Continue Watching")
                             if session.isKid { ContinueShelf(kind: kind, title: title) } else { ContinueLead(kind: kind, title: title) }
                         }
-                        if place == .anime, !session.picks.items.isEmpty { TitleShelf(id: AnimePicksModel.row, title: tr("Top Picks for You"), items: session.picks.items) }
+                        if place == .anime, !session.picks.items.isEmpty {
+                            let picks = session.picks
+                            TitleShelf(id: AnimePicksModel.row, title: tr("Top Picks for You"), items: picks.items, deck: DeckSource(row: AnimePicksModel.row, titles: { picks.items }))
+                        }
                         if feed.state == .ready { RowGaps(feed: feed, height: height * 0.7) }
                         ForEach(shown) { row in
                             VStack(spacing: 14) {

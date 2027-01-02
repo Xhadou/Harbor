@@ -56,13 +56,14 @@ struct GridView: View {
 
 /// A wall's first title is shown large only where there are posters enough to follow it.
 enum WallHead {
-    static func feature(_ items: [TitleRef]) -> (head: TitleRef?, rest: [TitleRef]) {
-        items.count >= 4 ? (items[0], Array(items.dropFirst())) : (nil, items)
+    static func feature(_ items: [TitleRef], child: Bool = false) -> (head: TitleRef?, rest: [TitleRef]) {
+        !child && items.count >= 4 ? (items[0], Array(items.dropFirst())) : (nil, items)
     }
 }
 
 /// A "see all" wall: its first title large, the rest as posters, each opening the swipeable cards.
 struct HeadedWall: View {
+    @Environment(AppModel.self) private var app
     let id: String
     let items: [TitleRef]
     /// The titles as they are when the cards ask.
@@ -73,7 +74,7 @@ struct HeadedWall: View {
     var goesOn: (@MainActor () -> Void)?
 
     var body: some View {
-        let split = WallHead.feature(items), deck = DeckSource(row: id, titles: latest, goesOn: going ? goesOn : nil)
+        let split = WallHead.feature(items, child: app.active?.kid == true || app.browse?.isKid == true), deck = DeckSource(row: id, titles: latest, goesOn: going ? goesOn : nil)
         VStack(spacing: 18) {
             if let head = split.head { FeatureCard(title: head, row: "\(id)-head", deck: deck).id(head.id).transition(.opacity) }
             TitleWall(id: id, items: split.rest, going: going, stuck: stuck, notes: notes, goesOn: goesOn).environment(\.opensDeck, deck)
@@ -203,7 +204,7 @@ private struct HomeRowPage: View {
         }
     }
 
-    private var rowItems: [TitleRef] { (app.home.rows.first { $0.id == key } ?? app.allRows.first { $0.id == key })?.items ?? [] }
+    private var rowItems: [TitleRef] { ((app.home.rows.first { $0.id == key } ?? app.allRows.first { $0.id == key })?.items ?? []).filter { !$0.held(by: app.heldTitles) } }
 }
 
 /// Continue Watching or the new episodes in full: the first as a card as wide as the page, the rest as lines.
