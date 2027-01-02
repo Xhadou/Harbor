@@ -39,4 +39,17 @@ struct HomeLookTests {
         #expect(heroHeight(874) == 629)
         #expect(heroHeight(600) == 500)
     }
+
+    @Test func featureNeedsFourItems() {
+        let three = [film("a"), film("b"), film("c")]
+        #expect(WallHead.feature(three).head == nil)
+        #expect(WallHead.feature(three).rest == three)
+        #expect(WallHead.feature([]).head == nil)
+    }
+
+    @Test func featureIsTheFirst() {
+        let four = [film("a"), film("b"), film("c"), film("d")]
+        #expect(WallHead.feature(four).head == film("a"))
+        #expect(WallHead.feature(four).rest == [film("b"), film("c"), film("d")])
+    }
 }

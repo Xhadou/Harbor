@@ -278,14 +278,24 @@ struct NewEpisodeCard: View {
         PlayCard(title: episode.show, url: still ?? Portraits.shared.wide(episode.show, app.browse), or: episode.show.backdrop, width: width, source: source, said: line) { app.play(episode) } line: {
             BandLine(symbol: "play.fill", words: line)
         } deeds: {
-            Button(tr("Play"), systemImage: "play") { app.play(episode) }
-            Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: source); app.openEpisode(episode, from: nil) }
-            TrailerDeed(title: episode.show)
-            Divider()
-            Button(tr("Dismiss"), systemImage: "xmark") { app.dismissEpisodes([episode.key]) }
-            if app.newEpisodes.count > 1 { Button(tr("Dismiss all"), systemImage: "xmark.circle") { app.dismissEpisodes(app.newEpisodes.map(\.key)) } }
+            NewEpisodeDeeds(episode: episode)
         }
         .seeksArt(of: still == nil ? episode.show : nil)
+    }
+}
+
+/// What can be done with a new episode.
+struct NewEpisodeDeeds: View {
+    let episode: NewEpisode
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        Button(tr("Play"), systemImage: "play") { app.play(episode) }
+        Button(tr("View details"), systemImage: "info.circle") { Way.shared.next(from: "new-episodes|\(episode.key)"); app.openEpisode(episode, from: nil) }
+        TrailerDeed(title: episode.show)
+        Divider()
+        Button(tr("Dismiss"), systemImage: "xmark") { app.dismissEpisodes([episode.key]) }
+        if app.newEpisodes.count > 1 { Button(tr("Dismiss all"), systemImage: "xmark.circle") { app.dismissEpisodes(app.newEpisodes.map(\.key)) } }
     }
 }
 

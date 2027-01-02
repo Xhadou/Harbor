@@ -27,7 +27,7 @@ struct ServicePage: View {
             LazyVStack(alignment: .leading, spacing: Theme.rows) {
                 ServiceMark(service: service, height: 44, width: 240, side: .leading).frame(minHeight: 60, alignment: .leading)
                     .accessibilityAddTraits(.isHeader).padding(.horizontal, Theme.inset).padding(.bottom, -14)
-                if let grid { GridView(id: "grid", grid: grid.waits ? nil : grid.grid) } else {
+                if let grid { GridView(id: "grid", grid: grid.waits ? nil : grid.grid, featured: true) } else {
                     Text(tr("The most-watched movies and series on {name} right now in {region}.", ["name": service.name, "region": region.isEmpty ? "US" : TileList.countryName(region, region)]))
                         .font(.subheadline).foregroundStyle(Theme.inkMuted).padding(.horizontal, Theme.inset).padding(.bottom, -8)
                     if let m = model {

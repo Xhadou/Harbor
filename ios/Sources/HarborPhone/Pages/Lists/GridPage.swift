@@ -13,12 +13,19 @@ struct GridPage: View {
             case .filter(let filter, let kind): FilterPage(session: b, held: app.heldTitles, filter: filter, kind: kind).id(HeldPage(b, app.heldTitles))
             case .row(let place, let key, let title): RowPage(feed: b.feed(place), key: key, title: title).id(ObjectIdentifier(b))
             case .catalogue(let c, let genre): CataloguePage(catalogue: c, genre: genre)
-            case .home(OwnList.episodes, let title): OwnListPage(title: title, empty: app.newEpisodes.isEmpty) { w in ForEach(app.newEpisodes) { NewEpisodeCard(episode: $0, width: w) } }
+            case .home(OwnList.episodes, let title):
+                OwnListPage(title: title, empty: app.newEpisodes.isEmpty) { w in
+                    if let first = app.newEpisodes.first { NewEpisodeCard(episode: first, width: w) }
+                    ForEach(app.newEpisodes.dropFirst()) { EpisodeLine(episode: $0) }
+                }
             case .home(OwnList.services, let title): ServicesPage(title: title, services: b.browsing.services)
             case .home(let key, let title):
                 if let kind = OwnList.again(key) {
                     let items = app.continueWatching(kind)
-                    OwnListPage(title: title, empty: items.isEmpty) { w in ForEach(items) { ContinueCard(item: $0, width: w) } }
+                    OwnListPage(title: title, empty: items.isEmpty) { w in
+                        if let first = items.first { ContinueCard(item: first, width: w, ratio: 0.54).id(first.videoId) }
+                        ForEach(items.dropFirst(), id: \.videoId) { ContinueLine(item: $0) }
+                    }
                 } else { HomeRowPage(key: key, title: title) }
             }
         } else { WaitingPage() }
@@ -30,13 +37,47 @@ struct GridView: View {
     let id: String
     let grid: GridModel?
     var notes: [String: String] = [:]
+    /// The first title large, and a tap deals the swipeable cards.
+    var featured = false
 
     var body: some View {
         if let grid {
             if let why = grid.failure, grid.items.isEmpty { Failed(why: why, retry: grid.more).frame(minHeight: 420) }
             else if grid.done, grid.items.isEmpty { Nothing(symbol: "film.stack", title: tr("Nothing here yet."), text: tr("Nothing matches. Try something else.")).frame(minHeight: 420) }
-            else { TitleWall(id: id, items: grid.items, going: !grid.done, stuck: grid.stuck, notes: notes, goesOn: grid.more).animation(Motion.quick, value: grid.stuck).task { if grid.items.isEmpty { grid.more() } } }
+            else { wall(grid).animation(Motion.quick, value: grid.stuck).task { if grid.items.isEmpty { grid.more() } } }
         } else { TitleWall(id: id, items: [], going: true) }
+    }
+
+    @ViewBuilder private func wall(_ grid: GridModel) -> some View {
+        if featured { HeadedWall(id: id, items: grid.items, latest: { grid.items }, going: !grid.done, stuck: grid.stuck, notes: notes, goesOn: grid.more) }
+        else { TitleWall(id: id, items: grid.items, going: !grid.done, stuck: grid.stuck, notes: notes, goesOn: grid.more) }
+    }
+}
+
+/// A wall's first title is shown large only where there are posters enough to follow it.
+enum WallHead {
+    static func feature(_ items: [TitleRef]) -> (head: TitleRef?, rest: [TitleRef]) {
+        items.count >= 4 ? (items[0], Array(items.dropFirst())) : (nil, items)
+    }
+}
+
+/// A "see all" wall: its first title large, the rest as posters, each opening the swipeable cards.
+struct HeadedWall: View {
+    let id: String
+    let items: [TitleRef]
+    /// The titles as they are when the cards ask.
+    let latest: @MainActor () -> [TitleRef]
+    var going = false
+    var stuck = false
+    var notes: [String: String] = [:]
+    var goesOn: (@MainActor () -> Void)?
+
+    var body: some View {
+        let split = WallHead.feature(items), deck = DeckSource(row: id, titles: latest, goesOn: going ? goesOn : nil)
+        VStack(spacing: 18) {
+            if let head = split.head { FeatureCard(title: head, row: "\(id)-head", deck: deck).id(head.id).transition(.opacity) }
+            TitleWall(id: id, items: split.rest, going: going, stuck: stuck, notes: notes, goesOn: goesOn).environment(\.opensDeck, deck)
+        }
     }
 }
 
@@ -45,16 +86,39 @@ extension GridModel {
     var stuck: Bool { failure != nil && !loading }
 }
 
-/// A page that is one grid under its name. A row's name can be a sentence, so it stands in the bar.
+/// A page that is one grid under its name. A row's name can be a sentence, so it stands in the bar, or, headed,
+/// large at the top where it can take two lines.
 struct GridScroll<Content: View>: View {
     let title: String
     var note = ""
     var large = false
+    var headed = false
     @ViewBuilder let content: () -> Content
+    @Environment(AppModel.self) private var app
+    /// The name at the top is scrolled away: the bar says it.
+    @State private var past = false
 
     var body: some View {
-        ScrollView { content().padding(.top, 8).padding(.bottom, 40) }
-            .background(Theme.canvas).navigationTitle(title).navigationBarTitleDisplayMode(large ? .large : .inline).navigationSubtitle(note)
+        if headed {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: title).font(.largeTitle.bold()).foregroundStyle(Theme.ink).accessibilityAddTraits(.isHeader)
+                        if !note.isEmpty { Text(verbatim: note).font(.subheadline).foregroundStyle(Theme.inkMuted) }
+                    }
+                    .padding(.horizontal, Theme.inset)
+                    content()
+                }
+                .padding(.top, 4).padding(.bottom, 40)
+            }
+            .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top > 50 } action: { _, now in withAnimation(Motion.quick) { past = now } }
+            .background(alignment: .top) { SearchGlow(colour: app.active?.color).ignoresSafeArea() }
+            .background(Theme.canvas).navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .principal) { Text(verbatim: title).font(.headline).lineLimit(1).opacity(past ? 1 : 0).accessibilityHidden(!past) } }
+        } else {
+            ScrollView { content().padding(.top, 8).padding(.bottom, 40) }
+                .background(Theme.canvas).navigationTitle(title).navigationBarTitleDisplayMode(large ? .large : .inline).navigationSubtitle(note)
+        }
     }
 }
 
@@ -73,9 +137,12 @@ private struct RowPage: View {
 
     var body: some View {
         let row = feed.rows.first { $0.key == key }
-        GridScroll(title: row?.called(title) ?? title, note: row?.kicker ?? "") {
+        GridScroll(title: row?.called(title) ?? title, note: row?.kicker ?? "", headed: true) {
             if row == nil, feed.state != .loading { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 420) }
-            else { TitleWall(id: "grid", items: row?.items ?? [], going: row?.hasMore ?? true, stuck: end.stuck) { end.more() }.animation(Motion.quick, value: end.stuck) }
+            else {
+                HeadedWall(id: "grid", items: row?.items ?? [], latest: { [feed, key] in feed.rows.first { $0.key == key }?.items ?? [] }, going: row?.hasMore ?? true, stuck: end.stuck) { end.more() }
+                    .animation(Motion.quick, value: end.stuck)
+            }
         }
         .onAppear {
             feed.shows(true)
@@ -127,16 +194,19 @@ private struct HomeRowPage: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
-        GridScroll(title: title) {
-            if let grid = app.extras.homeMore.grid(key) { GridView(id: "grid", grid: grid) } else {
-                let items = (app.home.rows.first { $0.id == key } ?? app.allRows.first { $0.id == key })?.items ?? []
-                if items.isEmpty { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 420) } else { TitleWall(id: "grid", items: items) }
+        GridScroll(title: title, headed: true) {
+            if let grid = app.extras.homeMore.grid(key) { GridView(id: "grid", grid: grid, featured: true) } else {
+                let items = rowItems
+                if items.isEmpty { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 420) }
+                else { HeadedWall(id: "grid", items: items, latest: { rowItems }) }
             }
         }
     }
+
+    private var rowItems: [TitleRef] { (app.home.rows.first { $0.id == key } ?? app.allRows.first { $0.id == key })?.items ?? [] }
 }
 
-/// Continue Watching or the new episodes in full, each card as wide as the page.
+/// Continue Watching or the new episodes in full: the first as a card as wide as the page, the rest as lines.
 private struct OwnListPage<Cards: View>: View {
     let title: String
     let empty: Bool
@@ -144,11 +214,81 @@ private struct OwnListPage<Cards: View>: View {
     @Environment(\.pageWidth) private var page
 
     var body: some View {
-        GridScroll(title: title) {
+        GridScroll(title: title, headed: true) {
             if empty { Nothing(symbol: "play.circle", title: tr("Nothing here yet."), text: tr("Nothing in progress yet. Press Play on something.")).frame(minHeight: 420) }
-            else { LazyVStack(spacing: 16) { cards(page - Theme.inset * 2) } }
+            else { LazyVStack(spacing: Theme.gap) { cards(page - Theme.inset * 2) }.padding(.horizontal, Theme.inset) }
         }
         .holdsStill(all: true).animation(Motion.open, value: empty)
+    }
+}
+
+/// One thing left part-way, on a line.
+private struct ContinueLine: View {
+    let item: ContinueItem
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let may = app.mayPlay(item), own = app.continuePicture(item), part = item.progress > 0 && item.upNext != true && item.airs == nil ? item.progress : nil
+        Button { if may { app.resume(item) } else { app.openContinued(item) } } label: {
+            TimelineView(.everyMinute) { t in
+                PlayLine(art: own ?? Portraits.shared.wide(item.title, app.browse), or: item.title.backdrop, name: item.title.name, words: item.line(episode: nil, now: t.date),
+                         progress: part, symbol: item.airs == nil ? "play.fill" : "clock")
+            }
+        }
+        .buttonStyle(.sinks).contextMenu { ContinueDeeds(item: item) }
+        .accessibilityElement(children: .ignore).accessibilityLabel(item.title.name).accessibilityValue(item.line(episode: nil, now: .now)).accessibilityAddTraits(.isButton)
+        .seeksArt(of: own == nil ? item.title : nil)
+    }
+}
+
+/// One new episode on a line.
+private struct EpisodeLine: View {
+    let episode: NewEpisode
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let still = episodeStill(episode.still, sharp: true)
+        let words = tr("S{s} E{e}", ["s": episode.season, "e": episode.episode]) + (episode.title.isEmpty ? "" : " · \(episode.title)")
+        Button { app.play(episode) } label: {
+            PlayLine(art: still ?? Portraits.shared.wide(episode.show, app.browse), or: episode.show.backdrop, name: episode.show.name, words: words)
+        }
+        .buttonStyle(.sinks).contextMenu { NewEpisodeDeeds(episode: episode) }
+        .accessibilityElement(children: .ignore).accessibilityLabel(episode.show.name).accessibilityValue(words).accessibilityAddTraits(.isButton)
+        .seeksArt(of: still == nil ? episode.show : nil)
+    }
+}
+
+/// A picture with how far it is, the name, what is left, and play.
+private struct PlayLine: View {
+    let art: String?
+    let or: String?
+    let name: String
+    let words: String
+    var progress: Double?
+    var symbol = "play.fill"
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if !size.isAccessibilitySize {
+                Art(url: art, or: or, side: 104).frame(width: 104, height: 60)
+                    .overlay(alignment: .bottom) {
+                        if let progress {
+                            Capsule().fill(.white.opacity(0.35)).frame(height: 3)
+                                .overlay(alignment: .leading) { GeometryReader { g in Capsule().fill(.white).frame(width: g.size.width * min(max(progress, 0), 1)) } }
+                                .padding(6)
+                        }
+                    }
+                    .clipShape(.rect(cornerRadius: 10))
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(2)
+                Text(verbatim: words).font(.caption).foregroundStyle(Theme.inkMuted).lineLimit(2)
+            }
+            .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: symbol).font(.footnote.bold()).foregroundStyle(Theme.ink).frame(width: 34, height: 34).background(Theme.elevated, in: .circle)
+        }
+        .padding(8).background(Theme.surface, in: .rect(cornerRadius: Theme.card)).contentShape(.rect)
     }
 }
 
@@ -162,7 +302,7 @@ private struct CataloguePage: View {
     init(catalogue: AddonCatalogue, genre: String?) { self.catalogue = catalogue; _genre = State(initialValue: genre) }
 
     var body: some View {
-        GridScroll(title: catalogue.name, note: genre.map(GenreNames.shown) ?? catalogue.addon) { GridView(id: "grid", grid: app.extras.catalogues.grid(catalogue, genre: genre)).id(genre) }
+        GridScroll(title: catalogue.name, note: genre.map(GenreNames.shown) ?? catalogue.addon, headed: true) { GridView(id: "grid", grid: app.extras.catalogues.grid(catalogue, genre: genre), featured: true).id(genre) }
             .toolbar { if !catalogue.genres.isEmpty { ToolbarItem(placement: .topBarTrailing) { FilterButton(on: genre != nil) { asks = true } } } }
             .sheet(isPresented: $asks) {
                 FilterSheet(parts: [FilterPart(title: tr("Genre"), none: tr("Any genre"), choices: catalogue.genres.map { .init(value: $0, words: GenreNames.shown($0)) }, chosen: $genre)],
@@ -228,7 +368,7 @@ struct FilterPage: View {
                     Picker(tr("Type"), selection: $kind) { ForEach(kinds, id: \.self) { Text(FilterState.kind($0)).tag($0) } }.pickerStyle(.segmented).padding(.horizontal, Theme.inset)
                 }
                 if kinds.isEmpty { Nothing(symbol: "film.stack", title: tr("Nothing here yet.")).frame(minHeight: 380) }
-                else if let narrowed, narrowed.grid != nil || narrowed.waits { GridView(id: "grid", grid: narrowed.waits ? nil : narrowed.grid) } else if let feed { rows(feed).id(kind) }
+                else if let narrowed, narrowed.grid != nil || narrowed.waits { GridView(id: "grid", grid: narrowed.waits ? nil : narrowed.grid, featured: true) } else if let feed { rows(feed).id(kind) }
             }
             .padding(.top, 4).padding(.bottom, 40)
         }
